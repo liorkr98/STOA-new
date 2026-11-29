@@ -14,11 +14,16 @@ npm install
 npm run build
 ```
 
-The build points at `http://localhost:3000` (the app running locally). For a build that talks
-to the live site, set the origin when building:
+Which Stoa the extension talks to is one setting, `WXT_STOA_ORIGIN`:
+
+- `npm run build` / `npm run zip` read `.env.production`: `https://www.stoamarket.ai`, the live site.
+- `npm run dev` reads `.env.development`: `http://localhost:3000`, the app running on this computer.
+
+Every link and API call in the extension comes from that one value. To point a build somewhere
+else (a preview deploy, say), set it in the shell, which wins over the files:
 
 ```bash
-WXT_STOA_ORIGIN=https://www.stoamarket.ai npm run build
+WXT_STOA_ORIGIN=https://some-preview.vercel.app npm run build
 ```
 
 The live site only answers the extension once this branch is merged and deployed.

@@ -21,10 +21,9 @@ export type BridgeRequest =
   | { type: "stoa:pull"; userId: string }
   | { type: "stoa:ack"; userId: string; delivered: string[]; undone: string[]; week: { weekStart: string; rows: WeekRow[] } };
 
-import { STOA } from "@/lib/messages";
-
 /**
- * The pages allowed to talk to the extension: the Stoa this build talks to
- * (the manifest's externally_connectable says the same in wxt.config.ts).
+ * The pages allowed to talk to the extension: the Stoa this build talks to.
+ * Worked out once in wxt.config.ts, which puts the same list in the
+ * manifest's externally_connectable.
  */
-export const STOA_PAGES = STOA.includes("stoamarket.ai") ? ["https://www.stoamarket.ai", "https://stoamarket.ai"] : [STOA];
+export const STOA_PAGES: string[] = __STOA_PAGES__;
