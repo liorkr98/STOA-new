@@ -44,6 +44,9 @@ jobs:
       - name: Media link tests
         run: npm run test:media
 
+      - name: YouTube extension detection tests (site side)
+        run: npm run test:extension
+
       - name: Back navigation tests (Interest Cart on)
         run: npm run test:nav
         env:
@@ -74,3 +77,31 @@ jobs:
 
       - name: Interest Cart stays out of eager page code
         run: npm run check:cart-bundle
+
+  # The Stoa extension for YouTube is its own package (extension/, built with WXT).
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      # Its postinstall (wxt prepare) generates the .wxt types the typecheck needs.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
