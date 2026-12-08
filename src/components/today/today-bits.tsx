@@ -26,7 +26,7 @@ export function PublicationTags({ item, className }: { item: TodayItem; classNam
       <span className={cn("flex flex-wrap items-center gap-1.5", className)}>
         <TickerChip ticker={item.ticker} href={`/markets/${encodeURIComponent(item.ticker)}`} />
         {item.direction ? <StanceChip direction={item.direction} /> : null}
-        <CartTap ticker={item.ticker} />
+        <CartTap ticker={item.ticker} from={{ id: item.reportId, title: item.headline, analyst: item.author.displayName }} />
       </span>
     );
   }

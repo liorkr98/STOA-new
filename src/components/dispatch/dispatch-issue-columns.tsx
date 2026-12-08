@@ -27,7 +27,7 @@ function IssueCard({
                 {ticker}
               </span>
             ) : null}
-            {ticker ? <CartTap ticker={ticker} /> : null}
+            {ticker ? <CartTap ticker={ticker} from={{ id: story.report.id, title: story.report.title ?? "", analyst: story.author?.display_name ?? null }} /> : null}
           </div>
           {meta ? (
             <span className="num text-ticker text-text-mute">{meta}</span>

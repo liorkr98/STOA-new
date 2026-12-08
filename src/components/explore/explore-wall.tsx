@@ -126,7 +126,7 @@ function Tile({
       {tileButton}
       {/* On white so the animals sit on an approved background (DESIGN_LANGUAGE 1.3). */}
       <div className="keep-paper absolute left-2 top-9 z-10 rounded-chip bg-surface shadow-card">
-        <CartTap ticker={p.ticker} size={16} />
+        <CartTap ticker={p.ticker} size={16} from={{ id: p.id, title: p.headline, analyst: p.analyst.displayName }} />
       </div>
     </div>
   );

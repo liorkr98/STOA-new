@@ -24,7 +24,7 @@ import type { FactClaim } from "@/lib/ai/fact-check";
 import type { ReportEdit } from "@/lib/db/report-edits";
 import type { FeedCard, FeedComment } from "@/lib/feed/types";
 import type { Direction } from "@/lib/types";
-import { CartTap } from "@/components/interest-cart/cart-tap";
+import { CartTap, CartTapSource } from "@/components/interest-cart/cart-tap";
 
 /** Headlines longer than this drop from the display size to the headline size. */
 const DISPLAY_MAX_CHARS = 80;
@@ -106,161 +106,165 @@ export function ReportView({ data }: { data: ReportViewData }) {
   ].filter(Boolean);
 
   return (
-    <ScrollFrame className="scroll-area mx-auto w-full max-w-[var(--w-standard)] flex-col gap-7 overflow-y-auto pb-[calc(var(--tab-h)+var(--main-pad-y))] lg:flex-row lg:gap-12 lg:overflow-hidden lg:pb-0">
-      <article className="scroll-area contents lg:order-1 lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-8 lg:overflow-y-auto lg:pb-16">
-        {/* Reading position, like a scrollbar. Its timeline is the nearest
-          * scroller: the reading column, or the frame on a phone. */}
-        <div className="reading-progress" aria-hidden />
+    // Every bull and bear on this page (the header and each $TICKER in the
+    // body) was tapped on this publication.
+    <CartTapSource from={{ id: data.id, title: data.headline, analyst: data.author?.displayName ?? null }}>
+      <ScrollFrame className="scroll-area mx-auto w-full max-w-[var(--w-standard)] flex-col gap-7 overflow-y-auto pb-[calc(var(--tab-h)+var(--main-pad-y))] lg:flex-row lg:gap-12 lg:overflow-hidden lg:pb-0">
+        <article className="scroll-area contents lg:order-1 lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-8 lg:overflow-y-auto lg:pb-16">
+          {/* Reading position, like a scrollbar. Its timeline is the nearest
+            * scroller: the reading column, or the frame on a phone. */}
+          <div className="reading-progress" aria-hidden />
 
-        <header className="order-1 lg:order-none">
-          {data.archived ? <ArchivedBanner reportId={data.id} isAuthor={data.isAuthor} /> : null}
+          <header className="order-1 lg:order-none">
+            {data.archived ? <ArchivedBanner reportId={data.id} isAuthor={data.isAuthor} /> : null}
 
-          <h1
-            dir="auto"
-            className={cn(
-              long ? "t-headline" : "t-display",
-              "user-copy text-text [text-wrap:balance] lg:pt-4",
-            )}
-          >
-            {data.headline}
-          </h1>
-          {data.dek ? (
-            <p dir="auto" className="user-copy mt-4 text-title font-normal leading-[1.45] text-text-mute">
-              {data.dek}
-            </p>
-          ) : null}
+            <h1
+              dir="auto"
+              className={cn(
+                long ? "t-headline" : "t-display",
+                "user-copy text-text [text-wrap:balance] lg:pt-4",
+              )}
+            >
+              {data.headline}
+            </h1>
+            {data.dek ? (
+              <p dir="auto" className="user-copy mt-4 text-title font-normal leading-[1.45] text-text-mute">
+                {data.dek}
+              </p>
+            ) : null}
 
-          {data.author ? (
-            <div className="mt-6 flex items-center gap-3">
-              <Link
-                href={`/analyst/${data.author.handle}`}
-                aria-label={data.author.displayName}
-                className="focus-ring shrink-0 rounded-avatar"
-              >
-                <Avatar src={data.author.avatarUrl} name={data.author.displayName} size="md" />
-              </Link>
-              <div className="min-w-0 flex-1 leading-tight">
+            {data.author ? (
+              <div className="mt-6 flex items-center gap-3">
                 <Link
                   href={`/analyst/${data.author.handle}`}
-                  className="focus-ring flex w-fit max-w-full items-center gap-1.5 rounded-chip text-body font-semibold text-text hover:underline"
+                  aria-label={data.author.displayName}
+                  className="focus-ring shrink-0 rounded-avatar"
                 >
-                  <span className="user-copy truncate" dir="auto">
-                    {data.author.displayName}
-                  </span>
-                  {data.author.verified ? (
-                    <BadgeCheck size={14} aria-label="Verified" className="shrink-0 text-text" />
-                  ) : null}
+                  <Avatar src={data.author.avatarUrl} name={data.author.displayName} size="md" />
                 </Link>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="num text-ticker text-text-mute">{meta.join(" · ")}</span>
-                  {data.edits.length > 0 ? <EditedMarker edits={data.edits} /> : null}
+                <div className="min-w-0 flex-1 leading-tight">
+                  <Link
+                    href={`/analyst/${data.author.handle}`}
+                    className="focus-ring flex w-fit max-w-full items-center gap-1.5 rounded-chip text-body font-semibold text-text hover:underline"
+                  >
+                    <span className="user-copy truncate" dir="auto">
+                      {data.author.displayName}
+                    </span>
+                    {data.author.verified ? (
+                      <BadgeCheck size={14} aria-label="Verified" className="shrink-0 text-text" />
+                    ) : null}
+                  </Link>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="num text-ticker text-text-mute">{meta.join(" · ")}</span>
+                    {data.edits.length > 0 ? <EditedMarker edits={data.edits} /> : null}
+                  </div>
                 </div>
+                {data.isAuthor ? null : (
+                  <FollowButton
+                    analystId={data.author.id}
+                    initialFollowing={data.following}
+                    isAuthed={data.isAuthed}
+                    size="sm"
+                    outline={Boolean(data.gate)}
+                    className="shrink-0"
+                  />
+                )}
               </div>
-              {data.isAuthor ? null : (
-                <FollowButton
-                  analystId={data.author.id}
-                  initialFollowing={data.following}
+            ) : (
+              <p className="num mt-6 text-ticker text-text-mute">{meta.join(" · ")}</p>
+            )}
+            {!data.author && data.edits.length > 0 ? (
+              <div className="mt-3">
+                <EditedMarker edits={data.edits} />
+              </div>
+            ) : null}
+          </header>
+
+          {/* The stance, quiet: a ticker and a direction, and the reader's own
+              controls on the same line. Beneath the clip on a phone. */}
+          <div className="order-3 flex flex-wrap items-center gap-2 lg:order-none">
+            {data.ticker ? (
+              <>
+                <TickerChip ticker={data.ticker} href={`/markets/${encodeURIComponent(data.ticker)}`} />
+                {data.stance ? <StanceChip direction={data.stance} /> : null}
+                <CartTap ticker={data.ticker} />
+              </>
+            ) : data.theme ? (
+              <ThemeChip label={data.theme} />
+            ) : null}
+            <div className="ms-auto flex items-center gap-1.5">
+              {data.fixture ? null : (
+                <ReportActions
+                  reportId={data.id}
+                  initialLikes={data.likes}
+                  initialLiked={data.liked}
+                  initialSaved={data.saved}
                   isAuthed={data.isAuthed}
-                  size="sm"
-                  outline={Boolean(data.gate)}
-                  className="shrink-0"
                 />
               )}
-            </div>
-          ) : (
-            <p className="num mt-6 text-ticker text-text-mute">{meta.join(" · ")}</p>
-          )}
-          {!data.author && data.edits.length > 0 ? (
-            <div className="mt-3">
-              <EditedMarker edits={data.edits} />
-            </div>
-          ) : null}
-        </header>
-
-        {/* The stance, quiet: a ticker and a direction, and the reader's own
-            controls on the same line. Beneath the clip on a phone. */}
-        <div className="order-3 flex flex-wrap items-center gap-2 lg:order-none">
-          {data.ticker ? (
-            <>
-              <TickerChip ticker={data.ticker} href={`/markets/${encodeURIComponent(data.ticker)}`} />
-              {data.stance ? <StanceChip direction={data.stance} /> : null}
-              <CartTap ticker={data.ticker} />
-            </>
-          ) : data.theme ? (
-            <ThemeChip label={data.theme} />
-          ) : null}
-          <div className="ms-auto flex items-center gap-1.5">
-            {data.fixture ? null : (
-              <ReportActions
-                reportId={data.id}
-                initialLikes={data.likes}
-                initialLiked={data.liked}
-                initialSaved={data.saved}
-                isAuthed={data.isAuthed}
+              <ShareMenu
+                target={{
+                  url: `/report/${data.id}`,
+                  title: data.headline,
+                  ticker: data.ticker ?? undefined,
+                }}
               />
+            </div>
+          </div>
+
+          <div className="order-4 min-w-0 lg:order-none">
+            {data.canRead ? (
+              <>
+                {data.fixture ? null : <AudioBrief reportId={data.id} isAuthor={data.isAuthor} />}
+                <ReportBody
+                  body={data.body}
+                  claims={data.claims}
+                  isAuthed={data.isAuthed}
+                  reportId={data.id}
+                  cards={data.cards}
+                  ticker={data.ticker}
+                />
+              </>
+            ) : (
+              <>
+                <ReportBody body={null} cards={data.cards} ticker={data.ticker} />
+                {data.gate ? <ReportGate gate={data.gate} /> : null}
+              </>
             )}
-            <ShareMenu
-              target={{
-                url: `/report/${data.id}`,
-                title: data.headline,
-                ticker: data.ticker ?? undefined,
-              }}
-            />
           </div>
-        </div>
 
-        <div className="order-4 min-w-0 lg:order-none">
-          {data.canRead ? (
-            <>
-              {data.fixture ? null : <AudioBrief reportId={data.id} isAuthor={data.isAuthor} />}
-              <ReportBody
-                body={data.body}
-                claims={data.claims}
-                isAuthed={data.isAuthed}
-                reportId={data.id}
-                cards={data.cards}
-                ticker={data.ticker}
-              />
-            </>
-          ) : (
-            <>
-              <ReportBody body={null} cards={data.cards} ticker={data.ticker} />
-              {data.gate ? <ReportGate gate={data.gate} /> : null}
-            </>
+          <div className="order-6 lg:order-none">
+            <ReportDiscussion reportId={data.id} comments={data.discussion} canPost={data.isAuthed} />
+          </div>
+        </article>
+
+        <div
+          className={cn(
+            "scroll-area contents lg:order-2 lg:flex lg:min-h-0 lg:w-[380px] lg:shrink-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pb-16",
+            hasMedia && "lg:pt-4",
           )}
-        </div>
-
-        <div className="order-6 lg:order-none">
-          <ReportDiscussion reportId={data.id} comments={data.discussion} canPost={data.isAuthed} />
-        </div>
-      </article>
-
-      <div
-        className={cn(
-          "scroll-area contents lg:order-2 lg:flex lg:min-h-0 lg:w-[380px] lg:shrink-0 lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pb-16",
-          hasMedia && "lg:pt-4",
-        )}
-      >
-        {data.clip ? (
-          <div className="order-2 lg:order-none">
-            <ReportClip {...data.clip} />
-          </div>
-        ) : data.pendingClip ? (
-          <div className="order-2 lg:order-none">
-            <ClipPendingPlayer {...data.pendingClip} />
-          </div>
-        ) : null}
-        <aside className="order-5 flex flex-col gap-3 lg:order-none" aria-label="About this publication">
-          <DisclosureBlock {...data.disclosure} />
-          <DyorBar />
-          {data.claims.length > 0 ? (
-            <FactCheckLayer
-              claims={data.claims}
-              className="t-meta flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-panel bg-surface-2 p-4"
-            />
+        >
+          {data.clip ? (
+            <div className="order-2 lg:order-none">
+              <ReportClip {...data.clip} />
+            </div>
+          ) : data.pendingClip ? (
+            <div className="order-2 lg:order-none">
+              <ClipPendingPlayer {...data.pendingClip} />
+            </div>
           ) : null}
-        </aside>
-      </div>
-    </ScrollFrame>
+          <aside className="order-5 flex flex-col gap-3 lg:order-none" aria-label="About this publication">
+            <DisclosureBlock {...data.disclosure} />
+            <DyorBar />
+            {data.claims.length > 0 ? (
+              <FactCheckLayer
+                claims={data.claims}
+                className="t-meta flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-panel bg-surface-2 p-4"
+              />
+            ) : null}
+          </aside>
+        </div>
+      </ScrollFrame>
+    </CartTapSource>
   );
 }

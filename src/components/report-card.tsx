@@ -63,7 +63,7 @@ export function ReportCard({
           <Chip>{labelCase(publicTypeLabel(report.type))}</Chip>
           {report.ticker ? <TickerChip ticker={report.ticker} /> : null}
           {report.ticker && report.stance ? <StanceChip direction={report.stance} /> : null}
-          {report.ticker ? <CartTap ticker={report.ticker} /> : null}
+          {report.ticker ? <CartTap ticker={report.ticker} from={{ id: report.id, title: report.title ?? "", analyst: author?.display_name ?? null }} /> : null}
         </div>
       </div>
 

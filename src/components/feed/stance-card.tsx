@@ -64,7 +64,7 @@ export function StanceCard({ pub, className }: { pub: FeedPublication; className
           {subject}
         </span>
       ) : null}
-      {pub.ticker ? <CartTap ticker={pub.ticker} size={16} className="pointer-events-auto" /> : null}
+      {pub.ticker ? <CartTap ticker={pub.ticker} size={16} className="pointer-events-auto" from={{ id: pub.id, title: pub.headline, analyst: pub.analyst?.displayName ?? null }} /> : null}
     </div>
   );
 }

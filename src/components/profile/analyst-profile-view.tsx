@@ -109,7 +109,7 @@ function Tags({ p, className }: { p: ProfilePublication; className?: string }) {
       {p.ticker ? <TickerChip ticker={p.ticker} /> : null}
       {p.ticker && p.direction ? <StanceChip direction={p.direction} /> : null}
       {/* Raised above the card's stretched link so a tap reaches it. */}
-      {p.ticker ? <CartTap ticker={p.ticker} className="relative z-10" /> : null}
+      {p.ticker ? <CartTap ticker={p.ticker} className="relative z-10" from={{ id: p.id, title: p.title, analyst: null }} /> : null}
       {!p.ticker && p.themeTag ? <ThemeChip label={labelCase(p.themeTag)} /> : null}
     </div>
   );

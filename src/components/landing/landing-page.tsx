@@ -130,7 +130,7 @@ function TodayLite({ data, cartOn }: { data: LandingPayload; cartOn: boolean }) 
                 <span className="text-body font-semibold text-text">{lead.analyst}</span>
                 {lead.ticker ? <TickerChip ticker={lead.ticker} /> : null}
                 {lead.direction ? <StanceChip direction={lead.direction} /> : null}
-                {lead.ticker ? <CartTap ticker={lead.ticker} /> : null}
+                {lead.ticker ? <CartTap ticker={lead.ticker} from={{ id: lead.reportId, title: lead.headline, analyst: lead.analyst }} /> : null}
               </div>
             </article>
           </Reveal>
