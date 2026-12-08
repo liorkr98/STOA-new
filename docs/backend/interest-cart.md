@@ -60,14 +60,24 @@ All of this goes through `src/lib/db/*` like every other Supabase call.
 | `video_seconds` | integer, null | Extension only: seconds into the video when tapped. |
 | `video_title` | text, null | Extension only: the video's title as the page showed it at the tap (at most 300 characters). For "Where you saw it". |
 | `source_path` | text, null | Site only: the Stoa page the tap was made on (`/markets/NVDA`). For "Where you saw it". |
+| `publication_id` | uuid, null | Site only: the publication the tap was made on (a Feed video, a report, a Today story, an Explore tile). Null beside a ticker alone (a Markets row). No foreign key: a tap is never edited, and a purged report must not change it. |
+| `publication_title` | text, null | Site only: that publication's headline at the tap (at most 300 characters), so the record reads the same after a rename or archive. |
+| `publication_analyst` | text, null | Site only: its analyst's name at the tap (at most 120 characters). |
 | `created_at` | timestamptz, not null | UTC, **stamped by a trigger**. A client cannot backdate a tap into an earlier week. |
 | `removed_at` | timestamptz, null | Soft delete. Null while the tap counts. Stamped by the database, never the client. |
 | `removal_id` | uuid, null | Taps removed together (a ticker's whole week) share one id; Undo restores exactly them. |
 | `removed_reason` | text, null | `undo` (the tap toast's Undo) or `remove` (the reader took the ticker out of the week). |
 
-A check constraint keeps the four video columns null unless `source = 'extension'`, another keeps
-`source_path` null unless `source = 'site'`, and another keeps the three removal columns all set
-or all null. The update guard treats the title and path like every other tap field: never edited.
+A check constraint keeps the four video columns null unless `source = 'extension'`, others keep
+`source_path` and the three publication columns null unless `source = 'site'`, and another keeps
+the three removal columns all set or all null. The update guard treats the title, path and
+publication like every other tap field: never edited.
+
+**Every tap keeps what led to it (Bar, 2026-12-08).** A tap beside a YouTube video keeps the
+video and the second; a tap on Stoa keeps the page and, when it was made on a publication, that
+publication. "Where you saw it" on each cart row lists them, newest first: a video opens on
+YouTube at that moment, a publication opens on Stoa (its video included), anything else opens
+the page it was made on. Removed taps keep all of this too.
 
 ## Removing a ticker: soft delete, never hard delete
 

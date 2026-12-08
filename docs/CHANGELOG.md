@@ -10,6 +10,29 @@ backend handoff `docs/BACKEND_BRIEF.md`.
 
 ---
 
+## 2026-12-08: Every tap keeps what led to it (behind FEATURE_INTEREST_CART, not merged)
+
+Built on the extension branch. Bar's ask: for every bull or bear, keep what led to it and be
+able to see it.
+
+- **A tap made on a publication keeps which one**, with its headline and analyst as they read
+  at that moment: the Feed (each video's own publication, which the page address alone could not
+  tell apart), the report page (its header and every `$TICKER` in the body), Today, Explore,
+  profiles, search, Library, the Dispatch and the landing page. A tap made while signed out keeps
+  it through sign-up.
+- **"Where you saw it"** on each cart row now reads "On Stoa · Marcus Webb" over the headline,
+  and opens that publication, video included. A tap beside a ticker alone (a Markets row, the
+  screener) names the place ("Markets · NVDA") instead of showing a raw address. YouTube taps
+  through the extension are unchanged: the video, opened at the second of the tap.
+- Removed taps keep all of it.
+
+**What needs Krisi:** the draft `0068_interest_taps.sql` gains `publication_id`,
+`publication_title` and `publication_analyst` (site taps only, never edited, no foreign key so a
+purged report cannot change a tap). Rehearsed in PGlite. `docs/backend/interest-cart.md` has
+the columns and the rule.
+
+---
+
 ## 2026-10-28: The Stoa extension for YouTube (behind FEATURE_INTEREST_CART, not merged)
 
 **What a reader notices (with the extension installed and the cart open to them)**

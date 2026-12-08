@@ -30,6 +30,14 @@ create table if not exists interest_taps (
   video_title text check (video_title is null or length(video_title) <= 300),
   -- Site taps only: the Stoa page the tap was made on ("/markets/NVDA").
   source_path text check (source_path is null or (length(source_path) <= 300 and source_path ~ '^/[^/]')),
+  -- Site taps made on a publication (a Feed video, a report, a Today story):
+  -- which one, and its headline and analyst as they read at the tap, so the
+  -- record stays readable after a rename or an archive. No foreign key on
+  -- purpose: a tap is never edited (the guard below), so a later purge of the
+  -- report must not try to null this, and the title keeps the record whole.
+  publication_id uuid,
+  publication_title text check (publication_title is null or length(publication_title) <= 300),
+  publication_analyst text check (publication_analyst is null or length(publication_analyst) <= 120),
   -- UTC. Weeks are worked out when read, in the reader's local time.
   created_at timestamptz not null default now(),
   -- Soft delete. A removed tap is kept: it stops counting, Undo can bring
@@ -42,6 +50,9 @@ create table if not exists interest_taps (
     source = 'extension' or (video_id is null and video_channel is null and video_seconds is null and video_title is null)
   ),
   constraint interest_taps_source_path_from_site check (source = 'site' or source_path is null),
+  constraint interest_taps_publication_from_site check (
+    source = 'site' or (publication_id is null and publication_title is null and publication_analyst is null)
+  ),
   constraint interest_taps_removal_all_or_none check (
     (removed_at is null and removal_id is null and removed_reason is null)
     or (removed_at is not null and removal_id is not null and removed_reason is not null)
@@ -82,10 +93,10 @@ create or replace function interest_taps_guard_update() returns trigger
 language plpgsql as $$
 begin
   if (new.id, new.user_id, new.ticker, new.direction, new.source, new.video_id, new.video_channel, new.video_seconds,
-      new.video_title, new.source_path, new.created_at)
+      new.video_title, new.source_path, new.publication_id, new.publication_title, new.publication_analyst, new.created_at)
      is distinct from
      (old.id, old.user_id, old.ticker, old.direction, old.source, old.video_id, old.video_channel, old.video_seconds,
-      old.video_title, old.source_path, old.created_at) then
+      old.video_title, old.source_path, old.publication_id, old.publication_title, old.publication_analyst, old.created_at) then
     raise exception 'interest_taps: a tap cannot be edited, only removed or restored';
   end if;
   if new.removed_at is not null and old.removed_at is null then
@@ -268,7 +279,8 @@ grant execute on function interest_cart_weeks(text, integer) to authenticated;
 -- newest first, with the video or page each came from. A plain select under
 -- RLS (the caller's own rows only), served by interest_taps_user_ticker_time_idx:
 --   select id, direction, source, video_id, video_channel, video_title,
---          video_seconds, source_path, created_at
+--          video_seconds, source_path, publication_id, publication_title,
+--          publication_analyst, created_at
 --   from interest_taps
 --   where user_id = auth.uid() and ticker = $1
 --     and created_at >= $2 and created_at < $3 and removed_at is null
