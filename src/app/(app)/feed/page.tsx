@@ -7,7 +7,8 @@ import { FeedSurface } from "@/components/feed/feed-surface";
 import { VisitorFeed } from "@/components/feed/visitor-feed";
 import { clipsToPublications, attachViewerSocial } from "@/lib/feed/build-publications";
 import { postFeedComment } from "@/app/actions/feed";
-import { listVideoClipCards } from "@/lib/db/video-clips";
+import { getClipCardForReport, listVideoClipCards } from "@/lib/db/video-clips";
+import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/db/auth";
 import { recordRankingImpressions } from "@/lib/db/ranking";
 import { loadViewerContext } from "@/lib/ranking/context";
@@ -46,17 +47,28 @@ const VISITOR_FREE_VIDEOS = 3;
 export default async function FeedPage({
   searchParams,
 }: {
-  searchParams: Promise<{ at?: string }>;
+  searchParams: Promise<{ at?: string; t?: string }>;
 }) {
   const sessionId = crypto.randomUUID();
   const [atParams, userId] = await Promise.all([searchParams, getSessionUserId()]);
   const { at } = atParams;
+  // ?t=: seconds into the requested video to start from (a cart reference).
+  const startSeconds = at && /^\d{1,5}$/.test(atParams.t ?? "") ? Number(atParams.t) : null;
 
   // Comments wait until Discuss opens.
-  const [clips, viewer] = await Promise.all([
+  const [pool, viewer] = await Promise.all([
     listVideoClipCards(FEED_CANDIDATE_POOL),
     loadViewerContext(),
   ]);
+  // A link to one publication (?at=) must open that publication. One older
+  // than the candidate pool is fetched on its own; one with no video (a
+  // written piece) has nothing to play here, so it opens on its own page.
+  let clips = pool;
+  if (at && /^[0-9a-f-]{36}$/i.test(at) && !pool.some((c) => c.report_id === at)) {
+    const requested = await getClipCardForReport(at);
+    if (!requested) redirect(`/report/${at}`);
+    clips = [requested, ...pool];
+  }
 
   const limit = userId ? FEED_PAGE_SIZE : VISITOR_FREE_VIDEOS;
   const pinned = pinRequestedReport(await rankClips(clips, viewer, "feed"), clips, at);
@@ -121,6 +133,7 @@ export default async function FeedPage({
       <FeedSurface
         publications={withSocial}
         startIndex={startIndex}
+        startSeconds={startSeconds}
         canAct
         onPost={postFeedComment}
         sessionId={sessionId}

@@ -113,6 +113,7 @@ function playerCommand(iframe: HTMLIFrameElement | null, method: string, value?:
 export function FeedSurface({
   publications,
   startIndex = 0,
+  startSeconds = null,
   canAct = false,
   onPost,
   discussionActions,
@@ -131,6 +132,8 @@ export function FeedSurface({
 }: {
   publications: FeedPublication[];
   startIndex?: number;
+  /** Seconds into the first video to start from (a cart reference to the moment it was tapped). */
+  startSeconds?: number | null;
   /** Signed in: like, save and follow act; otherwise they route to sign-in. */
   canAct?: boolean;
   onPost?: (reportId: string, text: string, parentId: string | null) => Promise<FeedComment | null>;
@@ -326,6 +329,7 @@ export function FeedSurface({
             surface={surface}
             signInNext={signInNext}
             clearBack={Boolean(onBack && backButton)}
+            startAt={i === startIndex ? startSeconds : null}
           />
         ))}
 
@@ -382,6 +386,7 @@ const FeedItem = function FeedItem({
   surface,
   signInNext,
   clearBack,
+  startAt,
 }: {
   ref: (el: HTMLElement | null) => void;
   pub: FeedPublication;
@@ -403,6 +408,7 @@ const FeedItem = function FeedItem({
   signInNext: string;
   /** The host's back button sits over the stage's top-left corner on a phone. */
   clearBack: boolean;
+  startAt: number | null;
 }) {
   const router = useRouter();
   const [, startAction] = useTransition();
@@ -964,6 +970,7 @@ const FeedItem = function FeedItem({
                     captionUrl={pub.captionUrl}
                     onUnplayable={onUnplayable}
                     seekRef={seekRef}
+                    startAt={startAt}
                     onTime={pub.videoEdit && isActive ? setClipTime : undefined}
                     onProgress={
                       isActive
@@ -1077,7 +1084,13 @@ const FeedItem = function FeedItem({
                       </button>
                     )}
                   </div>
-                  <StanceCard pub={pub} />
+                  <StanceCard
+                    pub={pub}
+                    // Where in the video a cart tap on this card was made: only
+                    // while our own player is running it (the iframe fallback
+                    // does not report its playhead).
+                    moment={() => (isActive && lastRatioRef.current > 0 ? Math.round(lastRatioRef.current * pub.durationSeconds) : null)}
+                  />
                 </div>
 
                 {/* Pads itself clear of the floating tab pill (`--tab-h`), or of the

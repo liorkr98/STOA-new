@@ -29,7 +29,16 @@ const directionInk: Record<Direction, string> = { long: "text-text", short: "tex
  * words straight on the picture), and Stoa's own label must never be mistaken
  * for one of them, or one of them for it.
  */
-export function StanceCard({ pub, className }: { pub: FeedPublication; className?: string }) {
+export function StanceCard({
+  pub,
+  className,
+  moment,
+}: {
+  pub: FeedPublication;
+  className?: string;
+  /** The clip's current second, so a cart tap here records where in the video it was made. */
+  moment?: () => number | null;
+}) {
   const cartOn = useCartEnabled();
   const subject = pub.ticker ? null : pub.themeTag ?? pub.sector;
   if (!pub.ticker && !subject) return null;
@@ -64,7 +73,7 @@ export function StanceCard({ pub, className }: { pub: FeedPublication; className
           {subject}
         </span>
       ) : null}
-      {pub.ticker ? <CartTap ticker={pub.ticker} size={16} className="pointer-events-auto" from={{ id: pub.id, title: pub.headline, analyst: pub.analyst?.displayName ?? null }} /> : null}
+      {pub.ticker ? <CartTap ticker={pub.ticker} size={16} className="pointer-events-auto" from={{ id: pub.id, title: pub.headline, analyst: pub.analyst?.displayName ?? null }} moment={moment} /> : null}
     </div>
   );
 }

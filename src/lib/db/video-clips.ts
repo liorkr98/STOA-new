@@ -268,6 +268,29 @@ function listVideoClipCardRows(limit: number): Promise<VideoClipCard[]> {
   });
 }
 
+/**
+ * One publication's published, ready clip as a Feed card, newest first: for a
+ * link to a video older than the Feed's candidate pool (a cart reference).
+ * Null when the publication has no clip (a written piece) or is not published.
+ */
+export async function getClipCardForReport(reportId: string): Promise<VideoClipCard | null> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("video_clips")
+    .select(await cardSelect())
+    .eq("report_id", reportId)
+    .eq("status", "ready")
+    .not("published_at", "is", null)
+    .order("published_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const card = normalizeCard(data as unknown as Record<string, unknown>);
+  if (card.report?.status !== "published") return null;
+  const [signed] = await withMedia([card]);
+  return signed;
+}
+
 /** Webhook path: mark a clip ready with Bunny CDN URLs + duration. Service-role. */
 export async function markVideoClipReadyByGuid(
   guid: string,

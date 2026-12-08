@@ -28,6 +28,7 @@ export function NativeClip({
   trimStart = 0,
   trimEnd = null,
   seekRef,
+  startAt = null,
 }: {
   src: string;
   poster?: string | null;
@@ -66,6 +67,11 @@ export function NativeClip({
    * bar drawn by the surface. Null until the element exists.
    */
   seekRef?: React.MutableRefObject<((ratio: number) => void) | null>;
+  /**
+   * Seconds into the playing window to start from, once, when the file is
+   * ready: a cart reference opening the video at the moment it was tapped.
+   */
+  startAt?: number | null;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const hls = isHlsUrl(src);
@@ -197,6 +203,24 @@ export function NativeClip({
       el.removeEventListener("loadedmetadata", tick);
     };
   }, [onProgress, onTime, previewSeconds, trimStart, trimEnd, seekRef]);
+
+  // Start partway in, once per file: the window's own start plus `startAt`,
+  // kept inside the window.
+  const startedAt = useRef<string | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || startAt == null || startAt <= 0 || startedAt.current === src) return;
+    const jump = () => {
+      if (startedAt.current === src) return;
+      startedAt.current = src;
+      const from = trimStart > 0 ? trimStart : 0;
+      const end = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : Infinity;
+      el.currentTime = Math.min(from + startAt, Math.max(from, end - 1));
+    };
+    if (el.readyState >= 1) jump();
+    else el.addEventListener("loadedmetadata", jump, { once: true });
+    return () => el.removeEventListener("loadedmetadata", jump);
+  }, [startAt, src, trimStart]);
 
   /**
    * A dead file, a refused manifest, or a codec the browser will not decode.
