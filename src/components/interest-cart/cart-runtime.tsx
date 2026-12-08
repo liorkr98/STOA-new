@@ -9,7 +9,7 @@ import { createInterestCart, summariseWeek, type InterestCart } from "@/lib/inte
 import { CART_CHANGED_EVENT, cartStore } from "@/lib/interest-cart/store";
 import { clearHeldTap, holdTap, readHeldTap, returnAfterTap } from "@/lib/interest-cart/held-tap";
 import { readSessionUserId } from "@/lib/interest-cart/session";
-import type { CartDirection, CartWeek } from "@/lib/interest-cart/types";
+import type { CartDirection, CartWeek, CartTapPublication } from "@/lib/interest-cart/types";
 import { publishCartRuntime, type CartRuntime } from "@/components/interest-cart/gate";
 import { CartPanel, PANEL_TOASTER } from "@/components/interest-cart/cart-panel";
 import { weekKey, weekStartOf } from "@/lib/interest-cart/week";
@@ -117,7 +117,7 @@ export function CartRuntimeHost() {
     if (!held) return;
     replaying.current = true;
     void cart
-      .addTap(held.ticker, held.direction, "site", { id: held.id, sourcePath: held.path })
+      .addTap(held.ticker, held.direction, "site", { id: held.id, sourcePath: held.path, publication: held.publication })
       .then(({ inserted }) => {
         clearHeldTap(held.id);
         if (inserted) added(cart, held.ticker);
@@ -129,17 +129,17 @@ export function CartRuntimeHost() {
   }, [cart, pathname]);
 
   const tap = useCallback(
-    (ticker: string, direction: CartDirection) => {
+    (ticker: string, direction: CartDirection, from?: CartTapPublication | null) => {
       const here = `${window.location.pathname}${window.location.search}`;
       if (!cart) {
-        holdTap(ticker, direction, here);
+        holdTap(ticker, direction, here, from);
         const back = returnAfterTap(window.location.pathname, window.location.search, ticker);
         router.push(`/sign-up?next=${encodeURIComponent(back)}`);
         return;
       }
       setThisWeek((w) => bump(w ?? summariseWeek(weekKey(weekStartOf(new Date())), []), ticker, direction));
       void cart
-        .addTap(ticker, direction, "site", { sourcePath: here })
+        .addTap(ticker, direction, "site", { sourcePath: here, publication: from })
         .then(() => added(cart, ticker))
         .catch(() => toast.error("Could not add that to your cart. Try again."));
     },

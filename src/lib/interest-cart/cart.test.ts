@@ -255,3 +255,24 @@ test("Where you saw it: a ticker's counted taps in a week, newest first, with th
   );
   assert.deepEqual(await cart.sources("2026-10-19", "NVDA"), []);
 });
+
+test("a tap made on a publication keeps which one, its headline and analyst", async () => {
+  const cart = fresh();
+  const at = new Date(2026, 9, 27, 9);
+  const pub = { id: "B5E8342B-D337-4711-A5EF-472B990C4940", title: "  Nvidia:   the backlog   is real ", analyst: " Marcus  Webb " };
+  await cart.addTap("NVDA", "bull", "site", { sourcePath: "/feed", publication: pub, at });
+  await cart.addTap("NVDA", "bear", "extension", { videoId: "abcdefghijk", publication: pub, at: new Date(2026, 9, 27, 10) });
+  await cart.addTap("NVDA", "bear", "site", { sourcePath: "/markets/NVDA", publication: { id: "not-a-publication", title: "x", analyst: null }, at: new Date(2026, 9, 27, 11) });
+  const [beside, video, feed] = await cart.sources("2026-10-26", "NVDA");
+  assert.deepEqual([feed.publicationId, feed.publicationTitle, feed.publicationAnalyst, feed.sourcePath], ["b5e8342b-d337-4711-a5ef-472b990c4940", "Nvidia: the backlog is real", "Marcus Webb", "/feed"]);
+  assert.equal(video.publicationId ?? null, null, "a YouTube tap names its video, not a Stoa publication");
+  assert.equal(beside.publicationId, null, "an id that is not a publication id is not kept");
+});
+
+test("a signed-out tap keeps its publication through sign-up", async () => {
+  memory.clear();
+  const pub = { id: "b5e8342b-d337-4711-a5ef-472b990c4940", title: "Nvidia: the backlog is real", analyst: "Marcus Webb" };
+  const held = holdTap("NVDA", "bull", "/", pub);
+  assert.deepEqual(readHeldTap()?.publication, pub);
+  clearHeldTap(held.id);
+});

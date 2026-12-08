@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { InterestCart } from "@/lib/interest-cart/cart";
-import type { CartDirection, CartRow, CartWeek } from "@/lib/interest-cart/types";
+import type { CartDirection, CartRow, CartTapPublication, CartWeek } from "@/lib/interest-cart/types";
 
 /**
  * The Interest Cart's gate. Behind FEATURE_INTEREST_CART (src/lib/flags):
@@ -25,7 +25,8 @@ export type CartRuntime = {
   /** This week, for the nav badge and the tap controls. */
   thisWeek: CartWeek | null;
   rowFor: (ticker: string) => CartRow | null;
-  tap: (ticker: string, direction: CartDirection) => void;
+  /** `from`: the publication the tap was made on, if any. */
+  tap: (ticker: string, direction: CartDirection, from?: CartTapPublication | null) => void;
   /** Takes a ticker out of this week (all its taps), with Undo on the toast. */
   removeTicker: (ticker: string) => void;
   isOpen: boolean;

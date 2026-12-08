@@ -1,4 +1,4 @@
-import type { CartDirection } from "@/lib/interest-cart/types";
+import type { CartDirection, CartTapPublication } from "@/lib/interest-cart/types";
 
 /**
  * A tap made while signed out. It is kept here, the person is sent to sign
@@ -14,19 +14,22 @@ export type HeldTap = {
   heldAt: string;
   /** The page the tap was made on, for "Where you saw it". */
   path?: string;
+  /** The publication it was made on, if any. */
+  publication?: CartTapPublication | null;
 };
 
 const HELD_KEY = "stoa:cart:held";
 /** A held tap older than this is dropped rather than replayed into a later week. */
 const HELD_FOR_MS = 24 * 60 * 60 * 1000;
 
-export function holdTap(ticker: string, direction: CartDirection, path?: string): HeldTap {
+export function holdTap(ticker: string, direction: CartDirection, path?: string, publication?: CartTapPublication | null): HeldTap {
   const held: HeldTap = {
     id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}`,
     ticker,
     direction,
     heldAt: new Date().toISOString(),
     path,
+    publication: publication ?? null,
   };
   try {
     window.localStorage.setItem(HELD_KEY, JSON.stringify(held));

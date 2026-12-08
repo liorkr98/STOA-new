@@ -26,6 +26,15 @@ export type CartTap = {
   videoTitle?: string | null;
   /** Site taps only: the Stoa page the tap was made on ("/markets/NVDA"). Absent on older taps. */
   sourcePath?: string | null;
+  /**
+   * Site taps made on a publication (a Feed video, a report, a Today story):
+   * which one, with its headline and analyst as they read at the tap, so the
+   * record still makes sense if the publication is later renamed or archived.
+   * Absent on taps made beside a ticker alone (a Markets row) and on older taps.
+   */
+  publicationId?: string | null;
+  publicationTitle?: string | null;
+  publicationAnalyst?: string | null;
   /** UTC. Weeks are worked out from it when read, in local time. */
   createdAt: string;
   /**
@@ -56,6 +65,8 @@ export type CartTapContext = {
   videoTitle?: string | null;
   /** Site taps: the page the tap was made on. */
   sourcePath?: string | null;
+  /** Site taps: the publication the tap was made on, if any. */
+  publication?: CartTapPublication | null;
   /** Only for tests and replays: when the tap happened. */
   at?: Date;
 };
@@ -76,3 +87,6 @@ export type CartWeek = {
   tickers: number;
   taps: number;
 };
+
+/** The publication a tap was made on: what "Where you saw it" names and links to. */
+export type CartTapPublication = { id: string; title: string; analyst: string | null };

@@ -1,11 +1,11 @@
 "use client";
 
 import "@/components/interest-cart/interest-cart.css";
-import type { MouseEvent } from "react";
+import { useContext, type MouseEvent } from "react";
 import { cn } from "@/lib/design/cn";
 import { BearIcon, BullIcon } from "@/components/interest-cart/animals";
 import { useInterestCart } from "@/components/interest-cart/gate";
-import type { CartTapProps } from "@/components/interest-cart/cart-tap";
+import { CartTapSourceContext, type CartTapProps } from "@/components/interest-cart/cart-tap";
 import type { CartDirection } from "@/lib/interest-cart/types";
 
 /**
@@ -24,11 +24,13 @@ import type { CartDirection } from "@/lib/interest-cart/types";
  * It adds no scroller and sets no overscroll, so a vertical swipe that starts
  * on it still moves the Feed.
  */
-export default function CartTapImpl({ ticker, size = 18, className }: CartTapProps) {
+export default function CartTapImpl({ ticker, size = 18, className, from }: CartTapProps) {
+  const pageSource = useContext(CartTapSourceContext);
   const runtime = useInterestCart();
   if (!runtime) return null;
   const row = runtime.rowFor(ticker);
-  const tap = runtime.tap;
+  const source = from ?? pageSource;
+  const tap = (t: string, side: CartDirection) => runtime.tap(t, side, source);
 
   return (
     <span role="group" aria-label={`Your cart: ${ticker}`} className={cn("inline-flex shrink-0 items-center gap-3 md:gap-1", className)}>

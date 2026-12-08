@@ -29,6 +29,18 @@ function cleanText(raw: string | null | undefined, max: number): string | null {
   return t ? t.slice(0, max) : null;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A publication's id, headline and analyst, cleaned; nothing unless the id is a real publication id. */
+function publicationFields(p: CartTapContext["publication"]): Pick<CartTap, "publicationId" | "publicationTitle" | "publicationAnalyst"> {
+  if (!p || !UUID.test(p.id)) return { publicationId: null, publicationTitle: null, publicationAnalyst: null };
+  return {
+    publicationId: p.id.toLowerCase(),
+    publicationTitle: cleanText(p.title, MAX_TITLE),
+    publicationAnalyst: cleanText(p.analyst, 120),
+  };
+}
+
 /** A site path only: starts with one "/", no scheme or host, at most 300 characters. */
 export function cleanPath(raw: string | null | undefined): string | null {
   const p = (raw ?? "").trim();
@@ -75,6 +87,7 @@ export function createInterestCart(store: InterestCartStore, userId: string) {
         videoSeconds: fromVideo ? (context.videoSeconds ?? null) : null,
         videoTitle: fromVideo ? cleanText(context.videoTitle, MAX_TITLE) : null,
         sourcePath: fromVideo ? null : cleanPath(context.sourcePath),
+        ...(fromVideo ? {} : publicationFields(context.publication)),
         createdAt: (context.at ?? new Date()).toISOString(),
       };
       const { inserted } = await store.insert(tap);
