@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getVerifiedSessionEmail } from "@/lib/db/auth";
+import { interestCartFlag, interestCartOpenTo } from "@/lib/flags/interest-cart";
 import { LegalSection } from "@/components/legal/legal-page-shell";
 import { EXTENSION_PRIVACY_CONTENT } from "@/lib/legal/extension-privacy";
 
@@ -8,7 +11,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ExtensionPrivacyPage() {
+export const dynamic = "force-dynamic";
+
+/**
+ * Behind FEATURE_INTEREST_CART like the extension it describes: a 404 unless
+ * the cart is on for everyone, or the signed-in reader is on the allowlist.
+ * With the flag "on" at launch it is public, as the Chrome Web Store listing
+ * needs.
+ */
+export default async function ExtensionPrivacyPage() {
+  const flag = interestCartFlag();
+  if (flag.state !== "on" && !interestCartOpenTo(await getVerifiedSessionEmail(), flag)) notFound();
   return (
     <div className="mx-auto max-w-[var(--w-reading)] gutter-x py-16">
       <div role="note" className="mb-8 rounded-inner border border-[var(--notice-edge)] bg-[var(--notice-soft)] px-4 py-3 text-body text-text">
