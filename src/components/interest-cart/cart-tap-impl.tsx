@@ -2,6 +2,7 @@
 
 import "@/components/interest-cart/interest-cart.css";
 import { useContext, type MouseEvent } from "react";
+import { getPlayhead } from "@/lib/video/playhead";
 import { cn } from "@/lib/design/cn";
 import { BearIcon, BullIcon } from "@/components/interest-cart/animals";
 import { useInterestCart } from "@/components/interest-cart/gate";
@@ -24,13 +25,17 @@ import type { CartDirection } from "@/lib/interest-cart/types";
  * It adds no scroller and sets no overscroll, so a vertical swipe that starts
  * on it still moves the Feed.
  */
-export default function CartTapImpl({ ticker, size = 18, className, from }: CartTapProps) {
+export default function CartTapImpl({ ticker, size = 18, className, from, moment }: CartTapProps) {
   const pageSource = useContext(CartTapSourceContext);
   const runtime = useInterestCart();
   if (!runtime) return null;
   const row = runtime.rowFor(ticker);
   const source = from ?? pageSource;
-  const tap = (t: string, side: CartDirection) => runtime.tap(t, side, source);
+  // The video's second is read when the tap happens, not when the control rendered.
+  // On the report page the player is elsewhere on the page: its playhead is
+  // read from the shared record (src/lib/video/playhead.ts).
+  const tap = (t: string, side: CartDirection) =>
+    runtime.tap(t, side, source ? { ...source, seconds: moment ? moment() : getPlayhead(source.id) } : null);
 
   return (
     <span role="group" aria-label={`Your cart: ${ticker}`} className={cn("inline-flex shrink-0 items-center gap-3 md:gap-1", className)}>

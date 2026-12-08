@@ -32,12 +32,16 @@ function cleanText(raw: string | null | undefined, max: number): string | null {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A publication's id, headline and analyst, cleaned; nothing unless the id is a real publication id. */
-function publicationFields(p: CartTapContext["publication"]): Pick<CartTap, "publicationId" | "publicationTitle" | "publicationAnalyst"> {
-  if (!p || !UUID.test(p.id)) return { publicationId: null, publicationTitle: null, publicationAnalyst: null };
+function publicationFields(
+  p: CartTapContext["publication"],
+): Pick<CartTap, "publicationId" | "publicationTitle" | "publicationAnalyst" | "publicationSeconds"> {
+  if (!p || !UUID.test(p.id)) return { publicationId: null, publicationTitle: null, publicationAnalyst: null, publicationSeconds: null };
+  const s = p.seconds;
   return {
     publicationId: p.id.toLowerCase(),
     publicationTitle: cleanText(p.title, MAX_TITLE),
     publicationAnalyst: cleanText(p.analyst, 120),
+    publicationSeconds: typeof s === "number" && Number.isFinite(s) && s >= 0 && s < 24 * 3600 ? Math.floor(s) : null,
   };
 }
 

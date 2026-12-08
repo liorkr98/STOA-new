@@ -16,6 +16,8 @@ export type CartTapProps = {
    * ticker alone; inside a <CartTapSource> it comes from there.
    */
   from?: CartTapPublication | null;
+  /** On a playing video: its current second, read at the moment of the tap. */
+  moment?: () => number | null;
 };
 
 /** Every tap inside it was made on this publication (the report page, around its header and body). */

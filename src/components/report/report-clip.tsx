@@ -11,6 +11,7 @@ import type { StoredVideoEdit } from "@/lib/compose/overlays";
 import { trackEngagement } from "@/lib/engagement/track-client";
 import { trackVideoEvent } from "@/lib/video/track-client";
 import { cn } from "@/lib/design/cn";
+import { setPlayhead } from "@/lib/video/playhead";
 
 /**
  * The analyst's clip on their report, beside the writing rather than above it.
@@ -96,6 +97,16 @@ export function ReportClip({
     shownSeconds > 0
       ? `${Math.floor(shownSeconds / 60)}:${String(Math.round(shownSeconds % 60)).padStart(2, "0")}`
       : null;
+
+  // The playhead, for the page's cart taps (src/lib/video/playhead.ts), and
+  // the overlays' clock when the clip carries an edit.
+  const onClipTime = useCallback(
+    (t: number) => {
+      setPlayhead(reportId, Math.max(0, t - trimStart));
+      if (edit) setTime(t);
+    },
+    [reportId, trimStart, edit],
+  );
 
   const start = () => {
     setPlaying(true);
@@ -190,7 +201,7 @@ export function ReportClip({
                   muted={muted}
                   paused={paused}
                   title={`${analystName} on this publication`}
-                  onTime={edit ? setTime : undefined}
+                  onTime={onClipTime}
                   onProgress={setProgress}
                   seekRef={seekRef}
                   onUnplayable={onUnplayable}

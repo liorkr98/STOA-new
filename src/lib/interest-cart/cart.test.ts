@@ -276,3 +276,13 @@ test("a signed-out tap keeps its publication through sign-up", async () => {
   assert.deepEqual(readHeldTap()?.publication, pub);
   clearHeldTap(held.id);
 });
+
+test("a tap on a playing video keeps the second it was made at", async () => {
+  const cart = fresh();
+  const id = "b5e8342b-d337-4711-a5ef-472b990c4940";
+  await cart.addTap("NVDA", "bull", "site", { publication: { id, title: "Nvidia", analyst: null, seconds: 135.8 }, at: new Date(2026, 9, 27, 9) });
+  await cart.addTap("NVDA", "bull", "site", { publication: { id, title: "Nvidia", analyst: null, seconds: null }, at: new Date(2026, 9, 27, 10) });
+  await cart.addTap("NVDA", "bull", "site", { publication: { id, title: "Nvidia", analyst: null, seconds: -4 }, at: new Date(2026, 9, 27, 11) });
+  const seconds = (await cart.sources("2026-10-26", "NVDA")).map((t) => t.publicationSeconds);
+  assert.deepEqual(seconds, [null, null, 135], "whole seconds; none when the video was not playing; nonsense dropped");
+});

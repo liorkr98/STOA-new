@@ -35,6 +35,8 @@ export type CartTap = {
   publicationId?: string | null;
   publicationTitle?: string | null;
   publicationAnalyst?: string | null;
+  /** Seconds into its video when the tap was made, if it was playing then. Opens the video there. */
+  publicationSeconds?: number | null;
   /** UTC. Weeks are worked out from it when read, in local time. */
   createdAt: string;
   /**
@@ -89,4 +91,10 @@ export type CartWeek = {
 };
 
 /** The publication a tap was made on: what "Where you saw it" names and links to. */
-export type CartTapPublication = { id: string; title: string; analyst: string | null };
+export type CartTapPublication = {
+  id: string;
+  title: string;
+  analyst: string | null;
+  /** Seconds into its video at the tap, when it was playing. */
+  seconds?: number | null;
+};
