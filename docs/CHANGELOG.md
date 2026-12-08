@@ -10,6 +10,24 @@ backend handoff `docs/BACKEND_BRIEF.md`.
 
 ---
 
+## 2026-12-08: A cart reference opens the video, at the moment of the tap (behind FEATURE_INTEREST_CART)
+
+Bar: the references should lead to the video he voted on, not just the platform.
+
+- A tap made while a Stoa video is playing (the Feed, Today's stories, the report page's player)
+  keeps the second it was made at. "Where you saw it" shows it ("0:06") and opens that video in
+  the Feed, playing from that second (`/feed?at=<publication>&t=<seconds>`), as a YouTube
+  reference opens YouTube at its second.
+- A tap made on a publication without its video playing opens that video from the start. A
+  written piece, which has no video, opens on its own page (the Feed sends it there).
+- The Feed's `?at=` now always opens the requested publication: one older than its candidate
+  pool is fetched on its own and put first, instead of the link landing somewhere else.
+
+**For Krisi:** the draft `0068_interest_taps.sql` gains `publication_seconds` (site taps only,
+never edited); the spec says how the reference is built.
+
+---
+
 ## 2026-12-08: Every tap keeps what led to it (behind FEATURE_INTEREST_CART, not merged)
 
 Built on the extension branch. Bar's ask: for every bull or bear, keep what led to it and be

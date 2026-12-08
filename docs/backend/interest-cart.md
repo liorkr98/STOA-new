@@ -63,6 +63,7 @@ All of this goes through `src/lib/db/*` like every other Supabase call.
 | `publication_id` | uuid, null | Site only: the publication the tap was made on (a Feed video, a report, a Today story, an Explore tile). Null beside a ticker alone (a Markets row). No foreign key: a tap is never edited, and a purged report must not change it. |
 | `publication_title` | text, null | Site only: that publication's headline at the tap (at most 300 characters), so the record reads the same after a rename or archive. |
 | `publication_analyst` | text, null | Site only: its analyst's name at the tap (at most 120 characters). |
+| `publication_seconds` | integer, null | Site only: seconds into that publication's video when the tap was made, if it was playing. The reference opens the video there (`/feed?at=<id>&t=<seconds>`). |
 | `created_at` | timestamptz, not null | UTC, **stamped by a trigger**. A client cannot backdate a tap into an earlier week. |
 | `removed_at` | timestamptz, null | Soft delete. Null while the tap counts. Stamped by the database, never the client. |
 | `removal_id` | uuid, null | Taps removed together (a ticker's whole week) share one id; Undo restores exactly them. |
@@ -75,9 +76,10 @@ publication like every other tap field: never edited.
 
 **Every tap keeps what led to it (Bar, 2026-12-08).** A tap beside a YouTube video keeps the
 video and the second; a tap on Stoa keeps the page and, when it was made on a publication, that
-publication. "Where you saw it" on each cart row lists them, newest first: a video opens on
-YouTube at that moment, a publication opens on Stoa (its video included), anything else opens
-the page it was made on. Removed taps keep all of this too.
+publication and, if its video was playing, the second. "Where you saw it" on each cart row lists
+them, newest first: a YouTube video opens at that moment; a Stoa publication opens its video in
+the Feed (`/feed?at=<id>&t=<seconds>`), from that moment when there is one, and a written piece
+opens on its own page; anything else opens the page it was made on. Removed taps keep all of this too.
 
 ## Removing a ticker: soft delete, never hard delete
 

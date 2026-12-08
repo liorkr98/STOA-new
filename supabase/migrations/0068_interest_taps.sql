@@ -38,6 +38,9 @@ create table if not exists interest_taps (
   publication_id uuid,
   publication_title text check (publication_title is null or length(publication_title) <= 300),
   publication_analyst text check (publication_analyst is null or length(publication_analyst) <= 120),
+  -- Seconds into that publication's video when the tap was made, if it was
+  -- playing: the reference opens the video there.
+  publication_seconds integer check (publication_seconds is null or (publication_seconds >= 0 and publication_seconds < 86400)),
   -- UTC. Weeks are worked out when read, in the reader's local time.
   created_at timestamptz not null default now(),
   -- Soft delete. A removed tap is kept: it stops counting, Undo can bring
@@ -51,7 +54,7 @@ create table if not exists interest_taps (
   ),
   constraint interest_taps_source_path_from_site check (source = 'site' or source_path is null),
   constraint interest_taps_publication_from_site check (
-    source = 'site' or (publication_id is null and publication_title is null and publication_analyst is null)
+    source = 'site' or (publication_id is null and publication_title is null and publication_analyst is null and publication_seconds is null)
   ),
   constraint interest_taps_removal_all_or_none check (
     (removed_at is null and removal_id is null and removed_reason is null)
@@ -93,10 +96,10 @@ create or replace function interest_taps_guard_update() returns trigger
 language plpgsql as $$
 begin
   if (new.id, new.user_id, new.ticker, new.direction, new.source, new.video_id, new.video_channel, new.video_seconds,
-      new.video_title, new.source_path, new.publication_id, new.publication_title, new.publication_analyst, new.created_at)
+      new.video_title, new.source_path, new.publication_id, new.publication_title, new.publication_analyst, new.publication_seconds, new.created_at)
      is distinct from
      (old.id, old.user_id, old.ticker, old.direction, old.source, old.video_id, old.video_channel, old.video_seconds,
-      old.video_title, old.source_path, old.publication_id, old.publication_title, old.publication_analyst, old.created_at) then
+      old.video_title, old.source_path, old.publication_id, old.publication_title, old.publication_analyst, old.publication_seconds, old.created_at) then
     raise exception 'interest_taps: a tap cannot be edited, only removed or restored';
   end if;
   if new.removed_at is not null and old.removed_at is null then
@@ -280,7 +283,7 @@ grant execute on function interest_cart_weeks(text, integer) to authenticated;
 -- RLS (the caller's own rows only), served by interest_taps_user_ticker_time_idx:
 --   select id, direction, source, video_id, video_channel, video_title,
 --          video_seconds, source_path, publication_id, publication_title,
---          publication_analyst, created_at
+--          publication_analyst, publication_seconds, created_at
 --   from interest_taps
 --   where user_id = auth.uid() and ticker = $1
 --     and created_at >= $2 and created_at < $3 and removed_at is null
