@@ -447,7 +447,7 @@ export function videoMomentUrl(videoId: string, seconds: number | null): string 
  * Stoa says so and links to its page. Titles keep their own direction
  * (`dir="auto"`), so a Hebrew title reads right to left inside the line.
  */
-function SourceLine({ tap, leaveTo }: { tap: CartTap; leaveTo: LeaveTo }) {
+export function SourceLine({ tap, leaveTo }: { tap: CartTap; leaveTo: LeaveTo }) {
   const Icon = tap.direction === "bull" ? BullIcon : BearIcon;
   const side = tap.direction === "bull" ? "Bull" : "Bear";
   const line = "focus-ring flex min-h-11 items-center gap-2.5 rounded-inner px-2 -mx-2 py-1.5 text-ticker hover:bg-surface-2";
@@ -477,29 +477,83 @@ function SourceLine({ tap, leaveTo }: { tap: CartTap; leaveTo: LeaveTo }) {
     );
   }
 
+  // Made on a publication (a Feed video, a report, a Today story): name it
+  // and open it, video included. Otherwise the page it was made on.
+  if (tap.publicationId) {
+    const href = `/report/${tap.publicationId}`;
+    const title = tap.publicationTitle || "A publication on Stoa";
+    return (
+      <li>
+        <Link
+          href={href}
+          onClick={leaveTo(href)}
+          aria-label={`${side} tap, on Stoa: ${title}${tap.publicationAnalyst ? `, by ${tap.publicationAnalyst}` : ""}`}
+          className={line}
+        >
+          <Icon size={14} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-text-mute">On Stoa{tap.publicationAnalyst ? ` · ${tap.publicationAnalyst}` : ""}</span>
+            <span dir="auto" className="block truncate text-start text-text">
+              {title}
+            </span>
+          </span>
+        </Link>
+      </li>
+    );
+  }
+
   const path = tap.sourcePath ?? null;
+  const place = path ? placeLabel(path) : null;
   const body = (
     <>
       <Icon size={14} />
       <span className="min-w-0 flex-1">
-        <span className="block text-text-mute">Added on Stoa</span>
-        {path ? <span className="block truncate text-text">{path}</span> : null}
+        <span className="block text-text-mute">On Stoa</span>
+        {place ? <span className="block truncate text-text">{place}</span> : null}
       </span>
     </>
   );
   return (
     <li>
       {path ? (
-        <Link href={path} onClick={leaveTo(path)} aria-label={`${side} tap, added on Stoa at ${path}`} className={line}>
+        <Link href={path} onClick={leaveTo(path)} aria-label={`${side} tap, on Stoa: ${place}`} className={line}>
           {body}
         </Link>
       ) : (
-        <span aria-label={`${side} tap, added on Stoa`} className={cn(line, "hover:bg-transparent")}>
+        <span aria-label={`${side} tap, on Stoa`} className={cn(line, "hover:bg-transparent")}>
           {body}
         </span>
       )}
     </li>
   );
+}
+
+const PLACES: Record<string, string> = {
+  "": "The landing page",
+  home: "Today",
+  feed: "Feed",
+  explore: "Explore",
+  markets: "Markets",
+  search: "Search",
+  saved: "Library",
+  watchlist: "Watchlist",
+  portfolio: "Portfolio",
+  screener: "Screener",
+  dispatch: "The Dispatch",
+  analyst: "An analyst's page",
+  report: "A publication",
+};
+
+/** A page address as a place a reader recognises: "/markets/NVDA" reads "Markets · NVDA". */
+export function placeLabel(path: string): string {
+  const [first = "", second = "", third = ""] = path.split(/[?#]/)[0].split("/").filter(Boolean);
+  const name = PLACES[first] ?? "Stoa";
+  if (first === "markets" && (second === "sector" || second === "theme") && third) {
+    return `Markets · ${decodeURIComponent(third).replace(/-/g, " ")}`;
+  }
+  if (first === "markets" && second) return `Markets · ${decodeURIComponent(second).toUpperCase()}`;
+  if (first === "analyst" && second) return `@${decodeURIComponent(second)}`;
+  return name;
 }
 
 function EmptyWeek({ current, lastWeek, leaveTo }: { current: boolean; lastWeek: CartWeek | null; leaveTo: LeaveTo }) {
