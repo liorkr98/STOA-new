@@ -435,6 +435,12 @@ export function videoClock(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
+/** /feed?at=<publication>&t=<seconds>: the Stoa video in the Feed, at the moment of the tap. */
+export function publicationMomentUrl(publicationId: string, seconds: number | null): string {
+  const t = seconds && seconds > 0 ? `&t=${Math.floor(seconds)}` : "";
+  return `/feed?at=${encodeURIComponent(publicationId)}${t}`;
+}
+
 /** youtube.com/watch?v=<id>&t=<seconds>s: the video at the moment of the tap. */
 export function videoMomentUrl(videoId: string, seconds: number | null): string {
   const t = seconds && seconds > 0 ? `&t=${Math.floor(seconds)}s` : "";
@@ -478,16 +484,19 @@ export function SourceLine({ tap, leaveTo }: { tap: CartTap; leaveTo: LeaveTo })
   }
 
   // Made on a publication (a Feed video, a report, a Today story): name it
-  // and open it, video included. Otherwise the page it was made on.
+  // and open its video in the Feed, from the second of the tap when the video
+  // was playing then. A publication without a video opens on its own page
+  // (the Feed sends it there).
   if (tap.publicationId) {
-    const href = `/report/${tap.publicationId}`;
+    const href = publicationMomentUrl(tap.publicationId, tap.publicationSeconds ?? null);
     const title = tap.publicationTitle || "A publication on Stoa";
+    const at = tap.publicationSeconds != null ? videoClock(tap.publicationSeconds) : null;
     return (
       <li>
         <Link
           href={href}
           onClick={leaveTo(href)}
-          aria-label={`${side} tap, on Stoa: ${title}${tap.publicationAnalyst ? `, by ${tap.publicationAnalyst}` : ""}`}
+          aria-label={`${side} tap, on Stoa: ${title}${tap.publicationAnalyst ? `, by ${tap.publicationAnalyst}` : ""}${at ? `, at ${at}` : ""}. Opens the video`}
           className={line}
         >
           <Icon size={14} />
@@ -497,6 +506,7 @@ export function SourceLine({ tap, leaveTo }: { tap: CartTap; leaveTo: LeaveTo })
               {title}
             </span>
           </span>
+          {at ? <span className="num shrink-0 text-text-mute">{at}</span> : null}
         </Link>
       </li>
     );
