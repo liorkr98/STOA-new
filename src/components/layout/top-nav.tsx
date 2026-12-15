@@ -24,6 +24,9 @@ const ITEMS: NavItem[] = [
   { key: "markets", href: "/markets", label: "Markets" },
 ];
 
+/** With Communities on, it takes Explore's place in the nav. */
+const COMMUNITIES_ITEM: NavItem = { key: "communities", href: "/communities", label: "Communities" };
+
 function itemActive(pathname: string, item: NavItem) {
   if (item.href === DEFAULT_HREF) return pathname === DEFAULT_HREF || pathname === "/";
   return pathname.startsWith(item.href);
@@ -33,7 +36,15 @@ function AvatarCircle({ profile, className }: { profile: Profile; className?: st
   return <Avatar src={profile.avatar_url} name={profile.display_name} size={30} className={className} />;
 }
 
-export function TopNav({ profile, unreadCount = 0 }: { profile: Profile | null; unreadCount?: number }) {
+export function TopNav({
+  profile,
+  unreadCount = 0,
+  communitiesOn = false,
+}: {
+  profile: Profile | null;
+  unreadCount?: number;
+  communitiesOn?: boolean;
+}) {
   const pathname = usePathname();
   const isAnalyst = profile?.role === "analyst" || profile?.role === "admin";
   // The avatar is the single entry to the owner's profile area. It opens their
@@ -41,7 +52,7 @@ export function TopNav({ profile, unreadCount = 0 }: { profile: Profile | null; 
   // page, so theirs opens on Library instead.
   const hasPublicProfile = isAnalyst;
   const avatarHref = hasPublicProfile ? "/profile" : "/saved";
-  const items = ITEMS;
+  const items = communitiesOn ? ITEMS.map((i) => (i.key === "explore" ? COMMUNITIES_ITEM : i)) : ITEMS;
   const logoHref = profile ? DEFAULT_HREF : "/";
 
   return (

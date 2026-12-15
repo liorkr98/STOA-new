@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Clapperboard, Compass, LineChart, Newspaper, PenLine } from "lucide-react";
+import { Clapperboard, Compass, LineChart, Newspaper, PenLine, UsersRound } from "lucide-react";
 import { LinkPending } from "@/components/layout/link-pending";
 import { initialShrinkState, nextShrinkState, restingProgress } from "@/lib/nav/scroll-shrink";
 
@@ -14,6 +14,13 @@ const TABS = [
   { key: "explore", href: "/explore", label: "Explore", Icon: Compass },
   { key: "markets", href: "/markets", label: "Markets", Icon: LineChart },
 ] as const;
+
+/** With Communities on, its tab takes Explore's place. */
+const COMMUNITIES_TAB = { key: "communities", href: "/communities", label: "Communities", Icon: UsersRound } as const;
+
+function tabsFor(communitiesOn: boolean) {
+  return communitiesOn ? TABS.map((t) => (t.key === "explore" ? COMMUNITIES_TAB : t)) : TABS;
+}
 
 /** How closely the pill follows the scroll: a time constant, in ms. */
 const FOLLOW_TAU_MS = 80;
@@ -43,7 +50,8 @@ function tabActive(pathname: string, href: string, key: string) {
  * over the current link, not a style on each link, which is what lets it
  * travel.
  */
-export function AppTabs() {
+export function AppTabs({ communitiesOn = false }: { communitiesOn?: boolean }) {
+  const tabs = tabsFor(communitiesOn);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -53,7 +61,7 @@ export function AppTabs() {
   // route decides again, with no effect needed to forget the tap.
   const [pending, setPending] = useState<{ key: string; from: string } | null>(null);
 
-  const routeKey = TABS.find((t) => tabActive(pathname, t.href, t.key))?.key ?? null;
+  const routeKey = tabs.find((t) => tabActive(pathname, t.href, t.key))?.key ?? null;
   const activeKey = pending && pending.from === pathname ? pending.key : routeKey;
 
   // Place the lens over the current tab's slot, inset 2.5px either side.
@@ -201,7 +209,7 @@ export function AppTabs() {
     >
       <ul ref={listRef} className="app-tabs-pill relative grid grid-cols-5">
         <span ref={lensRef} aria-hidden className="app-tabs-lens" />
-        {TABS.map(({ key, href, label, Icon }) => {
+        {tabs.map(({ key, href, label, Icon }) => {
           const active = key === activeKey;
           return (
             <li key={key} data-tab={key} className="relative z-[1]">
