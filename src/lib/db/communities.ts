@@ -530,3 +530,30 @@ export function pinMessage(messageId: string, on: boolean) {
 export function saveToBestOf(messageId: string, on: boolean, topic?: string | null) {
   return rpc("community_save_best_of", { p_message: messageId, p_topic: topic ?? null, p_on: on });
 }
+
+// ---------------------------------------------------------------------------
+// For the reader
+// ---------------------------------------------------------------------------
+
+/** Whether the reader holds an active subscription to the community's creator. */
+export async function isSubscriberOf(communityId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("community_is_subscriber", { p_community: communityId });
+  return data === true;
+}
+
+/** Communities of creators the reader follows first, then the rest by size. */
+export async function listCommunitiesForYou(followedOwnerIds: string[], limit = 30): Promise<Community[]> {
+  const popular = await listCommunities({ sort: "popular", limit: limit * 2 });
+  const followed = new Set(followedOwnerIds);
+  const first = popular.filter((c) => followed.has(c.owner_id));
+  const rest = popular.filter((c) => !followed.has(c.owner_id));
+  return [...first, ...rest].slice(0, limit);
+}
+
+/** The most used creator tags among the listed communities, for the filter row. */
+export function topTags(communities: Community[], limit = 10): string[] {
+  const counts = new Map<string, number>();
+  for (const c of communities) for (const t of c.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([t]) => t);
+}

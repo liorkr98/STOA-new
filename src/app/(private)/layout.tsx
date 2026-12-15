@@ -9,6 +9,7 @@ import { PrivateSidebar, PrivateMobileNav } from "@/components/layout/private-si
 import { HideOnCompose } from "@/components/layout/compose-chrome";
 import { AppTabs } from "@/components/layout/app-tabs";
 import type { Profile } from "@/lib/types";
+import { communitiesOnForSession } from "@/lib/communities/access";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,9 @@ export default async function PrivateLayout({ children }: { children: React.Reac
           </main>
         </div>
       </div>
-      <AppTabs />
+      <Suspense fallback={<AppTabs />}>
+        <AppTabsSlot />
+      </Suspense>
     </div>
   );
 }
@@ -63,10 +66,17 @@ async function privateProfile(): Promise<Profile> {
   return profile;
 }
 
+async function AppTabsSlot() {
+  return <AppTabs communitiesOn={await communitiesOnForSession()} />;
+}
+
 async function PrivateNav() {
   const profile = await privateProfile();
-  const unreadCount = await unreadNotificationCount(profile.id);
-  return <TopNav profile={profile} unreadCount={unreadCount} />;
+  const [unreadCount, communitiesOn] = await Promise.all([
+    unreadNotificationCount(profile.id),
+    communitiesOnForSession(),
+  ]);
+  return <TopNav profile={profile} unreadCount={unreadCount} communitiesOn={communitiesOn} />;
 }
 
 async function PrivateRail() {

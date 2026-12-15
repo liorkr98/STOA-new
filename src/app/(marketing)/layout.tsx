@@ -3,6 +3,7 @@ import { getSessionProfile } from "@/lib/db/auth";
 import { TopNav } from "@/components/layout/top-nav";
 import { NavSkeleton } from "@/components/layout/nav-skeleton";
 import { Footer } from "@/components/layout/footer";
+import { communitiesOnForSession } from "@/lib/communities/access";
 
 export default function MarketingLayout({
   children,
@@ -29,6 +30,6 @@ export default function MarketingLayout({
 }
 
 async function MarketingNav() {
-  const profile = await getSessionProfile();
-  return <TopNav profile={profile} />;
+  const [profile, communitiesOn] = await Promise.all([getSessionProfile(), communitiesOnForSession()]);
+  return <TopNav profile={profile} communitiesOn={communitiesOn} />;
 }

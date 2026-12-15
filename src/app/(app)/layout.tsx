@@ -7,6 +7,7 @@ import { NavSkeleton } from "@/components/layout/nav-skeleton";
 import { AppTabs } from "@/components/layout/app-tabs";
 import { InstrumentSheetProvider } from "@/components/markets/instrument-sheet";
 import { getConsentRedirectPath } from "@/app/actions/consent";
+import { communitiesOnForSession } from "@/lib/communities/access";
 
 export const dynamic = "force-dynamic";
 
@@ -35,19 +36,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         >
           {children}
         </main>
-        <AppTabs />
+        <Suspense fallback={<AppTabs />}>
+          <AppTabsSlot />
+        </Suspense>
       </div>
     </InstrumentSheetProvider>
   );
 }
 
+async function AppTabsSlot() {
+  return <AppTabs communitiesOn={await communitiesOnForSession()} />;
+}
+
 async function AppNav() {
-  const profile = await getSessionProfile();
-  if (!profile) return <TopNav profile={null} unreadCount={0} />;
+  const [profile, communitiesOn] = await Promise.all([getSessionProfile(), communitiesOnForSession()]);
+  if (!profile) return <TopNav profile={null} unreadCount={0} communitiesOn={communitiesOn} />;
   const [consentPath, unreadCount] = await Promise.all([
     getConsentRedirectPath(profile.id, { ageAttested: Boolean(profile.age_attested_at) }),
     unreadNotificationCount(profile.id),
   ]);
   if (consentPath) redirect(consentPath);
-  return <TopNav profile={profile} unreadCount={unreadCount} />;
+  return <TopNav profile={profile} unreadCount={unreadCount} communitiesOn={communitiesOn} />;
 }
