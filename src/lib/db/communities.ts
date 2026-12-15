@@ -557,3 +557,21 @@ export function topTags(communities: Community[], limit = 10): string[] {
   for (const c of communities) for (const t of c.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([t]) => t);
 }
+
+/** The creator and moderators, for the role labels in the chat. */
+export async function listStaff(communityId: string): Promise<{ user_id: string; role: CommunityRole }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("community_members")
+    .select("user_id, role")
+    .eq("community_id", communityId)
+    .in("role", ["owner", "mod"])
+    .is("removed_at", null);
+  return (data ?? []) as { user_id: string; role: CommunityRole }[];
+}
+
+export async function getChannel(channelId: string): Promise<CommunityChannel | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("community_channels").select(CHANNEL_COLUMNS).eq("id", channelId).maybeSingle();
+  return (data as CommunityChannel | null) ?? null;
+}
