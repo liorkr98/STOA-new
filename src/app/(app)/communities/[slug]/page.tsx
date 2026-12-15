@@ -8,10 +8,19 @@ import {
   getCommunityBySlug,
   getMyMembership,
   isSubscriberOf,
+  listBestOf,
   listChannels,
+  listMessages,
   listOwnRules,
   listPinned,
+  listStaff,
+  type Community,
+  type CommunityChannel,
+  type CommunityMember,
+  type CommunityMessage,
 } from "@/lib/db/communities";
+import { toChatAuthor } from "@/lib/communities/authors";
+import { Room } from "@/components/communities/room/room";
 import { getSessionUserId } from "@/lib/db/auth";
 import { getProfileById, getProfilesByIds } from "@/lib/db/profiles";
 import { Avatar } from "@/components/ui/avatar";
@@ -19,7 +28,6 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { buttonClass } from "@/components/ui/button";
 import { JoinButton, RuleList } from "@/components/communities/join-button";
-import { LeaveButton } from "@/components/communities/leave-button";
 import { memberCountLabel } from "@/components/communities/community-card";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -33,9 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
  * A community from the outside: who runs it, what it is about, its rules, its
  * channels and its pinned messages. The chat itself is for members only.
  */
-export default async function CommunityPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CommunityPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ c?: string }>;
+}) {
   if (!(await communitiesOnForSession())) notFound();
-  const { slug } = await params;
+  const [{ slug }, { c: channelParam }] = await Promise.all([params, searchParams]);
   const community = await getCommunityBySlug(slug);
   if (!community) notFound();
 
@@ -53,9 +67,21 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
     ),
   );
   const member = membership && !membership.removed_at ? membership : null;
+  if (member) {
+    return (
+      <MemberRoom
+        community={community}
+        channels={channels}
+        channelParam={channelParam}
+        member={member}
+        pinned={pinned}
+        ownRules={ownRules.map((r) => ({ title: r.title, body: r.body }))}
+      />
+    );
+  }
   const removed = Boolean(membership?.removed_at);
   const subscribersOnly = community.join_policy === "subscribers";
-  const canSubscribeFirst = subscribersOnly && !member && userId ? !(await isSubscriberOf(community.id)) : false;
+  const canSubscribeFirst = subscribersOnly && userId ? !(await isSubscriberOf(community.id)) : false;
   const ownerName = owner?.display_name ?? "Creator";
   const rules = ownRules.map((r) => ({ title: r.title, body: r.body }));
 
@@ -91,12 +117,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {member ? (
-            <>
-              <Chip>{member.role === "owner" ? "Your community" : "Joined"}</Chip>
-              {member.role !== "owner" && <LeaveButton slug={community.slug} />}
-            </>
-          ) : removed ? (
+          {removed ? (
             <p className="t-meta">You were removed from this community.</p>
           ) : !userId ? (
             <Link
@@ -164,7 +185,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
                 })}
               </ul>
             )}
-            {!member && <p className="t-meta mt-3">Join to read the whole chat.</p>}
+            <p className="t-meta mt-3">Join to read the whole chat.</p>
           </section>
         </div>
 
@@ -195,5 +216,66 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
         </aside>
       </div>
     </article>
+  );
+}
+
+/** A member's view: the chat itself. */
+async function MemberRoom({
+  community,
+  channels,
+  channelParam,
+  member,
+  pinned,
+  ownRules,
+}: {
+  community: Community;
+  channels: CommunityChannel[];
+  channelParam: string | undefined;
+  member: CommunityMember;
+  pinned: CommunityMessage[];
+  ownRules: { title: string; body: string }[];
+}) {
+  const staffRows = await listStaff(community.id);
+  const staff = Object.fromEntries(staffRows.map((s) => [s.user_id, s.role]));
+  const seesLounge = member.role !== "member" || (await isSubscriberOf(community.id));
+  const open = channels.filter((c) => c.kind !== "lounge" || seesLounge);
+  const channel = open.find((c) => c.id === channelParam) ?? open.find((c) => c.kind === "general") ?? open[0];
+  if (!channel) notFound();
+
+  const isBestOf = channel.kind === "best_of";
+  const [messages, bestOf] = await Promise.all([
+    isBestOf ? Promise.resolve([] as CommunityMessage[]) : listMessages(channel.id, { limit: 50 }),
+    isBestOf ? listBestOf(community.id) : Promise.resolve(null),
+  ]);
+  const authorIds = [
+    ...new Set([...messages, ...(bestOf ?? []), ...pinned].map((m) => m.author_id).filter((id): id is string => Boolean(id))),
+  ];
+  const authors = (await getProfilesByIds(authorIds)).map(toChatAuthor);
+
+  return (
+    <div className="mx-auto h-full w-full max-w-[var(--w-wide)]">
+      <Room
+        key={channel.id}
+        community={{
+          id: community.id,
+          slug: community.slug,
+          name: community.name,
+          about: community.about,
+          tags: community.tags,
+          founding: community.founding,
+          memberCount: community.member_count,
+        }}
+        channels={open}
+        channel={channel}
+        me={{ id: member.user_id, role: member.role, mutedUntil: member.muted_until }}
+        initialMessages={messages}
+        initialAuthors={authors}
+        staff={staff}
+        pinned={pinned}
+        bestOf={bestOf}
+        stoaRules={STOA_RULES}
+        ownRules={ownRules}
+      />
+    </div>
   );
 }
