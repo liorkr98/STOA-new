@@ -575,3 +575,16 @@ export async function getChannel(channelId: string): Promise<CommunityChannel | 
   const { data } = await supabase.from("community_channels").select(CHANNEL_COLUMNS).eq("id", channelId).maybeSingle();
   return (data as CommunityChannel | null) ?? null;
 }
+
+export async function getMessagesByIds(ids: string[]): Promise<CommunityMessage[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("community_messages").select(MESSAGE_COLUMNS).in("id", ids);
+  return (data ?? []) as CommunityMessage[];
+}
+
+export async function listPinnedIds(communityId: string): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("community_pins").select("message_id").eq("community_id", communityId);
+  return (data ?? []).map((p) => p.message_id as string);
+}

@@ -12,6 +12,7 @@ import {
   type MessageAttachment,
 } from "@/lib/db/communities";
 import { getProfilesByIds } from "@/lib/db/profiles";
+import { listPollsByIds, type Poll } from "@/lib/db/polls";
 import { toChatAuthor, type ChatAuthor } from "@/lib/communities/authors";
 
 export type JoinResult = { ok: true } | { ok: false; reason: "signed_out" | "subscribers" | "removed" | "unavailable" };
@@ -83,4 +84,10 @@ export async function olderMessagesAction(channelId: string, before: string): Pr
 export async function chatAuthorsAction(ids: string[]): Promise<ChatAuthor[]> {
   if (!(await communitiesOnForSession()) || ids.length === 0) return [];
   return (await getProfilesByIds(ids.slice(0, 50))).map(toChatAuthor);
+}
+
+/** Polls attached to live messages the chat has not loaded yet. */
+export async function chatPollsAction(ids: string[]): Promise<Poll[]> {
+  if (!(await communitiesOnForSession()) || ids.length === 0) return [];
+  return listPollsByIds(ids.slice(0, 20));
 }

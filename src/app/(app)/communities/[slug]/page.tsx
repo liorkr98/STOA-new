@@ -13,6 +13,7 @@ import {
   listMessages,
   listOwnRules,
   listPinned,
+  listPinnedIds,
   listStaff,
   type Community,
   type CommunityChannel,
@@ -21,6 +22,8 @@ import {
 } from "@/lib/db/communities";
 import { toChatAuthor } from "@/lib/communities/authors";
 import { Room } from "@/components/communities/room/room";
+import { listPollsByIds } from "@/lib/db/polls";
+import { hasUnlocked } from "@/lib/communities/unlocks";
 import { getSessionUserId } from "@/lib/db/auth";
 import { getProfileById, getProfilesByIds } from "@/lib/db/profiles";
 import { Avatar } from "@/components/ui/avatar";
@@ -250,7 +253,14 @@ async function MemberRoom({
   const authorIds = [
     ...new Set([...messages, ...(bestOf ?? []), ...pinned].map((m) => m.author_id).filter((id): id is string => Boolean(id))),
   ];
-  const authors = (await getProfilesByIds(authorIds)).map(toChatAuthor);
+  const pollIds = [...new Set([...messages, ...(bestOf ?? [])].map((m) => m.poll_id).filter((id): id is string => Boolean(id)))];
+  const [authorRows, polls, pinnedIds] = await Promise.all([
+    getProfilesByIds(authorIds),
+    listPollsByIds(pollIds),
+    listPinnedIds(community.id),
+  ]);
+  const authors = authorRows.map(toChatAuthor);
+  const staffMember = member.role !== "member";
 
   return (
     <div className="mx-auto h-full w-full max-w-[var(--w-wide)]">
@@ -275,6 +285,10 @@ async function MemberRoom({
         bestOf={bestOf}
         stoaRules={STOA_RULES}
         ownRules={ownRules}
+        pinnedIds={pinnedIds}
+        polls={polls}
+        bestOfOpen={hasUnlocked("best_of", community.member_count, community.founding)}
+        canPoll={staffMember && hasUnlocked("polls", community.member_count, community.founding)}
       />
     </div>
   );
