@@ -1,0 +1,108 @@
+# Communities: backend spec
+
+For Krisi. Written 2026-12-15 with the first Communities build (branch `feat/communities-db`).
+The draft migration is `supabase/migrations/0071_communities.sql`, headed
+**DRAFT - DO NOT APPLY**. Nothing has been run against the live database. It was tested on a
+local Postgres 16 with stub `profiles`, `subscriptions`, `reports` and `polls` tables.
+
+## What Communities is
+
+Communities replaces Explore. A creator opens one community: a chat with channels, in the
+spirit of Discord. Members talk with the creator and each other. Messages can carry one
+attachment from the Attach sheet: a stance, a ticker, a chart, a Stoa post or a poll.
+
+Product rules the backend must keep (decided by Bar, December 2026):
+
+- **Opening** needs **100 Stoa followers** (`profiles.followers_count`). One community per creator.
+- **After that every unlock counts the community's own members**, not followers:
+
+  | Members | Unlocks |
+  |---|---|
+  | 0 | general chat, Guard bot (always on) |
+  | 250 | announcements, subscriber lounge, helper bots |
+  | 500 | ticker rooms, Best of, insights, polls (polls are an attachment, not a channel) |
+  | 1,000 | live events, custom channels |
+
+- **Founding communities** are picked by Stoa. `founding = true` unlocks everything and shows a
+  badge. Only the service role can set it.
+- Joining means accepting Stoa's four rules (in the app, `src/lib/communities/rules.ts`) and the
+  creator's own rules (`community_rules`). The join row records `rules_accepted_at`.
+- A non-member sees the community, its rules, its channel list and pinned messages, never the chat.
+- **No aggregate stance anywhere.** Stances are stored, as future index data, but nothing returns
+  a count, split, share or consensus. Do not add one.
+- Creators tag their own community (up to 5 tags). Stoa never assigns a sector.
+
+The two numbers live in two places, kept in step by hand: `community_unlock_at()` in the
+migration and `src/lib/communities/unlocks.ts` in the app (with a test, `npm run test:communities`).
+
+## Tables
+
+| Table | What it holds |
+|---|---|
+| `communities` | One row per community: owner, slug, name, about, tags, founding, join policy, `member_count` (kept by trigger), archived. |
+| `community_rules` | The creator's own rules, in order (up to 20). |
+| `community_members` | Membership: role `owner` / `mod` / `member`, `rules_accepted_at`, `muted_until`, `removed_at`. A removed row stays, so a removed person cannot rejoin. |
+| `community_channels` | Channels by kind. One of each built-in kind; ticker rooms one per ticker. `general` is made with the community and cannot be switched off. |
+| `community_messages` | Chat messages, one optional attachment, Guard bot holds (`held_at`, `held_reason`), moderator hide/remove. A bot message has `bot` set and no author. |
+| `community_pins` | Pinned messages (the preview a non-member sees). |
+| `community_best_of` | The Best of archive: messages saved by the creator or a mod, with an optional topic. |
+| `community_reports` | Member reports, to the community's staff or escalated to Stoa. |
+
+## What the triggers enforce
+
+- Opening: refused under 100 followers unless founding; a client cannot set `founding`.
+  After insert the owner becomes a member with role `owner`, and the general channel is made.
+- A client cannot change `owner_id`, `founding` or `member_count`. `member_count` is recounted
+  on every join, leave and removal.
+- A channel kind cannot be added or switched on before the community has unlocked it.
+- Posting: members only; muted members cannot post; announcements, insights and live events are
+  the creator's only; Best of is not postable (it is filled by saving); the lounge needs an
+  active subscription to the creator (staff are exempt); a poll attachment needs staff and the 500 unlock.
+- Editing: only the body can change (column grant), and `edited_at` is set. The attachment and
+  its stance stay as posted.
+
+Internal updates that the triggers themselves make set the transaction-local setting
+`stoa.community_admin`, saving and restoring the previous value so nested triggers work.
+
+## Row level security
+
+- `communities`, `community_rules`, `community_channels`, `community_pins`: readable by anyone.
+  Archived communities are hidden from everyone but their owner.
+- `community_members`: members see each other; anyone sees their own row.
+- `community_messages`: members read the chat. Staff see everything, including held and removed
+  messages. A held message shows only to its author and staff. The lounge needs a subscription.
+  A pinned, live message is readable by anyone (the preview).
+- `community_best_of`: members only. `community_reports`: the reporter and staff.
+
+## RPCs (all `security definer`, all check the caller's role)
+
+| Function | Who | Does |
+|---|---|---|
+| `community_moderate_message(p_message, p_action)` | owner, mod | `keep` (release a hold), `hide`, `unhide`, `remove`; resolves open reports |
+| `community_mute(p_community, p_user, p_hours)` | owner, mod | 0 to 720 hours; 0 lifts it; only the owner mutes a mod; nobody mutes the owner |
+| `community_remove_member(p_community, p_user)` | owner, mod | removes; only the owner removes a mod; nobody removes the owner |
+| `community_set_role(p_community, p_user, p_role)` | owner | `mod` or `member` |
+| `community_pin(p_message, p_on)` | owner, mod | pin or unpin |
+| `community_save_best_of(p_message, p_topic, p_on)` | owner, mod | needs the 500 unlock |
+
+`community_messages` is added to the `supabase_realtime` publication (if it exists) for the live chat.
+
+## The app side
+
+- `src/lib/db/communities.ts` is the only file that talks to these tables.
+- `src/lib/flags/communities.ts` reads `FEATURE_COMMUNITIES` (`off` / `allowlist:emails` / `on`).
+  It is **off** until this migration is applied, so Explore stays and nothing of Communities
+  renders against tables that do not exist yet.
+
+## Not in this migration (later steps)
+
+- The Guard bot itself (writes holds and bot messages with the service role): step 5.
+- Live events, helper bots and the market bot: later.
+- Anything that counts stances.
+
+## Before applying
+
+1. Check the stub assumptions: `profiles.followers_count`, the shape of `subscriptions`
+   (creator, subscriber, active status) used by `community_is_subscriber`, `reports.id`, `polls.id`.
+2. Remove the DRAFT header and apply.
+3. Set `FEATURE_COMMUNITIES=allowlist:<your emails>` to try it, then `on`.
