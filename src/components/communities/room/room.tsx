@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Hash, Info, Lock, Megaphone, Pin, Sparkles, Star, UsersRound, X } from "lucide-react";
+import { Hash, Info, Lock, Megaphone, Pin, Settings, ShieldCheck, Sparkles, Star, UsersRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/design/cn";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { chatAuthorsAction, olderMessagesAction } from "@/app/actions/communities";
+import { chatAuthorsAction, chatPollsAction, olderMessagesAction } from "@/app/actions/communities";
+import type { Poll } from "@/lib/db/polls";
+import { buttonClass } from "@/components/ui/button";
+import { MessageMenu } from "./message-menu";
 import { composerState, mergeMessages, type ChatAuthor } from "@/lib/communities/chat";
 import type { CommunityRule } from "@/lib/communities/rules";
 import type { ChannelKind, CommunityChannel, CommunityMessage, CommunityRole } from "@/lib/db/communities";
@@ -58,6 +61,10 @@ export function Room({
   bestOf,
   stoaRules,
   ownRules,
+  pinnedIds,
+  polls: initialPolls,
+  bestOfOpen,
+  canPoll,
 }: {
   community: RoomCommunity;
   channels: CommunityChannel[];
@@ -70,7 +77,14 @@ export function Room({
   bestOf: (CommunityMessage & { topic: string | null })[] | null;
   stoaRules: readonly CommunityRule[];
   ownRules: CommunityRule[];
+  pinnedIds: string[];
+  polls: Poll[];
+  bestOfOpen: boolean;
+  canPoll: boolean;
 }) {
+  const [pinnedSet, setPinnedSet] = useState(() => new Set(pinnedIds));
+  const [polls, setPolls] = useState(() => new Map(initialPolls.map((p) => [p.id, p])));
+  const askedPolls = useRef(new Set<string>());
   const [messages, setMessages] = useState(() => mergeMessages([], initialMessages));
   const [authors, setAuthors] = useState(() => new Map(initialAuthors.map((a) => [a.id, a])));
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -98,6 +112,24 @@ export function Room({
     [authors],
   );
 
+  const learnPolls = useCallback(
+    (ms: CommunityMessage[]) => {
+      const missing = [
+        ...new Set(ms.map((m) => m.poll_id).filter((id): id is string => Boolean(id) && !polls.has(id!) && !askedPolls.current.has(id!))),
+      ];
+      if (missing.length === 0) return;
+      missing.forEach((id) => askedPolls.current.add(id));
+      chatPollsAction(missing).then((found) =>
+        setPolls((prev) => {
+          const next = new Map(prev);
+          for (const p of found) next.set(p.id, p);
+          return next;
+        }),
+      );
+    },
+    [polls],
+  );
+
   useEffect(() => {
     const supabase = createClient();
     const sub = supabase
@@ -114,13 +146,14 @@ export function Room({
           }
           setMessages((prev) => mergeMessages(prev, [row]));
           learnAuthors([row]);
+          learnPolls([row]);
         },
       )
       .subscribe();
     return () => {
       void supabase.removeChannel(sub);
     };
-  }, [channel.id, learnAuthors]);
+  }, [channel.id, learnAuthors, learnPolls]);
 
   useLayoutEffect(() => {
     const el = listRef.current;
@@ -142,6 +175,7 @@ export function Room({
       stickToBottom.current = false;
       setMessages((prev) => mergeMessages(prev, older));
       learnAuthors(older);
+      learnPolls(older);
     });
   }
 
@@ -161,6 +195,21 @@ export function Room({
               {channel.ticker ? <span className="t-ticker">{channel.ticker}</span> : channel.name}
             </h1>
           </div>
+          {me.role !== "member" && (
+            <Link
+              href={`/communities/${community.slug}/moderation`}
+              className={buttonClass("plain", "sm")}
+              aria-label="Moderation"
+              title="Moderation"
+            >
+              <ShieldCheck size={16} aria-hidden />
+            </Link>
+          )}
+          {me.role === "owner" && (
+            <Link href={`/communities/${community.slug}/settings`} className={buttonClass("plain", "sm")} aria-label="Settings" title="Settings">
+              <Settings size={16} aria-hidden />
+            </Link>
+          )}
           <Button variant={aboutOpen ? "ink" : "ghost"} size="sm" onClick={() => setAboutOpen((o) => !o)} aria-expanded={aboutOpen}>
             <Info size={15} aria-hidden />
             About
@@ -194,6 +243,33 @@ export function Room({
                           author={m.author_id ? authors.get(m.author_id) ?? null : null}
                           role={m.author_id ? staff[m.author_id] ?? null : null}
                           mine={m.author_id === me.id}
+                          poll={m.poll_id ? polls.get(m.poll_id) ?? null : null}
+                          pinned={pinnedSet.has(m.id)}
+                          menu={
+                            <MessageMenu
+                              slug={community.slug}
+                              message={m}
+                              myRole={me.role}
+                              meId={me.id}
+                              authorRole={m.author_id ? staff[m.author_id] ?? null : null}
+                              pinned={pinnedSet.has(m.id)}
+                              bestOfOpen={bestOfOpen}
+                              onChanged={(c) => {
+                                if (c.pinned !== undefined)
+                                  setPinnedSet((prev) => {
+                                    const next = new Set(prev);
+                                    if (c.pinned) next.add(m.id);
+                                    else next.delete(m.id);
+                                    return next;
+                                  });
+                                if (c.removed) setMessages((prev) => prev.filter((x) => x.id !== m.id));
+                                if (c.hidden !== undefined)
+                                  setMessages((prev) =>
+                                    prev.map((x) => (x.id === m.id ? { ...x, hidden_at: c.hidden ? new Date().toISOString() : null } : x)),
+                                  );
+                              }}
+                            />
+                          }
                         />
                       </DayBlock>
                     );
@@ -209,6 +285,7 @@ export function Room({
             communityId={community.id}
             channelId={channel.id}
             channelName={channelLabel(channel)}
+            canPoll={canPoll}
             onSent={(m) => {
               stickToBottom.current = true;
               setMessages((prev) => mergeMessages(prev, [m]));

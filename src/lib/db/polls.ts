@@ -175,3 +175,11 @@ export async function deletePoll(pollId: string): Promise<boolean> {
   const { error } = await supabase.from("polls").delete().eq("id", pollId);
   return !error;
 }
+
+export async function listPollsByIds(ids: string[]): Promise<Poll[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("polls").select(SELECT).in("id", ids);
+  if (error || !data) return [];
+  return hydrate(supabase, data as never);
+}

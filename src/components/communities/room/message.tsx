@@ -1,11 +1,15 @@
 "use client";
 
+import type React from "react";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Clock } from "lucide-react";
+import { FileText, Clock, Pin } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip, StanceChip, TickerChip } from "@/components/ui/chip";
 import { Sparkline } from "@/components/charts/sparkline";
+import { PollCard } from "@/components/polls/poll-card";
+import type { Poll } from "@/lib/db/polls";
 import type { ChatAuthor } from "@/lib/communities/chat";
 import type { CommunityMessage, CommunityRole } from "@/lib/db/communities";
 
@@ -29,11 +33,17 @@ export function Message({
   author,
   role,
   mine,
+  poll,
+  pinned,
+  menu,
 }: {
   message: CommunityMessage;
   author: ChatAuthor | null;
   role: CommunityRole | null;
   mine: boolean;
+  poll?: Poll | null;
+  pinned?: boolean;
+  menu?: React.ReactNode;
 }) {
   const name = message.bot ? BOT_NAMES[message.bot] ?? "Stoa bot" : author?.name ?? "Member";
   const nameEl = author?.handle ? (
@@ -45,7 +55,7 @@ export function Message({
   );
 
   return (
-    <li className="flex gap-3 px-1 py-2" id={`m-${message.id}`}>
+    <li className="group relative flex gap-3 rounded-inner px-1 py-2 hover:bg-surface-2/60" id={`m-${message.id}`}>
       <Avatar src={author?.avatarUrl} name={name} size={36} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-ticker">
@@ -57,6 +67,12 @@ export function Message({
             {timeOf(message.created_at)}
           </time>
           {message.edited_at && <span className="text-text-mute">edited</span>}
+          {pinned && (
+            <span className="inline-flex items-center gap-1 text-text-mute">
+              <Pin size={12} aria-hidden />
+              Pinned
+            </span>
+          )}
           {mine && message.held_at && (
             <span className="inline-flex items-center gap-1 text-text-mute">
               <Clock size={12} aria-hidden />
@@ -69,10 +85,21 @@ export function Message({
         ) : (
           <>
             {message.body && <p className="mt-0.5 whitespace-pre-line break-words text-body text-text">{message.body}</p>}
-            <AttachmentView message={message} />
+            {message.attachment === "poll" ? (
+              poll ? (
+                <div className="mt-2 max-w-md">
+                  <PollCard poll={poll} isAuthed />
+                </div>
+              ) : (
+                <p className="t-meta mt-2">Poll</p>
+              )
+            ) : (
+              <AttachmentView message={message} />
+            )}
           </>
         )}
       </div>
+      {menu && <div className="absolute right-1 top-1">{menu}</div>}
     </li>
   );
 }

@@ -69,8 +69,11 @@ const MESSAGES = [
   msg("u-dan", "2026-12-15T14:01:00Z", "Watching this one too.", { attachment: "ticker", ticker: "AMD", edited_at: "2026-12-15T14:02:00Z" }),
 ];
 
-/** Dev-only: inside a 340-member community, signed in as a member. */
-export default function DevCommunityRoom() {
+/** Dev-only: inside a 340-member community, as a member (or ?as=owner, as its creator). */
+export default async function DevCommunityRoom({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
+  const { as } = await searchParams;
+  const role = as === "owner" ? "owner" : "member";
+  const meId = role === "owner" ? "u-avi" : "u-me";
   return (
     <DevAppShell>
       <div className="mx-auto h-full w-full max-w-[var(--w-wide)]">
@@ -86,7 +89,7 @@ export default function DevCommunityRoom() {
           }}
           channels={CHANNELS}
           channel={CHANNELS[0]}
-          me={{ id: "u-me", role: "member", mutedUntil: null }}
+          me={{ id: meId, role, mutedUntil: null }}
           initialMessages={MESSAGES}
           initialAuthors={AUTHORS}
           staff={{ "u-avi": "owner", "u-noa": "mod" }}
@@ -94,6 +97,10 @@ export default function DevCommunityRoom() {
           bestOf={null}
           stoaRules={STOA_RULES}
           ownRules={[{ title: "Stay on topic", body: "Semis, AI and the companies around them." }]}
+          pinnedIds={[MESSAGES[0].id]}
+          polls={[]}
+          bestOfOpen={false}
+          canPoll={role === "owner"}
         />
       </div>
     </DevAppShell>

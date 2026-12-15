@@ -2,21 +2,23 @@
 
 import { useRef, useState, useTransition } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowUp, ChartLine, FileText, Paperclip, Tag, TrendingUp, X } from "lucide-react";
+import { ArrowUp, BarChart3, ChartLine, FileText, Paperclip, Tag, TrendingUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StanceChip, TickerChip } from "@/components/ui/chip";
 import { cn } from "@/lib/design/cn";
 import { postMessageAction } from "@/app/actions/communities";
+import { postPollAction } from "@/app/actions/community-admin";
 import { publicationIdFrom, TICKER_PATTERN } from "@/lib/communities/chat";
 import type { ChartRange, CommunityMessage, Direction, MessageAttachment } from "@/lib/db/communities";
 
-type Kind = "stance" | "ticker" | "chart" | "post";
+type Kind = "stance" | "ticker" | "chart" | "post" | "poll";
 
 const KINDS: { kind: Kind; label: string; hint: string; Icon: typeof Tag }[] = [
   { kind: "stance", label: "Stance", hint: "A ticker and where you lean", Icon: TrendingUp },
   { kind: "ticker", label: "Ticker", hint: "Point at a stock", Icon: Tag },
   { kind: "chart", label: "Chart", hint: "A price chart for a range", Icon: ChartLine },
   { kind: "post", label: "Stoa post", hint: "Share a video, brief or thesis", Icon: FileText },
+  { kind: "poll", label: "Poll", hint: "Ask members a question", Icon: BarChart3 },
 ];
 
 const RANGES: ChartRange[] = ["1D", "1W", "1M", "1Y"];
@@ -30,11 +32,13 @@ export function Composer({
   communityId,
   channelId,
   channelName,
+  canPoll,
   onSent,
 }: {
   communityId: string;
   channelId: string;
   channelName: string;
+  canPoll: boolean;
   onSent: (m: CommunityMessage) => void;
 }) {
   const [body, setBody] = useState("");
@@ -75,7 +79,15 @@ export function Composer({
         </div>
       )}
       <div className="flex items-end gap-2 rounded-field border border-border bg-surface p-1.5 focus-within:border-border-strong">
-        <AttachMenu onPick={setAttach} />
+        <AttachMenu
+          onPick={setAttach}
+          canPoll={canPoll}
+          onPoll={async (question, options) => {
+            const res = await postPollAction({ communityId, channelId, question, options });
+            if (res.ok) onSent(res.message);
+            return res.ok ? null : res.error;
+          }}
+        />
         <textarea
           ref={inputRef}
           value={body}
@@ -125,18 +137,32 @@ function AttachmentPreview({ attach }: { attach: MessageAttachment }) {
   }
 }
 
-function AttachMenu({ onPick }: { onPick: (a: MessageAttachment) => void }) {
+function AttachMenu({
+  onPick,
+  canPoll,
+  onPoll,
+}: {
+  onPick: (a: MessageAttachment) => void;
+  canPoll: boolean;
+  onPoll: (question: string, options: string[]) => Promise<string | null>;
+}) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind | null>(null);
   const [ticker, setTicker] = useState("");
   const [direction, setDirection] = useState<Direction>("long");
   const [range, setRange] = useState<ChartRange>("1M");
   const [link, setLink] = useState("");
+  const [question, setQuestion] = useState("");
+  const [options, setOptions] = useState(["", ""]);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const [polling, startPoll] = useTransition();
+  const kinds = KINDS.filter((k) => k.kind !== "poll" || canPoll);
 
   const symbol = ticker.trim().replace(/^\$/, "").toUpperCase();
   const tickerOk = TICKER_PATTERN.test(symbol);
   const postId = publicationIdFrom(link);
-  const ready = kind === "post" ? Boolean(postId) : tickerOk;
+  const ready =
+    kind === "post" ? Boolean(postId) : kind === "poll" ? question.trim().length > 0 && options.filter((o) => o.trim()).length >= 2 : tickerOk;
 
   function reset(next: boolean) {
     setOpen(next);
@@ -144,11 +170,23 @@ function AttachMenu({ onPick }: { onPick: (a: MessageAttachment) => void }) {
       setKind(null);
       setTicker("");
       setLink("");
+      setQuestion("");
+      setOptions(["", ""]);
+      setPollError(null);
     }
   }
 
   function add() {
     if (!kind || !ready) return;
+    if (kind === "poll") {
+      setPollError(null);
+      startPoll(async () => {
+        const err = await onPoll(question, options);
+        if (err) setPollError(err);
+        else reset(false);
+      });
+      return;
+    }
     if (kind === "stance") onPick({ kind, ticker: symbol, direction });
     else if (kind === "ticker") onPick({ kind, ticker: symbol });
     else if (kind === "chart") onPick({ kind, ticker: symbol, range });
@@ -174,7 +212,7 @@ function AttachMenu({ onPick }: { onPick: (a: MessageAttachment) => void }) {
         >
           {!kind ? (
             <ul>
-              {KINDS.map(({ kind: k, label, hint, Icon }) => (
+              {kinds.map(({ kind: k, label, hint, Icon }) => (
                 <li key={k}>
                   <button
                     type="button"
@@ -195,7 +233,36 @@ function AttachMenu({ onPick }: { onPick: (a: MessageAttachment) => void }) {
           ) : (
             <div className="flex flex-col gap-3 p-2">
               <p className="t-title">{KINDS.find((k) => k.kind === kind)!.label}</p>
-              {kind === "post" ? (
+              {kind === "poll" ? (
+                <div className="flex flex-col gap-2">
+                  <input
+                    autoFocus
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    maxLength={200}
+                    placeholder="Your question"
+                    aria-label="Poll question"
+                    className="h-10 rounded-field border border-border bg-surface px-3 text-body focus-ring"
+                  />
+                  {options.map((o, i) => (
+                    <input
+                      key={i}
+                      value={o}
+                      onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
+                      maxLength={80}
+                      placeholder={`Option ${i + 1}`}
+                      aria-label={`Option ${i + 1}`}
+                      className="h-9 rounded-field border border-border bg-surface px-3 text-body focus-ring"
+                    />
+                  ))}
+                  {options.length < 4 && (
+                    <Button variant="plain" size="sm" className="self-start" onClick={() => setOptions([...options, ""])}>
+                      Add an option
+                    </Button>
+                  )}
+                  {pollError && <p role="alert" className="t-meta text-error">{pollError}</p>}
+                </div>
+              ) : kind === "post" ? (
                 <input
                   autoFocus
                   value={link}
@@ -228,8 +295,8 @@ function AttachMenu({ onPick }: { onPick: (a: MessageAttachment) => void }) {
                 <Button variant="plain" size="sm" onClick={() => setKind(null)}>
                   Back
                 </Button>
-                <Button size="sm" onClick={add} disabled={!ready}>
-                  Add
+                <Button size="sm" onClick={add} disabled={!ready || polling}>
+                  {kind === "poll" ? (polling ? "Posting" : "Post poll") : "Add"}
                 </Button>
               </div>
             </div>

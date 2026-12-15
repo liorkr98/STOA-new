@@ -11,7 +11,8 @@ import {
   type Community,
   type CommunitySort,
 } from "@/lib/db/communities";
-import { getSessionUserId } from "@/lib/db/auth";
+import { getSessionProfile } from "@/lib/db/auth";
+import { OPEN_MIN_FOLLOWERS } from "@/lib/communities/unlocks";
 import { getProfilesByIds } from "@/lib/db/profiles";
 import { followedAnalystIds } from "@/lib/db/social";
 import { CommunityCard } from "@/components/communities/community-card";
@@ -60,7 +61,8 @@ export default async function CommunitiesPage({
   searchParams: Promise<{ sort?: string; tag?: string; q?: string }>;
 }) {
   if (!(await communitiesOnForSession())) notFound();
-  const [{ sort: rawSort, tag, q }, userId] = await Promise.all([searchParams, getSessionUserId()]);
+  const [{ sort: rawSort, tag, q }, profile] = await Promise.all([searchParams, getSessionProfile()]);
+  const userId = profile?.id ?? null;
   const sort = SORTS.some((s) => s.key === rawSort) ? (rawSort as (typeof SORTS)[number]["key"]) : "for-you";
   const filtered = Boolean(tag || q);
 
@@ -84,6 +86,22 @@ export default async function CommunitiesPage({
         <h1 className="t-display">Communities</h1>
         <p className="t-meta mt-3">{dateline()}</p>
       </header>
+
+      {profile && (profile.role === "analyst" || profile.role === "admin") && !mine.some((c) => c.role === "owner") && (
+        <section className="mt-10 flex flex-col gap-4 rounded-panel border border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="t-title">Open your community</h2>
+            <p className="t-meta mt-1">
+              {(profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS
+                ? "A chat for you and your followers, with channels that open as it grows."
+                : `Opens at ${OPEN_MIN_FOLLOWERS} followers on Stoa. You have ${(profile.followers_count ?? 0).toLocaleString("en-US")}.`}
+            </p>
+          </div>
+          <Link href="/communities/new" className={buttonClass("ink", "md", "shrink-0")}>
+            {(profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS ? "Open your community" : "See what it takes"}
+          </Link>
+        </section>
+      )}
 
       {mine.length > 0 && (
         <section className="mt-10" aria-labelledby="your-communities">
