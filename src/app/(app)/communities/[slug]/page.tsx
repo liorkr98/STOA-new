@@ -175,7 +175,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
               {channels.map((c) => (
                 <li key={c.id} className="flex items-center gap-2 rounded-inner px-2 py-1.5 text-body">
                   <Hash size={15} aria-hidden className="text-text-mute" />
-                  <span className="min-w-0 flex-1 truncate">{c.ticker ? <span className="font-mono">{c.ticker}</span> : c.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{c.ticker ? <span className="t-ticker">{c.ticker}</span> : c.name}</span>
                   {c.kind === "lounge" && (
                     <span className="t-meta inline-flex items-center gap-1">
                       <Lock size={12} aria-hidden />
