@@ -96,7 +96,7 @@ Internal updates that the triggers themselves make set the transaction-local set
 
 ## Not in this migration (later steps)
 
-- The Guard bot itself (writes holds and bot messages with the service role): step 5.
+- The Guard bot: migration 0072, below.
 - Live events, helper bots and the market bot: later.
 - Anything that counts stances.
 
@@ -104,5 +104,32 @@ Internal updates that the triggers themselves make set the transaction-local set
 
 1. Check the stub assumptions: `profiles.followers_count`, the shape of `subscriptions`
    (creator, subscriber, active status) used by `community_is_subscriber`, `reports.id`, `polls.id`.
-2. Remove the DRAFT header and apply.
+2. Remove the DRAFT header and apply 0071, then 0072 (the Guard bot).
 3. Set `FEATURE_COMMUNITIES=allowlist:<your emails>` to try it, then `on`.
+
+## The Guard bot (migration 0072)
+
+`supabase/migrations/0072_community_guard.sql`, also **DRAFT - DO NOT APPLY**. Apply it after 0071.
+
+The Guard bot is on in every community, always. It runs in the database, so a message sent
+straight to the API is checked the same way as one sent from the app. It only **holds**, it never
+deletes: a held message shows only to its author and to the creator and moderators, who keep,
+hide or remove it from the review queue (`/communities/[slug]/moderation`). The creator and
+moderators are never held. An edit is read again, and an edited message that is now held loses
+its pin and its Best of place.
+
+`community_guard_reason(body, author)` returns the first reason that matches, or null:
+
+| Reason | What it looks for |
+|---|---|
+| `link` | Invite links (Telegram, WhatsApp, Discord), "DM me" and the like, crypto wallet addresses |
+| `pump` | Price promises and pressure: "to the moon", "10x by Friday", "guaranteed", "risk-free", "get in now", "before it moves" |
+| `advice` | Telling someone what to do with their money: "you should buy", "sell it now", "put your savings", "go all in" |
+| `new_account` | Any outside link (not stoamarket.ai) from an account younger than 7 days |
+
+It is deliberately conservative: talking about a stock, a position or a filing is never held.
+Tested on local Postgres: 12 cases, 8 held for the right reason (one of them an edit) and 4 not held (one of them the creator's).
+Two triggers, named so they fire after 0071's (Postgres runs same-event triggers in name order):
+`community_messages_guard_insert` and `community_messages_guard_update_scan`.
+
+When it is applied, `held_reason` values match the check on `community_messages.held_reason`.

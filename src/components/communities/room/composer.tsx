@@ -44,17 +44,20 @@ export function Composer({
   const [body, setBody] = useState("");
   const [attach, setAttach] = useState<MessageAttachment | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [held, setHeld] = useState(false);
   const [pending, start] = useTransition();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   function send() {
     if (pending || (!body.trim() && !attach)) return;
     setError(null);
+    setHeld(false);
     start(async () => {
       const res = await postMessageAction({ communityId, channelId, body, attach });
       if (res.ok) {
         setBody("");
         setAttach(null);
+        setHeld(Boolean(res.message.held_at));
         onSent(res.message);
         inputRef.current?.focus();
       } else {
@@ -109,6 +112,11 @@ export function Composer({
         </Button>
       </div>
       {error && <p role="alert" className="t-meta mt-1.5 text-error">{error}</p>}
+      {held && (
+        <p role="status" className="t-meta mt-1.5">
+          The Guard bot is holding your message until a moderator looks at it. Only you can see it for now.
+        </p>
+      )}
     </div>
   );
 }
