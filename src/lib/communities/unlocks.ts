@@ -30,8 +30,9 @@ export interface UnlockState {
   remaining: number;
 }
 
-export function canOpenCommunity(stoaFollowers: number): boolean {
-  return stoaFollowers >= OPEN_MIN_FOLLOWERS;
+/** A Stoa admin opens without the followers; their community opens as founding (migration 0073). */
+export function canOpenCommunity(stoaFollowers: number, isAdmin = false): boolean {
+  return isAdmin || stoaFollowers >= OPEN_MIN_FOLLOWERS;
 }
 
 export function hasUnlocked(feature: CommunityFeature, memberCount: number, founding: boolean): boolean {
