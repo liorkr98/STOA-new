@@ -22,16 +22,16 @@ function categoryFor(kind: string): InboxCategory {
  */
 function demoItems(isAnalyst: boolean): InboxItem[] {
   const base: InboxItem[] = [
-    { id: "ph-renew", zone: "needs", category: "money", title: "Your subscription to Lena Kowalczyk renews in 3 days", timeLabel: "6H AGO", read: false, href: "#", action: "Manage", demo: true },
-    { id: "ph-pay", zone: "needs", category: "money", danger: true, title: "Your payment method failed — renewals are paused", timeLabel: "1D AGO", read: false, href: "#", action: "Fix payment", demo: true },
+    { id: "ph-renew", zone: "needs", category: "money", title: "Your subscription to Helen Cho renews in 3 days", timeLabel: "6H AGO", read: false, href: "#", action: "Manage", demo: true },
+    { id: "ph-pay", zone: "needs", category: "money", danger: true, title: "Your payment method failed. Renewals are paused", timeLabel: "1D AGO", read: false, href: "#", action: "Fix payment", demo: true },
   ];
   const analyst: InboxItem[] = [
     { id: "ph-payout", zone: "needs", category: "money", title: "Payout ready · $128.40", timeLabel: "1D AGO", read: false, href: "#", action: "View payout", demo: true },
   ];
   const good: InboxItem[] = [
     { id: "ph-done", zone: "good", category: "money", title: "You reviewed the payment issue", confirmed: true, timeLabel: "JUST NOW", read: true, href: null, action: null, demo: true },
-    { id: "ph-pub", zone: "good", category: "publications", title: "Lena Kowalczyk published: The Blackwell sequel", timeLabel: "5H AGO", read: false, href: "#", action: "View", demo: true },
-    { id: "ph-follow", zone: "good", category: "audience", title: "Kenji Ito started following you", timeLabel: "2D AGO", read: true, href: "#", action: "View profile", demo: true },
+    { id: "ph-pub", zone: "good", category: "publications", title: "Kenji Mori published: Nvidia: power, not wafers, is gating the next leg", timeLabel: "5H AGO", read: false, href: "#", action: "View", demo: true },
+    { id: "ph-follow", zone: "good", category: "audience", title: "Noa Shalev started following you", timeLabel: "2D AGO", read: true, href: "#", action: "View profile", demo: true },
   ];
   const analystGood: InboxItem[] = [
     { id: "ph-sub", zone: "good", category: "audience", title: "New subscriber · Priya Raman joined Pro", timeLabel: "1D AGO", read: true, href: "#", action: "View", demo: true },

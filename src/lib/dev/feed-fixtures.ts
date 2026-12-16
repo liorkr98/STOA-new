@@ -15,26 +15,30 @@ const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
 
 type A = FeedPublication["analyst"];
 const a = (handle: string, displayName: string, followers: number): A => ({ id: `fx-${handle}`, handle, displayName, avatarUrl: null, followers });
-const LENA = a("lenakw", "Lena Kowalczyk", 19240);
-const KAI = a("kaitanaka", "Kai Tanaka", 4130);
-const MARCUS = a("marcus_webb", "Marcus Webb", 812);
-const PRIYA = a("priyanadar", "Priya Nadar", 23100);
-const NOOR = a("noorhaddad", "Noor Haddad", 1);
-const DANA = a("danafixture", "Dana Fixture", 0);
-const OMAR = a("omarfixture", "Omar Fixture", 57);
-const IRIS = a("irisfixture", "Iris Fixture", 0);
+const KENJI = a("kenji_mori", "Kenji Mori", 4700);
+const HELEN = a("helen_cho", "Helen Cho", 9400);
+const MARCUS = a("marcus_webb", "Marcus Webb", 8200);
+const PRIYA = a("priya_raman", "Priya Raman", 5400);
+const JONAH = a("jonah_ellis", "Jonah Ellis", 2400);
+const MIRA = a("mira_solberg", "Mira Solberg", 860);
+const NOA = a("noa_shalev", "Noa Shalev", 48);
+const DANIEL = a("daniel_okafor", "Daniel Okafor", 2800);
+const LEAH = a("leah_berg", "Leah Berg", 1100);
+const NATHAN = a("nathan_adebayo", "Nathan Adebayo", 1650);
+const CLARA = a("clara_voss", "Clara Voss", 1900);
+const AMIRA = a("amira_hassan", "Amira Hassan", 6100);
 
 function fullStack(id: string, ticker: string, locked: boolean[], access: FeedPublication["access"]): FeedCard[] {
   const l = (i: number) => Boolean(locked[i]);
   return [
     { kind: "thesis", id: `${id}-c0`, locked: l(0), title: `The case for ${ticker}`, body: "Consensus is modelling a normal cycle. The supply data says this one is not normal, and the customers with the least price sensitivity are the ones buying." },
     { kind: "edge", id: `${id}-c1`, locked: l(1), street: [{ text: "Units grow 12% next year", ink: "auto" }, { text: "Gross margin flat at 58%", ink: "auto" }], mine: [{ text: "Units grow 22%", ink: "creator_est" }, { text: "Gross margin 61% on mix", ink: "creator_est" }] },
-    { kind: "path_to_target", id: `${id}-c2`, locked: l(2), steps: [{ label: "FY27 EPS", value: { text: "$5.40", ink: "creator_est" } }, { label: "Multiple", value: { text: "24x", ink: "creator_est" } }, { label: "Street EPS", value: { text: "$4.60", ink: "auto" } }], result: { text: "$130", ink: "creator_est" } },
+    { kind: "thesis", id: `${id}-c2`, locked: l(2), title: `What I am watching on ${ticker}`, body: "Two facts would make me rewrite this. Lead times falling through 20 weeks, or the largest customer cutting the capex guide. Until one of those prints, the mix is the story." },
     { kind: "kill_switch", id: `${id}-c3`, locked: l(3), conditions: [{ text: "Lead times fall below 20 weeks", ink: "auto" }, { text: "The largest customer guides capex down", ink: "plain" }] },
     { kind: "catalyst_timeline", id: `${id}-c4`, locked: l(4), events: [{ dateISO: hoursAgo(24 * 20), label: "Q2 print", past: true }, { dateISO: hoursAgo(-24 * 30), label: "Analyst day", past: false }, { dateISO: hoursAgo(-24 * 75), label: "Q3 print", past: false }] },
     { kind: "checklist", id: `${id}-c5`, locked: l(5), rows: [{ label: "Backlog growing", status: "done", ink: "auto" }, { label: "Pricing holding", status: "done", ink: "creator_est" }, { label: "Inventory days falling", status: "pending", ink: "auto" }, { label: "Insider buying", status: "failed", ink: "auto" }] },
     { kind: "figure", id: `${id}-c6`, locked: l(6), caption: "Lead times vs price, trailing 8 quarters", imageUrl: null, source: "creator" },
-    { kind: "steelman", id: `${id}-c7`, locked: l(7), objection: "Capacity additions announced this year land in exactly the window your target needs supply to stay tight.", answer: "They land, but they land at trailing-edge nodes. The tightness is at the leading edge, where the announced capacity is a rounding error until 2028." },
+    { kind: "steelman", id: `${id}-c7`, locked: l(7), objection: "Capacity additions announced this year land in exactly the window this view needs supply to stay tight.", answer: "They land, but they land at trailing-edge nodes. The tightness is at the leading edge, and the announced capacity is a rounding error there until 2028." },
     access === "free"
       ? { kind: "read", id: `${id}-read`, locked: false, href: `/report/${id}` }
       : { kind: "unlock", id: `${id}-unlock`, locked: false, access, price: access === "paid" ? "$7" : null, href: `/report/${id}` },
@@ -49,10 +53,10 @@ function noteStack(id: string): FeedCard[] {
 }
 
 const comments = (id: string, author: A): FeedComment[] => [
-  { id: `${id}-m1`, parentId: null, author: { handle: "reader_one", displayName: "Reader One", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(3), text: "How does the thesis hold up if the largest customer pushes its capex into next year?", likes: 12 },
-  { id: `${id}-m2`, parentId: `${id}-m1`, author: { ...author, isAuthor: true }, createdAt: hoursAgo(2), text: "It slides a quarter, it does not break. The kill switch is lead times, not the calendar.", likes: 31 },
-  { id: `${id}-m3`, parentId: `${id}-m1`, author: { handle: "reader_two", displayName: "Reader Two", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(1), text: "That is the answer I was hoping for.", likes: 4, replyingTo: author.displayName },
-  { id: `${id}-m4`, parentId: null, author: { handle: "reader_three", displayName: "Reader Three", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(6), text: "Sharp on the mix point. The Street keeps missing it.", likes: 7, mine: true, likedByMe: true },
+  { id: `${id}-m1`, parentId: null, author: { handle: "noa_bergman", displayName: "Noa Bergman", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(3), text: "If the largest customer pushes a campus out by a year, does the queue clear or does it just move?", likes: 12 },
+  { id: `${id}-m2`, parentId: `${id}-m1`, author: { ...author, isAuthor: true }, createdAt: hoursAgo(2), text: "It moves. A delay changes whose name is on the quarter, not whether the slot exists.", likes: 31 },
+  { id: `${id}-m3`, parentId: `${id}-m1`, author: { handle: "dana_katz", displayName: "Dana Katz", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(1), text: "That is the distinction I was missing.", likes: 4, replyingTo: author.displayName },
+  { id: `${id}-m4`, parentId: null, author: { handle: "sam_whitfield", displayName: "Sam Whitfield", avatarUrl: null, isAuthor: false }, createdAt: hoursAgo(6), text: "The mix point is the part the notes I read keep skipping.", likes: 7, mine: true, likedByMe: true },
 ];
 
 interface Spec {
@@ -83,7 +87,7 @@ const SPECS: Spec[] = [
       trimStart: 0,
       trimEnd: 48,
       overlays: [
-        { id: "ov-t1", kind: "text", start: 1, end: 6, text: "Lead times, not the calendar", position: 7, size: "md" },
+        { id: "ov-t1", kind: "text", start: 1, end: 6, text: "Power, not the wafer start", position: 7, size: "md" },
         {
           id: "ov-c1",
           kind: "visual",
@@ -95,7 +99,7 @@ const SPECS: Spec[] = [
           size: 0.5,
           opacity: 1,
         },
-        { id: "ov-t2", kind: "text", start: 14, end: 20, text: "The supply ceiling moved", position: 8, size: "lg" },
+        { id: "ov-t2", kind: "text", start: 14, end: 20, text: "The queue is the gate", position: 8, size: "lg" },
       ],
       cards: [
         {
@@ -105,9 +109,9 @@ const SPECS: Spec[] = [
           payload: { conditions: [{ text: "Lead times below 20 weeks", ink: "plain" }, { text: "Hyperscaler capex guide cut", ink: "plain" }] },
         },
       ],
-    }, by: LENA, type: "THESIS", headline: "Blackwell demand is still under-modelled into the January quarter", deck: "Hyperscaler capex guides imply a supply-constrained first half.", ticker: "NVDA", dir: "long", sector: "Semiconductors", secs: 222, hours: 2, views: 4820, locked: [false, false, true, true, true, true, true, true], access: "subscribers" },
-  { id: "x2", by: KAI, type: "THESIS", headline: "The refiners nobody is modelling correctly", deck: "Crack spreads held through a quarter that should have crushed them.", ticker: "VLO", dir: "long", sector: "Energy", secs: 187, hours: 4, views: 3100 },
-  { id: "x3", by: PRIYA, type: "BRIEF", headline: "What the Strait of Hormuz headlines mean for crude this week", theme: "Oil & energy", sector: "Energy", secs: 95, hours: 5, views: 2210 },
+    }, by: KENJI, type: "VIDEO", headline: "Nvidia: power, not wafers, is gating the next leg", deck: "Packaging slots and substation queues are setting the delivery schedule.", ticker: "NVDA", dir: "long", sector: "Semiconductors", secs: 22, hours: 2, views: 6400, locked: [false, false, true, true, true, true, true, true], access: "free" },
+  { id: "x2", by: CLARA, type: "VIDEO", headline: "Alphabet: search is holding up, and the capex line is the part I am underwriting", deck: "Query growth is fine. The spend attached to it is the question.", ticker: "GOOGL", dir: "long", sector: "Internet", secs: 18, hours: 4, views: 2600 },
+  { id: "x3", by: PRIYA, type: "BRIEF", headline: "PayPal: branded checkout stopped shrinking, which is the only fact I needed", ticker: "PYPL", dir: "long", sector: "Financials", secs: 40, hours: 5, views: 610 },
   {
     id: "x4",
     // Trimmed to 4s to 17s of the 20s demo clip, with a locked card placed
@@ -123,7 +127,7 @@ const SPECS: Spec[] = [
           kind: "visual",
           start: 4,
           end: 12,
-          source: { type: "card", cardId: "x4-locked", label: "Deposit math" },
+          source: { type: "card", cardId: "x4-locked", label: "Auto margin" },
           mode: "inset",
           position: 5,
           size: 0.55,
@@ -135,43 +139,46 @@ const SPECS: Spec[] = [
           id: "x4-locked",
           kind: "kill_switch",
           locked: true,
-          payload: { conditions: [{ text: "LOCKED-OVERLAY-SECRET deposit beta above 60%", ink: "plain" }] },
+          payload: { conditions: [{ text: "LOCKED-OVERLAY-SECRET auto margin ex-credits below 15%", ink: "plain" }] },
         },
       ],
     },
-    by: MARCUS, type: "THESIS", headline: "Shorting the last honest regional bank", ticker: "ZION", dir: "short", sector: "Financials", secs: 240, hours: 7, views: 1900, locked: [false, true, true, true, true, true, true, true], access: "paid" },
-  { id: "x5", by: NOOR, type: "THESIS", headline: "Copper is the only clean energy trade left", ticker: "FCX", dir: "long", sector: "Materials", secs: 140, hours: 6, views: 2600 },
-  { id: "x6", by: DANA, type: "THESIS", headline: "Micron: HBM pricing holds through the cycle", ticker: "MU", dir: "long", sector: "Semiconductors", secs: 187, hours: 9, views: 5610 },
-  { id: "x7", by: KAI, type: "BRIEF", headline: "A note on the yen carry unwind", theme: "Rates", secs: 71, hours: 10, views: 800 },
-  { id: "x8", by: MARCUS, type: "THESIS", headline: "Insurance float is quietly repricing", ticker: "CB", dir: "long", sector: "Financials", secs: 260, hours: 12, views: 1200 },
-  { id: "x9", by: PRIYA, type: "THESIS", headline: "Semis are not one trade anymore", ticker: "SMH", sector: "Semiconductors", secs: 200, hours: 14, views: 3300 },
-  { id: "x10", by: LENA, type: "THESIS", headline: "AMD's MI350 window is narrower than the bulls think", ticker: "AMD", dir: "short", sector: "Semiconductors", secs: 301, hours: 20, views: 3910 },
-  { id: "x11", by: NOOR, type: "THESIS", headline: "Grid capex is the decade's quietest compounder", ticker: "ETN", dir: "hold", sector: "Industrials", secs: 220, hours: 22, views: 1400 },
-  { id: "x12", by: DANA, type: "BRIEF", headline: "Reading the SOX breadth chart", theme: "Semis", sector: "Semiconductors", secs: 60, hours: 26, views: 640 },
-  { id: "x13", by: OMAR, type: "THESIS", headline: "Valero into the turnaround season", ticker: "VLO", dir: "long", sector: "Energy", secs: 150, hours: 30, views: 900 },
-  { id: "x14", by: IRIS, type: "THESIS", headline: "Zions: the deposit beta problem", ticker: "ZION", dir: "short", sector: "Financials", secs: 130, hours: 33, views: 700 },
-  { id: "x15", by: PRIYA, type: "THESIS", headline: "ASML after the bookings trough", ticker: "ASML", dir: "long", sector: "Semiconductors", secs: 280, hours: 40, views: 2980 },
-  { id: "x16", by: LENA, type: "THESIS", headline: "TSMC's N2 ramp is the capex the market is not pricing", ticker: "TSM", dir: "long", sector: "Semiconductors", secs: 240, hours: 44, views: 1330 },
-  { id: "x17", by: OMAR, type: "THESIS", headline: "Exxon: supply discipline holds through the summer", ticker: "XOM", dir: "long", sector: "Energy", secs: 175, hours: 50, views: 1100 },
-  { id: "x18", by: IRIS, type: "BRIEF", headline: "Why the semis rally is broader than the Magnificent Seven", theme: "Semis", sector: "Semiconductors", secs: 88, hours: 52, views: 980 },
-  { id: "x19", by: KAI, type: "THESIS", headline: "Cheniere and the LNG contract cliff", ticker: "LNG", dir: "long", sector: "Energy", secs: 210, hours: 60, views: 640 },
-  { id: "x20", by: MARCUS, type: "THESIS", headline: "Regional banks: the next shoe", ticker: "KRE", dir: "short", sector: "Financials", secs: 95, hours: 66, views: 1500 },
-  { id: "x21", by: NOOR, type: "THESIS", headline: "Freeport at the top of the copper curve", ticker: "FCX", dir: "long", sector: "Materials", secs: 130, hours: 70, views: 1250 },
-  { id: "x22", by: DANA, type: "THESIS", headline: "Lam Research: the etch intensity story", ticker: "LRCX", dir: "long", sector: "Semiconductors", secs: 190, hours: 80, views: 700 },
-  { id: "x23", by: OMAR, type: "THESIS", headline: "Linde and the industrial gas moat", ticker: "LIN", dir: "long", sector: "Materials", secs: 250, hours: 90, views: 560 },
-  { id: "x24", by: IRIS, type: "THESIS", headline: "Arm's royalty mix is where the models break", ticker: "ARM", dir: "long", sector: "Semiconductors", secs: 180, hours: 100, views: 2200 },
-  { id: "x25", by: PRIYA, type: "BRIEF", headline: "Three charts on the dollar", theme: "FX", secs: 75, hours: 110, views: 420 },
-  { id: "x26", by: LENA, type: "THESIS", headline: "Broadcom's custom silicon runway", ticker: "AVGO", dir: "long", sector: "Semiconductors", secs: 200, hours: 120, views: 1800 },
-  { id: "x27", by: KAI, type: "THESIS", headline: "Chevron's Permian math", ticker: "CVX", dir: "long", sector: "Energy", secs: 160, hours: 130, views: 900 },
-  { id: "x28", by: MARCUS, type: "THESIS", headline: "Chubb: pricing power in a hard market", ticker: "CB", dir: "long", sector: "Financials", secs: 140, hours: 140, views: 780 },
-  { id: "x29", by: NOOR, type: "THESIS", headline: "Eaton: the transformer shortage is a decade long", ticker: "ETN", dir: "long", sector: "Industrials", secs: 210, hours: 150, views: 1650 },
-  { id: "x30", by: DANA, type: "THESIS", headline: "Applied Materials into the ramp", ticker: "AMAT", dir: "long", sector: "Semiconductors", secs: 170, hours: 160, views: 620 },
+    by: DANIEL, type: "VIDEO", headline: "Tesla: I am short the auto margin, not the energy contract", deck: "Storage is a good business. It is not large enough to justify the multiple.", ticker: "TSLA", dir: "short", sector: "Autos", secs: 20, hours: 7, views: 3900, locked: [false, true, true, true, true, true, true, true], access: "free" },
+  { id: "x5", by: MIRA, type: "THESIS", headline: "Eaton: the transformer backlog is a decade, not a cycle", ticker: "ETN", dir: "long", sector: "Industrials", secs: 210, hours: 6, views: 990 },
+  { id: "x6", by: KENJI, type: "BRIEF", headline: "Micron: HBM contracts held while commodity DRAM did not", ticker: "MU", dir: "long", sector: "Semiconductors", secs: 48, hours: 9, views: 980 },
+  { id: "x7", by: JONAH, type: "BRIEF", headline: "Chevron: the Hess integration is the work, and it is not done", ticker: "CVX", dir: "hold", sector: "Energy", secs: 40, hours: 10, views: 480 },
+  { id: "x8", by: MARCUS, type: "THESIS", headline: "Caterpillar: the order book is a grid story that the cycle screen misses", ticker: "CAT", dir: "long", sector: "Industrials", secs: 180, hours: 12, views: 1600 },
+  { id: "x9", by: PRIYA, type: "THESIS", headline: "Visa: value-added services are the line that regulation does not touch", ticker: "V", dir: "long", sector: "Financials", secs: 200, hours: 14, views: 1680 },
+  { id: "x10", by: HELEN, type: "THESIS", headline: "AMD: the hardware can win the benchmark and still lose the deployment", ticker: "AMD", dir: "short", sector: "Semiconductors", secs: 240, hours: 20, views: 2700 },
+  { id: "x11", by: MIRA, type: "THESIS", headline: "Deere: the agriculture downcycle is the one the screen sees", ticker: "DE", dir: "long", sector: "Industrials", secs: 160, hours: 22, views: 610 },
+  { id: "x12", by: NOA, type: "BRIEF", headline: "Tower: specialty foundry utilisation turned before the commentary did", ticker: "TSEM.TA", dir: "long", sector: "Semiconductors", secs: 36, hours: 26, views: 220 },
+  { id: "x13", by: JONAH, type: "THESIS", headline: "Exxon: Guyana's breakeven is below the number the sector multiple implies", ticker: "XOM", dir: "long", sector: "Energy", secs: 175, hours: 30, views: 1420 },
+  { id: "x14", by: PRIYA, type: "THESIS", headline: "Coinbase: the take rate is a volume bet wearing a subscription costume", ticker: "COIN", dir: "short", sector: "Financials", secs: 150, hours: 33, views: 1900 },
+  { id: "x15", by: HELEN, type: "BRIEF", headline: "ASML: bookings have turned, and the high-NA debate can wait", ticker: "ASML", dir: "long", sector: "Semiconductors", secs: 55, hours: 40, views: 1200 },
+  { id: "x16", by: KENJI, type: "THESIS", headline: "TSMC: the N2 ramp is a utilisation story, not a demand story", ticker: "TSM", dir: "long", sector: "Semiconductors", secs: 210, hours: 44, views: 2100 },
+  { id: "x17", by: JONAH, type: "THESIS", headline: "ConocoPhillips: the shareholder return is the operating plan, not a surplus", ticker: "COP", dir: "long", sector: "Energy", secs: 140, hours: 50, views: 760 },
+  { id: "x18", by: NOA, type: "BRIEF", headline: "A foundry supplier's note on Kenji's Nvidia piece", ticker: "NVDA", dir: "long", sector: "Semiconductors", secs: 32, hours: 52, views: 140 },
+  { id: "x19", by: JONAH, type: "BRIEF", headline: "SLB: international rigs are rolling over, and the guide still assumes they are not", ticker: "SLB", dir: "short", sector: "Energy", secs: 48, hours: 60, views: 690 },
+  { id: "x20", by: MARCUS, type: "BRIEF", headline: "JPMorgan: nothing wrong with it, and nothing to add", ticker: "JPM", dir: "hold", sector: "Financials", secs: 42, hours: 66, views: 890 },
+  { id: "x21", by: AMIRA, type: "THESIS", headline: "Eli Lilly: the constraint is fill-finish, not the trial", ticker: "LLY", dir: "long", sector: "Healthcare", secs: 190, hours: 70, views: 2800 },
+  { id: "x22", by: HELEN, type: "THESIS", headline: "Applied Materials: etch intensity is the quiet part of the AI build", ticker: "AMAT", dir: "long", sector: "Semiconductors", secs: 170, hours: 80, views: 980 },
+  { id: "x23", by: LEAH, type: "THESIS", headline: "Costco: the membership fee is the business, and the last increase has not fully landed", ticker: "COST", dir: "long", sector: "Consumer", secs: 150, hours: 90, views: 1100 },
+  { id: "x24", by: KENJI, type: "THESIS", headline: "Arm: the royalty mix is where the model is thin", ticker: "ARM", dir: "long", sector: "Semiconductors", secs: 160, hours: 100, views: 1540 },
+  { id: "x25", by: PRIYA, type: "BRIEF", headline: "Mastercard: same industry, fuller price", ticker: "MA", dir: "hold", sector: "Financials", secs: 38, hours: 110, views: 540 },
+  { id: "x26", by: HELEN, type: "VIDEO", headline: "Broadcom: custom accelerators are outgrowing the merchant GPU story", ticker: "AVGO", dir: "long", sector: "Semiconductors", secs: 17, hours: 26, views: 5100 },
+  { id: "x27", by: LEAH, type: "VIDEO", headline: "Apple: services are doing the work the iPhone unit is not", ticker: "AAPL", dir: "long", sector: "Hardware", secs: 18, hours: 34, views: 3600 },
+  { id: "x28", by: MARCUS, type: "VIDEO", headline: "Microsoft: Azure AI revenue has crossed the depreciation line", ticker: "MSFT", dir: "long", sector: "Software", secs: 19, hours: 18, views: 4800 },
+  { id: "x29", by: DANIEL, type: "VIDEO", headline: "Amazon: AWS is no longer the line that has to apologise for retail", ticker: "AMZN", dir: "long", sector: "Internet", secs: 20, hours: 15, views: 4200 },
+  { id: "x30", by: NATHAN, type: "VIDEO", headline: "Meta: the company is converting attention, not growing it", ticker: "META", dir: "long", sector: "Internet", secs: 19, hours: 12, views: 4500 },
 ];
 
 export function fixturePublications(): FeedPublication[] {
   return SPECS.map((s, i) => {
     const badge = ["VIDEO", s.type === "THESIS" ? "THESIS" : null].filter(Boolean).join(" · ");
-    const clip = demoClipPath(i);
+    // The local clips have a ticker burned into the picture. Play the clip that
+    // matches the publication, and fall back to the row index only when none does.
+    const CLIP_FOR: Record<string, number> = { NVDA: 0, AAPL: 1, MSFT: 2, AMZN: 3, META: 4, TSLA: 5, GOOGL: 6, AVGO: 7 };
+    const clip = demoClipPath(s.ticker && CLIP_FOR[s.ticker] != null ? CLIP_FOR[s.ticker] : i);
     return {
       id: s.id,
       clipId: `clip-${s.id}`,
@@ -191,7 +198,7 @@ export function fixturePublications(): FeedPublication[] {
       themeTag: s.theme ?? null,
       sector: s.sector ?? null,
       contentBadge: badge,
-      stageMarker: s.hours < 12 && s.views > 2000 ? "TRENDING" : s.by === DANA || s.by === IRIS ? "NEW" : null,
+      stageMarker: s.hours < 12 && s.views > 2000 ? "TRENDING" : s.by === NOA ? "NEW" : null,
       analyst: s.by,
       access: s.access ?? "free",
       price: s.access === "paid" ? 7 : null,

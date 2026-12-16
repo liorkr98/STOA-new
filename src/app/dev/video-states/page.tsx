@@ -17,11 +17,11 @@ export default function DevVideoStatesPage() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[380px_380px]">
         <section>
           <h2 className="num mb-3 text-ticker text-text-mute">Report page · processing</h2>
-          <ClipPendingPlayer status="processing" startedAt={startedAt} analystName="Lena Kowalczyk" isAuthor={false} />
+          <ClipPendingPlayer status="processing" startedAt={startedAt} analystName="Helen Cho" isAuthor={false} />
         </section>
         <section>
           <h2 className="num mb-3 text-ticker text-text-mute">Report page · failed, seen by the creator</h2>
-          <ClipPendingPlayer status="failed" startedAt={startedAt} analystName="Lena Kowalczyk" isAuthor />
+          <ClipPendingPlayer status="failed" startedAt={startedAt} analystName="Helen Cho" isAuthor />
         </section>
       </div>
       <section className="mt-12">

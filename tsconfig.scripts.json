@@ -5,8 +5,10 @@
     "types": ["node"]
   },
   "include": [
+    "scripts/catalogue.ts",
     "scripts/demo-data.ts",
     "scripts/seed-demo.ts",
+    "scripts/seed.ts",
     "scripts/demo-teardown.ts",
     "scripts/demo-inventory.ts"
   ],

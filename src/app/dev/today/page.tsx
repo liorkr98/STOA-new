@@ -43,12 +43,12 @@ const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
 const analyst = (name: string, handle: string, specialty: string | null): TodayAnalyst => ({
   id: handle, handle, displayName: name, avatarUrl: null, specialty,
 });
-const LENA = analyst("Lena Kowalczyk", "lenakw", "Semiconductors");
-const KAI = analyst("Kai Tanaka", "kaitanaka", "Energy");
+const LENA = analyst("Kenji Mori", "kenji_mori", "Semiconductors");
+const KAI = analyst("Jonah Ellis", "jonah_ellis", "Energy");
 const MARCUS = analyst("Marcus Webb", "marcus_webb", "Generalist");
-const PRIYA = analyst("Priya Nadar", "priyanadar", "Banks");
-const NOOR = analyst("Noor Haddad", "noorhaddad", "Materials");
-const DANA = analyst("Dana Fixture", "danafixture", null);
+const PRIYA = analyst("Priya Raman", "priya_raman", "Payments");
+const NOOR = analyst("Mira Solberg", "mira_solberg", "Grid equipment");
+const DANA = analyst("Noa Shalev", "noa_shalev", "Israeli semiconductors");
 
 function item(
   id: string,
@@ -81,34 +81,34 @@ function item(
   };
 }
 
-const lead = item("t-lead", LENA, "research", "Blackwell demand is still under-modelled into the January quarter", "Hyperscaler capex guides imply a supply-constrained first half; the Street's unit assumptions have not caught up.", {
-  ticker: "NVDA", direction: "long", sector: "Semiconductors", secs: 222, hours: 2, stageMarker: "TRENDING",
+const lead = item("t-lead", LENA, "research", "Nvidia: power, not wafers, is gating the next leg", "Packaging slots and substation queues are setting the delivery schedule.", {
+  ticker: "NVDA", direction: "long", sector: "Semiconductors", secs: 22, hours: 2, stageMarker: "TRENDING",
 });
 const secondary = [
-  item("t-s1", KAI, "research", "The refiners nobody is modelling correctly", null, { ticker: "VLO", direction: "long", sector: "Energy", hours: 4 }),
-  item("t-s2", PRIYA, "short_post", "What the Strait of Hormuz headlines mean for crude this week", null, { sector: "Energy", secs: 95, hours: 5, themeTag: "MACRO · OIL & ENERGY" }),
-  item("t-s3", MARCUS, "research", "Shorting the last honest regional bank", null, { ticker: "ZION", direction: "short", sector: "Financials", hours: 7 }),
+  item("t-s1", KAI, "research", "Exxon: Guyana's breakeven is below the number the sector multiple implies", null, { ticker: "XOM", direction: "long", sector: "Energy", hours: 4 }),
+  item("t-s2", PRIYA, "short_post", "PayPal: branded checkout stopped shrinking, which is the only fact I needed", null, { ticker: "PYPL", direction: "long", sector: "Financials", secs: 40, hours: 5 }),
+  item("t-s3", MARCUS, "research", "Tesla: energy storage cannot carry the auto multiple", null, { ticker: "TSLA", direction: "short", sector: "Autos", hours: 7 }),
 ];
 const trending: TodayItem[] = [
-  item("tr1", NOOR, "research", "Copper is the only clean energy trade left", null, { ticker: "FCX", direction: "long", sector: "Materials", secs: 140, hours: 6 }),
-  item("tr2", DANA, "research", "Micron: HBM pricing holds through the cycle", null, { ticker: "MU", direction: "long", sector: "Semiconductors", secs: 187, hours: 9, stageMarker: "NEW" }),
-  item("tr3", KAI, "short_post", "A note on the yen carry unwind", null, { secs: 71, hours: 10, themeTag: "MACRO · RATES" }),
-  item("tr4", MARCUS, "research", "Insurance float is quietly repricing", null, { ticker: "CB", direction: "long", sector: "Financials", hours: 12 }),
-  item("tr5", PRIYA, "research", "Semis are not one trade anymore", null, { ticker: "SMH", direction: "long", sector: "Semiconductors", secs: 200, hours: 14 }),
-  item("tr6", LENA, "research", "AMD's MI350 window is narrower than the bulls think", null, { ticker: "AMD", direction: "short", sector: "Semiconductors", secs: 301, hours: 20 }),
-  item("tr7", NOOR, "research", "Grid capex is the decade's quietest compounder", null, { ticker: "ETN", direction: "long", sector: "Industrials", hours: 22 }),
-  item("tr8", DANA, "short_post", "Reading the SOX breadth chart", null, { secs: 60, hours: 26, stageMarker: "NEW" }),
-  item("tr9", KAI, "research", "Valero into the turnaround season", null, { ticker: "VLO", direction: "long", sector: "Energy", hours: 30 }),
-  item("tr10", MARCUS, "research", "Zions: the deposit beta problem", null, { ticker: "ZION", direction: "short", sector: "Financials", hours: 33 }),
-  item("tr11", PRIYA, "research", "ASML after the bookings trough", null, { ticker: "ASML", direction: "long", sector: "Semiconductors", hours: 40 }),
-  item("tr12", LENA, "research", "TSMC's N2 ramp is the capex the market is not pricing", null, { ticker: "TSM", direction: "long", sector: "Semiconductors", secs: 240, hours: 44 }),
+  item("tr1", NOOR, "research", "Eaton: the transformer backlog is a decade, not a cycle", null, { ticker: "ETN", direction: "long", sector: "Industrials", secs: 210, hours: 6 }),
+  item("tr2", DANA, "research", "Tower: specialty foundry utilisation turned before the commentary did", null, { ticker: "TSEM.TA", direction: "long", sector: "Semiconductors", secs: 36, hours: 9, stageMarker: "NEW" }),
+  item("tr3", KAI, "short_post", "Chevron: the Hess integration is the work, and it is not done", null, { ticker: "CVX", direction: "hold", sector: "Energy", secs: 40, hours: 10 }),
+  item("tr4", MARCUS, "research", "Caterpillar: the order book is a grid story that the cycle screen misses", null, { ticker: "CAT", direction: "long", sector: "Industrials", hours: 12 }),
+  item("tr5", PRIYA, "research", "Visa: value-added services are the line that regulation does not touch", null, { ticker: "V", direction: "long", sector: "Financials", secs: 200, hours: 14 }),
+  item("tr6", LENA, "research", "TSMC: the N2 ramp is a utilisation story, not a demand story", null, { ticker: "TSM", direction: "long", sector: "Semiconductors", secs: 210, hours: 20 }),
+  item("tr7", NOOR, "research", "Deere: the agriculture downcycle is the one the screen sees", null, { ticker: "DE", direction: "long", sector: "Industrials", hours: 22 }),
+  item("tr8", DANA, "short_post", "A foundry supplier's note on Kenji's Nvidia piece", null, { ticker: "NVDA", direction: "long", sector: "Semiconductors", secs: 32, hours: 26, stageMarker: "NEW" }),
+  item("tr9", KAI, "research", "ConocoPhillips: the shareholder return is the operating plan, not a surplus", null, { ticker: "COP", direction: "long", sector: "Energy", hours: 30 }),
+  item("tr10", MARCUS, "research", "Microsoft: Azure AI revenue has crossed the depreciation line", null, { ticker: "MSFT", direction: "long", sector: "Software", hours: 33 }),
+  item("tr11", PRIYA, "research", "Coinbase: the take rate is a volume bet wearing a subscription costume", null, { ticker: "COIN", direction: "short", sector: "Financials", hours: 40 }),
+  item("tr12", LENA, "research", "Arm: the royalty mix is where the model is thin", null, { ticker: "ARM", direction: "long", sector: "Semiconductors", secs: 160, hours: 44 }),
 ];
 const desk: TodayDeskItem[] = [
-  { ...item("d1", PRIYA, "research", "Arm's royalty mix is where the models break", null, { ticker: "ARM", direction: "long", secs: 180, hours: 3 }), relationship: "member" },
-  { ...item("d2", LENA, "research", "The written case on Blackwell supply", null, { ticker: "NVDA", direction: "long", secs: 260, hours: 8 }), relationship: "following" },
-  { ...item("d3", KAI, "short_post", "Crack spreads, one chart", null, { secs: 55, hours: 11 }), relationship: "member" },
-  { ...item("d4", NOOR, "research", "Freeport at the top of the copper curve", null, { ticker: "FCX", direction: "long", secs: 130, hours: 19 }), relationship: "following" },
-  { ...item("d5", MARCUS, "research", "Regional banks: the next shoe", null, { ticker: "KRE", direction: "short", secs: 95, hours: 27 }), relationship: "following" },
+  { ...item("d1", PRIYA, "research", "Visa: value-added services are the line that regulation does not touch", null, { ticker: "V", direction: "long", secs: 180, hours: 3 }), relationship: "member" },
+  { ...item("d2", LENA, "research", "Nvidia: the networking attach is the line the model skips", null, { ticker: "NVDA", direction: "long", secs: 22, hours: 8 }), relationship: "following" },
+  { ...item("d3", KAI, "short_post", "SLB: international rigs are rolling over, and the guide still assumes they are not", null, { ticker: "SLB", direction: "short", secs: 48, hours: 11 }), relationship: "member" },
+  { ...item("d4", NOOR, "research", "Eaton: the transformer backlog is a decade, not a cycle", null, { ticker: "ETN", direction: "long", secs: 130, hours: 19 }), relationship: "following" },
+  { ...item("d5", MARCUS, "research", "JPMorgan: nothing wrong with it, and nothing to add", null, { ticker: "JPM", direction: "hold", secs: 42, hours: 27 }), relationship: "following" },
 ];
 // The bands under the lead: four clips, the lead's sector, the written pieces.
 const minute = [secondary[1], trending[0], trending[2], trending[5]];
@@ -170,7 +170,7 @@ export default async function DevTodayPage({
       // Popular carry no button while DANA's does.
       trendingCreators: [creator(LENA, "TRENDING", !signedOut), creator(DANA, "NEW"), creator(NOOR, null, !signedOut), creator(KAI, null, !signedOut), creator(PRIYA, null, !signedOut)],
       popularCreators: [creator(PRIYA, null, !signedOut), creator(LENA, null, !signedOut), creator(MARCUS, null, !signedOut), creator(KAI, null, !signedOut), creator(NOOR, null, !signedOut), creator(DANA, "NEW")],
-      trendingTickers: [tick("NVDA", 131.42, 14), tick("MU", 121.7, 6), tick("FCX", 48.9, 5), tick("VLO", 152.3, 4), tick("ZION", 47.9, 3), tick("SMH", 262.1, 3)],
+      trendingTickers: [tick("NVDA", 178.4, 2.1), tick("AVGO", 214.6, 1.4), tick("MSFT", 428.2, 0.8), tick("AMZN", 198.5, 1.1), tick("LLY", 812.0, 0.6), tick("XOM", 118.3, -0.4)],
       popularTickers: [tick("NVDA", 131.42, 41), tick("AAPL", 229.8, 27), tick("MSFT", 418.2, 22), tick("AMD", 158.9, 19), tick("TSLA", 244.6, 17), tick("AMZN", 186.1, 12), tick("META", 512.4, 11)],
       memberships: signedOut ? [] : [creator(PRIYA, null, true), creator(KAI, null, true)],
       following: signedOut ? [] : [creator(LENA, null, true), creator(NOOR, null, true), creator(MARCUS, null, true)],
