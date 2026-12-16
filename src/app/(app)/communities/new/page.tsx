@@ -18,6 +18,7 @@ export default async function NewCommunityPage() {
   const existing = await getCommunityByOwner(profile.id);
   if (existing) redirect(`/communities/${existing.slug}/settings`);
   const followers = profile.followers_count ?? 0;
+  const admin = profile.role === "admin";
 
   return (
     <article className="mx-auto w-full max-w-2xl py-10 sm:py-14">
@@ -25,13 +26,20 @@ export default async function NewCommunityPage() {
         Communities
       </Link>
       <h1 className="t-headline mt-3">Open your community</h1>
-      {canOpenCommunity(followers) ? (
+      {canOpenCommunity(followers, admin) ? (
         <>
+          {admin ? (
+            <p className="t-body mt-3">
+              As a Stoa admin you can open one without the {OPEN_MIN_FOLLOWERS} followers. It opens as a founding community, with
+              every channel and tool unlocked from day one.
+            </p>
+          ) : (
           <p className="t-body mt-3">
             It starts with a general chat and the Guard bot. More opens as members join: announcements, the subscriber lounge and
             helper bots at {UNLOCKS.announcements}, ticker rooms, Best of, insights and polls at {UNLOCKS.ticker}, live events at{" "}
             {UNLOCKS.live_events.toLocaleString("en-US")}.
           </p>
+          )}
           <div className="mt-8">
             <OpenCommunityForm suggestedName={`${profile.display_name}'s community`} />
           </div>

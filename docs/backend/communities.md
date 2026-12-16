@@ -135,3 +135,14 @@ Two triggers, named so they fire after 0071's (Postgres runs same-event triggers
 `community_messages_guard_insert` and `community_messages_guard_update_scan`.
 
 When it is applied, `held_reason` values match the check on `community_messages.held_reason`.
+
+## Admin communities (migration 0073)
+
+`supabase/migrations/0073_community_admin_open.sql`. Draft, applied after 0071 and 0072.
+
+A Stoa admin (`profiles.role = 'admin'`) can open a community without the 100 followers, so the
+team can run its own community and try every feature before any creator qualifies. The
+migration replaces `communities_before_insert`: for an admin it skips the follower check and
+sets `founding`, so every channel and tool is unlocked from day one and the community shows the
+Founding badge. Everyone else is unchanged. The app shows admins the open form straight away
+(`canOpenCommunity(followers, isAdmin)`); until 0073 is applied the database still refuses them.

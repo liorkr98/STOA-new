@@ -92,13 +92,13 @@ export default async function CommunitiesPage({
           <div>
             <h2 className="t-title">Open your community</h2>
             <p className="t-meta mt-1">
-              {(profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS
+              {(profile.role === "admin" || (profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS)
                 ? "A chat for you and your followers, with channels that open as it grows."
                 : `Opens at ${OPEN_MIN_FOLLOWERS} followers on Stoa. You have ${(profile.followers_count ?? 0).toLocaleString("en-US")}.`}
             </p>
           </div>
           <Link href="/communities/new" className={buttonClass("ink", "md", "shrink-0")}>
-            {(profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS ? "Open your community" : "See what it takes"}
+            {(profile.role === "admin" || (profile.followers_count ?? 0) >= OPEN_MIN_FOLLOWERS) ? "Open your community" : "See what it takes"}
           </Link>
         </section>
       )}
