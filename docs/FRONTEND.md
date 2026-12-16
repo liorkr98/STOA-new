@@ -1951,6 +1951,30 @@ instrument does not, because Stoa claims to track it.
 
 ---
 
+### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
+
+A showcase index built from creators' stances (the one exception to "never aggregate", see
+`docs/PRODUCT_MODEL.md`). Three surfaces, all leading to the page:
+
+- **Nav pill** (`<EtfNavPill>`, `src/components/stoa-etf/nav-pill.tsx`): beside the nav items from
+  `lg` up, "Stoa ETF 104.32 ▲ 0.84%". It fetches `/api/stoa-etf` after the page draws and again each
+  minute while the tab is visible, so the nav never waits on prices; nothing shows until there is a
+  figure. On a phone the Today band carries it.
+- **Today band** (`<StoaEtfTodaySlot>` in `today-band.tsx`): streamed under the lead. Level, today's
+  move and its path, the stocks that moved it (in index points) and the creators whose live stance
+  is on those stocks. While the showcase list tops the basket up, the creators column says so.
+- **The page** (`<StoaEtfPage>` in `etf-page.tsx`, route `src/app/(app)/markets/stoa-etf`): level,
+  today and since-start moves, a Today / Month / Since start line (`?range=`), four facts, what
+  moved it today, holdings with weights, the creators shaping it, how it is built, and the
+  "for illustration only" note.
+
+Rules: green and red are the price move only; a creator's stance beside a ticker is ink with ▲ / ▼.
+No per-stock creator count, long/short split or tally anywhere. No buy or trade control. Data:
+`getStoaEtf()` in `src/lib/stoa-etf/build.ts`, cached a minute; the method is `method.ts`, the
+pricing `level.ts`, both tested by `npm run test:etf`.
+
+---
+
 ## PART 7 — IMPLEMENTATION HANDOFF NOTES
 
 ### 7.1 Suggested frontend structure

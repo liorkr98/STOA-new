@@ -88,7 +88,9 @@ Full model: docs/PRODUCT_MODEL.md.
 ### Trust
 
 **No public scoring, and no private scoring either.** Nothing anywhere shows a score, rating, rank,
-percentile, hit rate or leaderboard, and no surface aggregates analysts into a verdict. Placement is
+percentile, hit rate or leaderboard, and no surface aggregates analysts into a verdict. The one named
+exception is the **Stoa ETF** (decided by Bar, 2026-12-16): a showcase basket built from creators'
+stances, shown as a basket and its prices only (see `docs/PRODUCT_MODEL.md`). Placement is
 driven by the **lifecycle model** (`src/lib/lifecycle/stages.ts`): NEW / AVERAGE / RISING /
 TRENDING / POPULAR, of which only NEW and TRENDING are ever displayed. What a reader can trust is
 visible on the piece: the stance, frozen once published; the disclosure block; the EDITED marker
@@ -284,7 +286,8 @@ refreshes cached prices and market caps (`src/lib/engine/refresh-ticker-metrics.
 - Any grading, scoring or resolution of a publication, public or private: no seal, no HIT/MISS,
   no track record, no Track Score, no hit rate. Grading was retired on 2026-09-24.
 - Any score, rating, rank, percentile or leaderboard, or any aggregate stance (long/short split,
-  average target, consensus).
+  average target, consensus). The Stoa ETF is the one exception, and even there no per-stock count
+  of creators, long/short split or vote tally is shown.
 - The disclosure block restyled per analyst, or collapsed into an accordion.
 - Paywalled report bodies reachable via a direct client-side table read — `report_bodies` is
   already RLS-gated for this reason; keep it that way.

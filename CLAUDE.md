@@ -39,7 +39,8 @@ Quick reminders:
 - **No scoring.** No score, rating, rank, percentile, hit rate or leaderboard appears anywhere;
   analysts appear as an avatar and a name (the public profile shows followers and, if the analyst
   opts in, members). Never aggregate analysts into a verdict (no long/short splits, average
-  targets or consensus). Placement is driven by the **lifecycle model** (NEW / AVERAGE / RISING /
+  targets or consensus); the Stoa ETF (`/markets/stoa-etf`) is the one named exception, shown as a
+  basket and prices only, never a tally. Placement is driven by the **lifecycle model** (NEW / AVERAGE / RISING /
   TRENDING / POPULAR; only NEW and TRENDING are ever shown).
 - **Design: Direction B.** Coral marks the live or actionable thing only (Subscribe, Follow,
   Publish, the one primary action); green and red mean direction and price only (the Interest Cart's bull and bear are the one named exception, and while the cart is on a stance is ink), except errors, which use the crimson `--error` (never the price red); about 90% is
