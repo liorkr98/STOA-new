@@ -74,26 +74,19 @@ function clip(reportId: string, seconds: number, daysAgo: number): VideoClip {
 const LONG_BODY = "x".repeat(900);
 
 const reports: Report[] = [
-  report("r1", "research", "Blackwell demand is still under-modelled into the January quarter", "Hyperscaler capex guides imply a supply-constrained H1; the Street's unit assumptions have not caught up.", "NVDA", 2, 4820, LONG_BODY),
-  report("r2", "short_post", "What the Strait of Hormuz headlines mean for crude this week", "A note on tanker rates, not on politics.", "XOM", 5, 2210),
-  report("r3", "research", "TSMC's N2 ramp: the capex the market is not pricing", "The written thesis on 2027 wafer starts and what it does to gross margin.", "TSM", 9, 1330, LONG_BODY),
-  report("r4", "research", "AMD's MI350 window is narrower than the bulls think", "The share-gain story depends on a software gap closing faster than it ever has.", "AMD", 40, 3910),
-  report("r5", "research", "Micron: HBM pricing holds through the cycle", "Memory has never had a customer with this little price sensitivity.", "MU", 121, 5610),
-  report("r6", "short_post", "Why the semis rally is broader than the Magnificent Seven", null, "SMH", 14, 980),
-  report("r7", "research", "The case against Intel foundry, revisited", "Eighteen months on, the yield story has moved; the customer story has not.", "INTC", 60, 1740, LONG_BODY),
-  report("r8", "research", "ASML: bookings trough was Q2", "The high-NA cadence sets up a 2027 order cycle the sell side is late to.", "ASML", 150, 2980),
-  report("r9", "short_post", "Reading the SOX breadth chart", "A short note on breadth as a leading signal.", null, 21, 640),
+  report("r1", "video", "Broadcom: custom accelerators are outgrowing the merchant GPU story", "Two hyperscaler programs move into volume this year. Consensus still models them as lumpy project work.", "AVGO", 1, 5100, LONG_BODY),
+  report("r2", "short_post", "ASML: bookings have turned, and the high-NA debate can wait", "The order book stopped falling two quarters ago.", "ASML", 3, 1200),
+  report("r3", "research", "Nvidia: the networking attach is the line the model skips", "InfiniBand and Spectrum-X are compounding faster than compute, off a smaller base.", "NVDA", 4, 3200, LONG_BODY),
+  report("r4", "research", "AMD: the hardware can win the benchmark and still lose the deployment", "Second source is a real procurement clause. The software stack is still why it does not convert.", "AMD", 9, 2700),
+  report("r5", "research", "Applied Materials: etch intensity is the quiet part of the AI build", "More process steps per wafer, not more wafers.", "AMAT", 21, 980),
 ];
 
-const stances: Record<string, Report["stance"]> = { r1: "long", r4: "short", r5: "long", r8: "long" };
+const stances: Record<string, Report["stance"]> = { r1: "long", r2: "long", r3: "long", r4: "short", r5: "long" };
 
 const clips: VideoClip[] = [
-  clip("r1", 222, 2),
-  clip("r2", 95, 5),
-  clip("r4", 301, 40),
-  clip("r5", 187, 121),
-  clip("r6", 140, 14),
-  clip("r8", 264, 150),
+  clip("r1", 17, 1),
+  clip("r2", 55, 3),
+  clip("r4", 240, 9),
 ];
 
 const staged: Report[] = reports.map((r) => ({ ...r, stance: stances[r.id] ?? null }));
@@ -121,21 +114,21 @@ export default async function DevProfilePage({
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 py-10">
       <AnalystProfileView
-        handle={isNew ? "newanalyst" : "lenakw"}
-        name={isNew ? "Dana Fixture" : "Lena Kowalczyk"}
-        firstName={isNew ? "Dana" : "Lena"}
-        initials={isNew ? "DF" : "LK"}
+        handle={isNew ? "noa_shalev" : "helen_cho"}
+        name={isNew ? "Noa Shalev" : "Helen Cho"}
+        firstName={isNew ? "Noa" : "Helen"}
+        initials={isNew ? "NS" : "HC"}
         avatarUrl={null}
         verified={!isNew}
-        specialty={isNew ? "Semiconductor supply chains" : "Semiconductors and AI infrastructure"}
+        specialty={isNew ? "Israeli semiconductors" : "Semiconductors"}
         bio={
           isNew
-            ? "Former equipment analyst. Two publications in."
-            : "Twelve years covering the semiconductor supply chain, most recently at a long-only fund."
+            ? "Ten years inside a foundry supplier, none of it in public until this month."
+            : "I covered the equipment cycle at a multi-manager and now write it in public."
         }
         isSelf={viewer === "self"}
         subscribed={viewer === "subscribed"}
-        audienceLine={isNew ? "@newanalyst · 12 followers" : "@lenakw · 4.3K followers · 214 members"}
+        audienceLine={isNew ? "@noa_shalev · 48 followers" : "@helen_cho · 9.4K followers · 214 members"}
         {...ordered}
         analystId="fx-analyst"
         initialFollowing={false}

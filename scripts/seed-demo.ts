@@ -1,84 +1,52 @@
 import "./load-env";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { DEMO_EMAIL_DOMAIN, DEMO_PASSWORD, listDemoUsers } from "./demo-data";
 import {
   ANALYSTS,
-  CORE_TICKERS,
-  DEMO_EMAIL_DOMAIN,
-  DEMO_PASSWORD,
-  buildCards,
-  listDemoUsers,
-  SECTOR_BY_TICKER,
-  STEELMEN,
-  TAIL_TICKERS,
-  THEME_BY_TICKER,
-  type AnalystSeed,
-} from "./demo-data";
-import { ContentForge, type Direction } from "./demo-content";
+  CLIPS,
+  FOLLOWS,
+  PEER_FOLLOWS,
+  PIECES,
+  READERS,
+  ROOMS,
+  SUBSCRIPTIONS,
+  THREADS,
+  assertCatalogue,
+  catalogueCounts,
+  type Piece,
+} from "./catalogue";
 
 /**
- * Pass 1 of the demo dataset: 40 analysts and their publications, each with
- * its stance where it has one, evidence-card stacks, comment threads, follows
- * and paying subscribers. Nothing is graded. No video, so the Feed and
- * Explore stay empty until pass 2.
+ * The demo catalogue: named analysts, their videos, briefs and theses, reader
+ * follows, and the community rooms. Nothing is graded.
  *
  * Every account is @stoa.demo, which is what `npm run demo:teardown` keys off.
+ * Existing demo publications are archived, not deleted: a locked report cannot
+ * be removed until that guard changes. Archived rows are hidden from readers.
+ * Communities owned by demo accounts are removed and rewritten. Accounts that
+ * are not @stoa.demo, including the founder, are not touched.
  *
- * Existing demo content is ARCHIVED, not deleted. purge_demo_author cannot
- * delete a locked report (see docs/BACKEND_BRIEF.md), so archiving is the only
- * sweep available until that migration lands. Archived rows are hidden from
- * every reader by the reports_read RLS policy, but they are still in the
- * tables: this conceals, it does not remove.
+ * The eight local clips are attached only where the publication's ticker and
+ * direction match the label burned into the picture.
  *
  * Run: npm run demo:seed
  */
 
-const WINDOW_DAYS = 90;
-
-const BASE_PRICE: Record<string, number> = {
-  NVDA: 138, AVGO: 232, AMD: 164, MSFT: 428, TSLA: 246, XOM: 118, JPM: 232,
-  "TEVA.TA": 6250, "NICE.TA": 61_400, "ESLT.TA": 121_000,
-  AAPL: 228, GOOGL: 176, META: 572, AMZN: 186, NFLX: 704, CRM: 268, SNOW: 122,
-  PLTR: 41, COIN: 214, UBER: 72, SHOP: 78, ARM: 132, MU: 104, INTC: 24,
-  QCOM: 168, TSM: 182, LLY: 812, NVO: 118, PFE: 28, CVX: 152, OXY: 51,
-  SLB: 43, GS: 512, BAC: 42, V: 288, MA: 486, CAT: 372, DE: 402, BA: 154, LMT: 582,
-  "WIX.TA": 58_000, "MNDY.TA": 92_000, "CHKP.TA": 69_000, "POLI.TA": 3_450,
-  "LUMI.TA": 3_180, "ICL.TA": 1_760, "TSEM.TA": 8_900,
-};
-
-const READERS = [
-  // The email is the documented demo login (README, docs/ROADMAP.md) and must
-  // not change. The display name and handle are public on every comment, so they
-  // read as a person rather than as a fixture.
-  { email: "investor@stoa.demo", handle: "noa_bergman", name: "Noa Bergman" },
-  { email: "reader_dana@stoa.demo", handle: "reader_dana", name: "Dana Katz" },
-  { email: "reader_omri@stoa.demo", handle: "reader_omri", name: "Omri Shaked" },
-  { email: "reader_pauline@stoa.demo", handle: "reader_pauline", name: "Pauline Vidal" },
-  { email: "reader_sam@stoa.demo", handle: "reader_sam", name: "Sam Whitfield" },
-  { email: "reader_yael@stoa.demo", handle: "reader_yael", name: "Yael Brenner" },
-  { email: "reader_marco@stoa.demo", handle: "reader_marco", name: "Marco Bianchi" },
-  { email: "reader_ines@stoa.demo", handle: "reader_ines", name: "Ines Ferreira" },
-];
-
-function rand(min: number, max: number) {
-  return min + Math.random() * (max - min);
-}
-function pick<T>(arr: readonly T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-function chance(p: number) {
-  return Math.random() < p;
-}
 function iso(daysFromNow: number) {
   return new Date(Date.now() + daysFromNow * 86_400_000).toISOString();
 }
 
-/** Recency-weighted age in days inside the publishing window. */
-function weightedAge() {
-  return Math.pow(Math.random(), 1.9) * WINDOW_DAYS;
+function avatarUrl(seed: string) {
+  return `https://api.dicebear.com/7.x/notionists/png?seed=${encodeURIComponent(seed)}&size=256&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+}
+function coverUrl(seed: string) {
+  return `https://picsum.photos/seed/${encodeURIComponent(seed)}/1200/400`;
 }
 
-function basePrice(ticker: string) {
-  return BASE_PRICE[ticker] ?? 100;
+function dbType(kind: Piece["kind"]): "video" | "short_post" | "research" {
+  if (kind === "video") return "video";
+  if (kind === "brief") return "short_post";
+  return "research";
 }
 
 async function ensureUser(
@@ -109,42 +77,47 @@ async function ensureUser(
   return data.user!.id;
 }
 
-function avatarUrl(seed: string) {
-  return `https://api.dicebear.com/7.x/notionists/png?seed=${encodeURIComponent(seed)}&size=256&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
-}
-function coverUrl(seed: string) {
-  return `https://picsum.photos/seed/${encodeURIComponent(seed)}/1200/400`;
-}
-
-const ALL_TICKERS: string[] = [...new Set([...CORE_TICKERS, ...TAIL_TICKERS])];
-
-function shuffle<T>(arr: readonly T[]): T[] {
-  const out = [...arr];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-/**
- * Tickers this analyst will consider for one publication, best first: their own
- * names, then others in the same sectors, then the rest of the universe.
- *
- * The forge walks this list and takes the first name whose headline it has not
- * already issued, so an analyst stays on their specialty until that specialty's
- * headlines are spent and only then widens. That is what stops a heavily
- * covered name accumulating the same title under several bylines.
- */
-function tickerCandidates(a: AnalystSeed): string[] {
-  const own = a.tickers.filter((t) => ALL_TICKERS.includes(t));
-  const sectors = new Set(own.map((t) => SECTOR_BY_TICKER[t]).filter(Boolean));
-  const adjacent = ALL_TICKERS.filter((t) => !own.includes(t) && sectors.has(SECTOR_BY_TICKER[t]));
-  const rest = ALL_TICKERS.filter((t) => !own.includes(t) && !adjacent.includes(t));
-  return [...shuffle(own), ...shuffle(adjacent), ...shuffle(rest)];
+function cardsFor(reportId: string, piece: Piece) {
+  const cards: { report_id: string; position: number; kind: string; locked: boolean; payload: Record<string, unknown> }[] = [
+    {
+      report_id: reportId,
+      position: 0,
+      kind: "thesis",
+      locked: false,
+      payload: { title: piece.title, body: piece.summary },
+    },
+  ];
+  const extra = piece.cards;
+  if (!extra) return cards;
+  cards.push({
+    report_id: reportId,
+    position: 1,
+    kind: "edge",
+    locked: piece.access !== "free",
+    payload: {
+      street: extra.street.map((text) => ({ text, ink: "plain" })),
+      mine: extra.mine.map((text) => ({ text, ink: "creator_est" })),
+    },
+  });
+  cards.push({
+    report_id: reportId,
+    position: 2,
+    kind: "kill_switch",
+    locked: piece.access !== "free",
+    payload: { conditions: extra.kill.map((text) => ({ text, ink: "plain" })) },
+  });
+  cards.push({
+    report_id: reportId,
+    position: 3,
+    kind: "steelman",
+    locked: false,
+    payload: { objection: extra.objection, answer: extra.answer },
+  });
+  return cards;
 }
 
 async function main() {
+  assertCatalogue();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || url.includes("your-project-ref") || key.startsWith("your-")) {
@@ -163,7 +136,6 @@ async function main() {
   }
 
   const db = createClient(url, key, { auth: { persistSession: false } });
-
   const rosterEmails = new Set([
     ...READERS.map((r) => r.email),
     ...ANALYSTS.map((a) => `${a.handle}${DEMO_EMAIL_DOMAIN}`),
@@ -172,7 +144,8 @@ async function main() {
   const knownIds = new Map(existingDemo.map((u) => [u.email, u.id]));
 
   if (existingDemo.length > 0) {
-    console.log(`Found ${existingDemo.length} existing @stoa.demo accounts. Archiving their content first.`);
+    console.log(`Found ${existingDemo.length} existing @stoa.demo accounts. Archiving their publications first.`);
+    const ids = existingDemo.map((u) => u.id);
     let archived = 0;
     for (const u of existingDemo) {
       const { data, error } = await db
@@ -188,64 +161,33 @@ async function main() {
       archived += data?.length ?? 0;
     }
     console.log(`  archived ${archived} existing demo publications.`);
+    const { error: roomErr, count } = await db.from("communities").delete({ count: "exact" }).in("owner_id", ids);
+    if (roomErr) {
+      console.log(`  communities were not cleared (${roomErr.message}). Rooms will be skipped if the table is missing.`);
+    } else {
+      console.log(`  removed ${count ?? 0} demo communities.`);
+    }
     const strays = existingDemo.filter((u) => !rosterEmails.has(u.email));
     if (strays.length > 0) {
-      console.log(
-        `${strays.length} demo account(s) are not part of this roster and were left in place (content archived, login intact):`,
-      );
-      for (const u of strays) {
-        console.log(`  ${u.email}${u.last_sign_in_at ? ` (last sign-in ${u.last_sign_in_at.slice(0, 10)})` : " (never signed in)"}`);
-      }
-      console.log("  Remove them with: npm run demo:teardown");
+      console.log(`${strays.length} demo account(s) are not part of this roster. Their publications were archived. The logins were left in place:`);
+      for (const u of strays) console.log(`  ${u.email}`);
     }
   }
 
-  const readerIds: string[] = [];
+  const readerIds = new Map<string, string>();
   for (const r of READERS) {
     const id = await ensureUser(db, r.email, { display_name: r.name, handle: r.handle }, knownIds);
-    readerIds.push(id);
-    // The handle is updated too, not just the display name: for an account that
-    // already exists, ensureUser's metadata is ignored and a stale handle like
-    // "demo_investor" stays visible on every comment the reader has posted.
-    await db
-      .from("profiles")
-      .update({ handle: r.handle, display_name: r.name, avatar_url: avatarUrl(r.handle) })
-      .eq("id", id);
+    readerIds.set(r.handle, id);
+    await db.from("profiles").update({ handle: r.handle, display_name: r.name, avatar_url: avatarUrl(r.handle) }).eq("id", id);
     await db.from("wallets").update({ balance: 500 }).eq("owner_id", id);
   }
-  console.log(`Readers: ${readerIds.length}`);
+  console.log(`Readers: ${readerIds.size}`);
 
-  const forge = new ContentForge(
-    (t) => SECTOR_BY_TICKER[t],
-    (t) => THEME_BY_TICKER[t],
-  );
-
-  /**
-   * One standing stance per analyst per name: which way they argue it. An
-   * analyst who is long MSFT is long MSFT in every piece they write about it.
-   */
-  const stances = new Map<string, Direction>();
-  function stanceFor(a: AnalystSeed, ticker: string): Direction {
-    const key = `${a.handle}|${ticker}`;
-    const existing = stances.get(key);
-    if (existing) return existing;
-    const dirRoll = Math.random();
-    const direction: Direction = dirRoll < 0.64 ? "long" : dirRoll < 0.9 ? "short" : "hold";
-    stances.set(key, direction);
-    return direction;
-  }
-
-  const analystIds: { id: string; a: AnalystSeed }[] = [];
-  let totalPubs = 0;
-  let totalStances = 0;
-  let stanceColumn = true;
-  const tickerTally: Record<string, number> = {};
-
+  const analystIds = new Map<string, string>();
   for (const a of ANALYSTS) {
     const id = await ensureUser(db, `${a.handle}${DEMO_EMAIL_DOMAIN}`, { display_name: a.name, handle: a.handle }, knownIds);
-    analystIds.push({ id, a });
-
-    await db
+    analystIds.set(a.handle, id);
+    const { error } = await db
       .from("profiles")
       .update({
         role: "analyst",
@@ -259,166 +201,282 @@ async function main() {
         cover_url: coverUrl(`${a.handle}-cover`),
         followers_count: a.followers,
         created_at: iso(-a.joinedDaysAgo),
-        profile_config: { specialty: a.specialty, layout: pick(["classic", "compact"]) },
+        profile_config: { specialty: a.specialty, layout: "classic" },
       })
       .eq("id", id);
+    if (error) throw new Error(`profile ${a.handle}: ${error.message}`);
+  }
 
-    const count = Math.round(rand(a.minPubs, a.maxPubs));
+  const pieceIds = new Map<string, string>();
+  let stanceColumn = true;
+  let stances = 0;
+  const byKind = { video: 0, brief: 0, thesis: 0 };
 
-    for (let i = 0; i < count; i++) {
-      const ageDays = Math.min(weightedAge(), a.joinedDaysAgo);
-      const roll = Math.random();
-      const type = roll < 0.64 ? "research" : "short_post";
+  for (const piece of PIECES) {
+    const authorId = analystIds.get(piece.handle);
+    if (!authorId) throw new Error(`missing author ${piece.handle}`);
+    const when = iso(-piece.daysAgo);
+    const price = piece.access === "paid" ? ANALYSTS.find((a) => a.handle === piece.handle)!.report || 8 : null;
+    const { data: reportRow, error: reportErr } = await db
+      .from("reports")
+      .insert({
+        author_id: authorId,
+        type: dbType(piece.kind),
+        title: piece.title,
+        summary: piece.summary,
+        status: "published",
+        access: piece.access,
+        price,
+        ticker: piece.ticker,
+        primary_tag: piece.tag,
+        theme_tag: piece.theme ?? piece.tag,
+        secondary_tags: piece.secondary,
+        published_at: when,
+        locked_at: when,
+        created_at: when,
+        likes: piece.likes,
+        views: piece.views,
+      })
+      .select("id")
+      .single();
+    if (reportErr || !reportRow) throw new Error(`publication ${piece.id}: ${reportErr?.message}`);
+    const reportId = (reportRow as { id: string }).id;
+    pieceIds.set(piece.id, reportId);
+    byKind[piece.kind] += 1;
 
-      // A note on a theme some of the time; otherwise a view on a name.
-      const wantsNote = type === "short_post" && chance(0.55);
-      let composed = wantsNote ? forge.composeNote() : null;
+    const { error: bodyErr } = await db.from("report_bodies").insert({ report_id: reportId, body: piece.body });
+    if (bodyErr) throw new Error(`body ${piece.id}: ${bodyErr.message}`);
 
-      if (!composed) {
-        const candidates = tickerCandidates(a);
-        composed = forge.compose(candidates, (t) => stanceFor(a, t)) ?? forge.composeNote();
+    if (piece.stance && stanceColumn) {
+      const { error: stanceErr } = await db.from("reports").update({ stance: piece.stance }).eq("id", reportId);
+      if (stanceErr && /stance/.test(stanceErr.message)) {
+        stanceColumn = false;
+        console.log("  reports.stance is missing. Publications keep the ticker only.");
+      } else if (stanceErr) {
+        throw new Error(`stance ${piece.id}: ${stanceErr.message}`);
+      } else {
+        stances += 1;
       }
-      if (!composed) {
-        console.error(`  content exhausted for @${a.handle}; stopping this analyst`);
-        break;
-      }
+    }
 
-      const ticker = composed.ticker;
-      const headline = composed.headline;
-      const deck = composed.dek;
-      const direction: Direction = composed.direction;
+    if (piece.kind === "thesis") {
+      const { error: cardErr } = await db.from("publication_cards").insert(cardsFor(reportId, piece));
+      if (cardErr) console.error(`  cards skipped for ${piece.id}: ${cardErr.message}`);
+    }
 
-      // If the forge had to argue a different side than this analyst's standing
-      // stance on the name, the piece names the ticker without a direction
-      // rather than contradicting them.
-      const stance = ticker && stanceFor(a, ticker) === direction ? direction : null;
+    if (piece.clip) {
+      const clip = CLIPS[piece.clip];
+      const { error: clipErr } = await db.from("video_clips").insert({
+        report_id: reportId,
+        creator_id: authorId,
+        bunny_video_guid: `demo-local-${clip.file}-${piece.id}`,
+        playback_url: `/demo/clips/${clip.file}.mp4`,
+        thumbnail_url: `/demo/clips/${clip.file}.jpg`,
+        duration_seconds: clip.seconds,
+        status: "ready",
+        published_at: when,
+        created_at: when,
+      });
+      if (clipErr) console.error(`  clip skipped for ${piece.id}: ${clipErr.message}`);
+    }
+  }
 
-      const themeTag = composed.themeTagHint;
-      const primaryTag = ticker ? SECTOR_BY_TICKER[ticker] ?? null : composed.themeTagHint;
+  for (const thread of THREADS) {
+    const reportId = pieceIds.get(thread.pieceId);
+    const readerId = readerIds.get(thread.reader);
+    const piece = PIECES.find((item) => item.id === thread.pieceId);
+    if (!reportId || !readerId || !piece) continue;
+    const authorId = analystIds.get(piece.handle)!;
+    const when = iso(-Math.max(piece.daysAgo - 0.2, 0.05));
+    const { data: parent, error } = await db
+      .from("comments")
+      .insert({ report_id: reportId, author_id: readerId, body: thread.body, likes: 4, created_at: when })
+      .select("id")
+      .single();
+    if (error || !parent) {
+      console.error(`  comment skipped on ${thread.pieceId}: ${error?.message}`);
+      continue;
+    }
+    if (thread.authorReply) {
+      await db.from("comments").insert({
+        report_id: reportId,
+        author_id: authorId,
+        parent_id: (parent as { id: string }).id,
+        body: thread.authorReply,
+        likes: 6,
+        created_at: iso(-Math.max(piece.daysAgo - 0.4, 0.02)),
+      });
+    }
+    const { count } = await db.from("comments").select("id", { count: "exact", head: true }).eq("report_id", reportId);
+    await db.from("reports").update({ comment_count: count ?? 0 }).eq("id", reportId);
+  }
 
-      const accessRoll = Math.random();
-      const access = accessRoll < 0.5 ? "free" : accessRoll < 0.78 ? "paid" : "subscribers";
-      const price = access === "paid" ? (a.report > 0 ? a.report : 5) : null;
+  const idOf = (handle: string) => analystIds.get(handle) ?? readerIds.get(handle);
+  for (const row of [...FOLLOWS, ...PEER_FOLLOWS]) {
+    const follower = idOf(row.reader);
+    if (!follower) continue;
+    for (const handle of row.analysts) {
+      const analyst = analystIds.get(handle);
+      if (!analyst || analyst === follower) continue;
+      await db.from("follows").upsert({ follower_id: follower, analyst_id: analyst }, { onConflict: "follower_id,analyst_id" });
+    }
+  }
+  for (const sub of SUBSCRIPTIONS) {
+    const subscriber = readerIds.get(sub.reader);
+    const analyst = analystIds.get(sub.analyst);
+    const price = ANALYSTS.find((a) => a.handle === sub.analyst)?.sub ?? 0;
+    if (!subscriber || !analyst || price <= 0) continue;
+    await db.from("subscriptions").upsert(
+      {
+        subscriber_id: subscriber,
+        analyst_id: analyst,
+        status: "active",
+        price,
+        started_at: iso(-40),
+        renews_at: iso(18),
+      },
+      { onConflict: "subscriber_id,analyst_id" },
+    );
+  }
 
-      const views = Math.round(rand(120, 14_000) * (1 - ageDays / (WINDOW_DAYS * 2)));
-      const likes = Math.round(views * rand(0.01, 0.06));
-
-      const { data: reportRow, error: reportErr } = await db
-        .from("reports")
+  let rooms = 0;
+  let posts = 0;
+  const { error: probe } = await db.from("communities").select("id").limit(1);
+  if (probe) {
+    console.log(`Communities skipped: ${probe.message}`);
+  } else {
+    for (const room of ROOMS) {
+      const ownerId = analystIds.get(room.owner);
+      if (!ownerId) continue;
+      const { data: created, error: roomErr } = await db
+        .from("communities")
         .insert({
-          author_id: id,
-          type,
-          // Every publication carries a headline. Short posts used to store
-          // null here, which left the report page with no H1 at all and made
-          // the profile list render them as "Untitled".
-          title: headline,
-          summary: deck,
-          status: "published",
-          access,
-          price,
-          ticker,
-          primary_tag: primaryTag,
-          theme_tag: themeTag,
-          secondary_tags: a.tags.filter((t) => t !== primaryTag).slice(0, 2),
-          published_at: iso(-ageDays),
-          locked_at: iso(-ageDays),
-          created_at: iso(-ageDays),
-          likes: Math.max(1, likes),
-          views: Math.max(20, views),
+          owner_id: ownerId,
+          slug: room.slug,
+          name: room.name,
+          about: room.about,
+          tags: room.tags,
+          founding: room.founding,
+          join_policy: room.join,
         })
         .select("id")
         .single();
+      if (roomErr || !created) throw new Error(`community ${room.slug}: ${roomErr?.message}`);
+      const communityId = (created as { id: string }).id;
+      rooms += 1;
+      const opened = iso(-(ANALYSTS.find((a) => a.handle === room.owner)!.joinedDaysAgo - 30));
+      await db.from("communities").update({ created_at: opened }).eq("id", communityId);
 
-      if (reportErr || !reportRow) {
-        console.error(`  insert failed for @${a.handle}: ${reportErr?.message}`);
-        continue;
+      for (const [index, rule] of room.rules.entries()) {
+        await db.from("community_rules").insert({
+          community_id: communityId,
+          position: index,
+          title: rule.title,
+          body: rule.body,
+        });
       }
-      const reportId = (reportRow as { id: string }).id;
-      totalPubs++;
-      if (ticker) tickerTally[ticker] = (tickerTally[ticker] ?? 0) + 1;
 
-      // The body is composed from mechanism, evidence and risk banks that share
-      // no text with the dek, so a reader never gets the same sentence twice.
-      await db.from("report_bodies").insert({ report_id: reportId, body: composed.body });
+      let position = 1;
+      for (const channel of room.channels) {
+        const { error: chErr } = await db.from("community_channels").insert({
+          community_id: communityId,
+          kind: channel.kind,
+          name: channel.name,
+          ticker: channel.ticker ?? null,
+          enabled: true,
+          position,
+        });
+        if (chErr) throw new Error(`channel ${room.slug}/${channel.name}: ${chErr.message}`);
+        position += 1;
+      }
 
-      // Its own statement, so the seed still runs before migration 0065 adds
-      // the column; the publication then carries its ticker alone.
-      if (stance && stanceColumn) {
-        const { error: stanceErr } = await db.from("reports").update({ stance }).eq("id", reportId);
-        if (stanceErr && /stance/.test(stanceErr.message)) {
-          stanceColumn = false;
-          console.log("  reports.stance is missing (migration 0065): publications carry their ticker only.");
-        } else if (stanceErr) {
-          console.error(`  stance failed: ${stanceErr.message}`);
-        } else {
-          totalStances++;
+      for (const handle of room.members) {
+        const userId = idOf(handle);
+        if (!userId) continue;
+        const { error: memErr } = await db.from("community_members").insert({
+          community_id: communityId,
+          user_id: userId,
+          role: "member",
+          rules_accepted_at: opened,
+        });
+        if (memErr) throw new Error(`member ${handle} in ${room.slug}: ${memErr.message}`);
+      }
+      const modId = idOf(room.mod);
+      if (modId) {
+        await db.from("community_members").update({ role: "mod" }).eq("community_id", communityId).eq("user_id", modId);
+      }
+
+      const { data: channelRows } = await db
+        .from("community_channels")
+        .select("id, kind, ticker")
+        .eq("community_id", communityId);
+      const channelId = (kind: string, ticker?: string) => {
+        const rows = (channelRows ?? []) as { id: string; kind: string; ticker: string | null }[];
+        if (kind === "ticker") return rows.find((row) => row.kind === "ticker" && row.ticker === ticker)?.id;
+        return rows.find((row) => row.kind === kind)?.id;
+      };
+
+      for (const post of room.posts) {
+        const authorId = idOf(post.author);
+        const channel = channelId(post.channel, post.ticker);
+        if (!authorId || !channel) {
+          console.error(`  skipped a post in ${room.slug}: missing ${post.channel} ${post.ticker ?? ""}`);
+          continue;
         }
-      }
-
-      if (chance(0.34)) {
-        const cards = buildCards(reportId, headline, deck, ticker, null, basePrice(ticker ?? "NVDA"));
-        if (chance(0.45)) {
-          cards.push({
-            report_id: reportId,
-            position: cards.length,
-            kind: "steelman",
-            locked: chance(0.4),
-            payload: pick(STEELMEN),
+        const row: Record<string, unknown> = {
+          channel_id: channel,
+          author_id: authorId,
+          body: post.body,
+        };
+        if (post.attachment === "stance") {
+          row.attachment = "stance";
+          row.ticker = post.ticker;
+          row.direction = post.direction;
+        } else if (post.attachment === "ticker") {
+          row.attachment = "ticker";
+          row.ticker = post.ticker;
+        } else if (post.attachment === "chart") {
+          row.attachment = "chart";
+          row.ticker = post.ticker;
+          row.chart_range = post.chartRange ?? "1M";
+        } else if (post.attachment === "post" && post.pieceId) {
+          row.attachment = "post";
+          row.publication_id = pieceIds.get(post.pieceId) ?? null;
+        }
+        if (post.held) {
+          row.held_at = iso(-post.hoursAgo / 24);
+          row.held_reason = post.held;
+        }
+        const { data: message, error: msgErr } = await db.from("community_messages").insert(row).select("id").single();
+        if (msgErr || !message) {
+          console.error(`  message skipped in ${room.slug}: ${msgErr?.message}`);
+          continue;
+        }
+        posts += 1;
+        const messageId = (message as { id: string }).id;
+        await db.from("community_messages").update({ created_at: iso(-post.hoursAgo / 24) }).eq("id", messageId);
+        if (post.pin) {
+          await db.from("community_pins").insert({
+            message_id: messageId,
+            community_id: communityId,
+            channel_id: channel,
+            pinned_by: ownerId,
           });
         }
-        const { error: cardErr } = await db.from("publication_cards").insert(cards);
-        if (cardErr) console.error(`  cards failed: ${cardErr.message}`);
       }
-
-      if (views > 5_000 && chance(0.75)) {
-        const n = Math.round(rand(2, 6));
-        for (let c = 0; c < n; c++) {
-          const commenterId = pick(readerIds);
-          const at = iso(-(ageDays - rand(0, Math.min(ageDays, 3))));
-          const { data: parent } = await db
-            .from("comments")
-            .insert({ report_id: reportId, author_id: commenterId, body: forge.comment(), likes: Math.round(rand(0, 40)), created_at: at })
-            .select("id")
-            .single();
-
-          if (parent && chance(0.5)) {
-            const replyAuthor = chance(0.65) ? id : pick(readerIds);
-            await db.from("comments").insert({
-              report_id: reportId,
-              author_id: replyAuthor,
-              parent_id: (parent as { id: string }).id,
-              body: replyAuthor === id ? forge.reply() : forge.comment(),
-              likes: Math.round(rand(0, 25)),
-              created_at: iso(-(ageDays - rand(0, Math.min(ageDays, 2)))),
-            });
-          }
-        }
-        const { count: cc } = await db.from("comments").select("id", { count: "exact", head: true }).eq("report_id", reportId);
-        await db.from("reports").update({ comment_count: cc ?? 0 }).eq("id", reportId);
-      }
-    }
-
-    console.log(`  @${a.handle}: ${count} publications`);
-  }
-
-  for (const readerId of readerIds) {
-    const following = [...analystIds].sort(() => Math.random() - 0.5).slice(0, Math.round(rand(6, 16)));
-    for (const { id } of following) {
-      await db.from("follows").upsert({ follower_id: readerId, analyst_id: id }, { onConflict: "follower_id,analyst_id" });
-    }
-    const paying = following.filter((f) => f.a.sub > 0).slice(0, Math.round(rand(1, 3)));
-    for (const { id, a } of paying) {
-      await db.from("subscriptions").upsert(
-        { subscriber_id: readerId, analyst_id: id, status: "active", price: a.sub, started_at: iso(-rand(10, 120)), renews_at: iso(rand(3, 28)) },
-        { onConflict: "subscriber_id,analyst_id" },
-      );
+      console.log(`  room ${room.slug}`);
     }
   }
 
-  const topTickers = Object.entries(tickerTally).sort((x, y) => y[1] - x[1]).slice(0, 12);
-  console.log(`\nSeeded ${ANALYSTS.length} analysts, ${totalPubs} publications, ${totalStances} with a stance.`);
-  console.log(`Top coverage: ${topTickers.map(([t, n]) => `${t} ${n}`).join(", ")}`);
+  const expected = catalogueCounts();
+  console.log(
+    `\nSeeded ${ANALYSTS.length} analysts, ${READERS.length} readers, ${PIECES.length} publications ` +
+      `(${byKind.video} videos, ${byKind.brief} briefs, ${byKind.thesis} theses, ${stances} with a stance).`,
+  );
+  console.log(`${rooms} communities, ${posts} posts, ${THREADS.length} comment threads.`);
+  console.log(`Catalogue expects ${expected.pieces} publications and ${expected.rooms} rooms.`);
   console.log(`Sign in as any handle@stoa.demo with password ${DEMO_PASSWORD}`);
+  console.log("Investor: investor@stoa.demo");
   console.log("Remove everything with: npm run demo:teardown");
 }
 

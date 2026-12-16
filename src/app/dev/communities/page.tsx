@@ -21,9 +21,9 @@ const CHANNELS = [
 ];
 
 const AUTHORS = [
-  { id: "u-avi", name: "Avi Levin", handle: null, avatarUrl: null },
-  { id: "u-noa", name: "Noa Peretz", handle: null, avatarUrl: null },
-  { id: "u-dan", name: "Dan Cohen", handle: null, avatarUrl: null },
+  { id: "u-avi", name: "Helen Cho", handle: null, avatarUrl: null },
+  { id: "u-noa", name: "Kenji Mori", handle: null, avatarUrl: null },
+  { id: "u-dan", name: "Tomas Reed", handle: null, avatarUrl: null },
   { id: "u-me", name: "You", handle: null, avatarUrl: null },
 ];
 
@@ -56,17 +56,17 @@ function msg(author: string, at: string, body: string, extra: Partial<CommunityM
 }
 
 const MESSAGES = [
-  msg("u-avi", "2026-12-14T16:02:00Z", "Morning all. Earnings week: I'll post my notes on the big three before each print."),
-  msg("u-noa", "2026-12-14T16:05:00Z", "Thanks Avi. Anyone watching the data center capex numbers?"),
-  msg("u-dan", "2026-12-15T13:40:00Z", "Still leaning this way into the print, margins look fine to me.", {
+  msg("u-avi", "2026-12-14T16:02:00Z", "Broadcom video is up. Custom programs moving into volume, and the assumption I do not like is in the last minute."),
+  msg("u-noa", "2026-12-14T16:05:00Z", "My Nvidia note is the packaging queue, not the wafer start. Happy to take questions on that and not on the keynote."),
+  msg("u-dan", "2026-12-15T13:40:00Z", "Long Nvidia on the mix. The deployment gap is a different name.", {
     attachment: "stance",
     ticker: "NVDA",
     direction: "long",
   }),
-  msg("u-avi", "2026-12-15T13:44:00Z", "Here is the last month for context.", { attachment: "chart", ticker: "NVDA", chart_range: "1M" }),
+  msg("u-avi", "2026-12-15T13:44:00Z", "A year of the attach, for context.", { attachment: "chart", ticker: "NVDA", chart_range: "1Y" }),
   msg("u-noa", "2026-12-15T13:51:00Z", "", { hidden_at: "2026-12-15T13:52:00Z" }),
-  msg("u-me", "2026-12-15T13:58:00Z", "Check this out, 3x guaranteed", { held_at: "2026-12-15T13:58:01Z", held_reason: "pump" }),
-  msg("u-dan", "2026-12-15T14:01:00Z", "Watching this one too.", { attachment: "ticker", ticker: "AMD", edited_at: "2026-12-15T14:02:00Z" }),
+  msg("u-me", "2026-12-15T13:58:00Z", "Guaranteed return, message me", { held_at: "2026-12-15T13:58:01Z", held_reason: "pump" }),
+  msg("u-dan", "2026-12-15T14:01:00Z", "AMD is the one I am not long. Design win is not deployment.", { attachment: "ticker", ticker: "AMD", edited_at: "2026-12-15T14:02:00Z" }),
 ];
 
 /** Dev-only: inside a 340-member community, as a member (or ?as=owner, as its creator). */
@@ -80,12 +80,12 @@ export default async function DevCommunityRoom({ searchParams }: { searchParams:
         <Room
           community={{
             id: C,
-            slug: "avis-notes",
-            name: "Avi's Notes",
-            about: "Daily notes on semis and AI infrastructure. Questions welcome, advice is not given.",
-            tags: ["Semis", "AI", "Earnings"],
-            founding: false,
-            memberCount: 340,
+            slug: "fab-notes",
+            name: "Fab Notes",
+            about: "Helen Cho on semiconductors. Equipment, custom silicon, and the gap between a design win and a deployment.",
+            tags: ["Semiconductors", "AI buildout"],
+            founding: true,
+            memberCount: 14,
           }}
           channels={CHANNELS}
           channel={CHANNELS[0]}
@@ -96,7 +96,7 @@ export default async function DevCommunityRoom({ searchParams }: { searchParams:
           pinned={[MESSAGES[0]]}
           bestOf={null}
           stoaRules={STOA_RULES}
-          ownRules={[{ title: "Stay on topic", body: "Semis, AI and the companies around them." }]}
+          ownRules={[{ title: "Design win is not deployment", body: "Say which one you mean. They are different facts." }]}
           pinnedIds={[MESSAGES[0].id]}
           polls={[]}
           bestOfOpen={false}
