@@ -5,7 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, Shapes, ArrowLeft } from "lucide-react";
 import { CARD_INTENTS, LIBRARY_KINDS, sampleCard, type CardKindSpec } from "@/lib/compose/cards";
 import type { CardKind } from "@/lib/feed/card-schema";
-import { CardPreview } from "@/components/compose/card-preview";
+import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { buttonClass } from "@/components/ui/button";
 
 function KindButton({

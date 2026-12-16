@@ -12,9 +12,9 @@ import { cn } from "@/lib/design/cn";
  * Always white: it is drawn on a picture in every theme, and the page's paper
  * tone is near-black in dark mode, which put a dark line on the video.
  *
- * Quiet at rest: a hairline the height of a border. It grows while it is
- * pressed or hovered so it is easy to hold on a phone, and the hit area is
- * taller than the line is, so a thumb does not have to land on three pixels.
+ * Quiet at rest: a hairline the height of a border. It brightens while it is
+ * pressed or hovered. The hit area is taller than the line, so a thumb does
+ * not have to land on three pixels. Height itself does not animate.
  *
  * The position is a ratio of the window that plays, not seconds: the player
  * owns its trim and preview cap, so it maps the ratio to a time. While the
@@ -130,8 +130,8 @@ export function ScrubBar({
       <div
         aria-hidden
         className={cn(
-          "w-full overflow-hidden bg-white/25 transition-[height] duration-[var(--dur-1)] ease-[var(--ease-out)]",
-          active ? "h-[6px]" : "h-[3px]",
+          "h-[3px] w-full overflow-hidden",
+          active ? "bg-white/70" : "bg-white/25",
           inline && "rounded-button",
         )}
       >

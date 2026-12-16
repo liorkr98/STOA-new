@@ -24,7 +24,7 @@ const txnLabel: Record<TxnType, string> = {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="num border-b border-[var(--ink)] pb-3 text-ticker text-text-mute">
+    <div className="text-body font-semibold text-text">
       {children}
     </div>
   );

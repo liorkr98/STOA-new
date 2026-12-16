@@ -1,13 +1,16 @@
+import dynamic from "next/dynamic";
 import { parseDocument } from "@/lib/editor/document";
 import { isTiptapDoc, parseTiptapDoc } from "@/lib/editor/tiptap/serialize";
-import type { EditorBlock } from "@/lib/editor/types";
-import { BlockEditor } from "@/components/editor/block-editor";
 import { TiptapReportRenderer } from "@/components/editor/tiptap/report-renderer";
 import { FactCheckedText } from "@/components/report/fact-check-layer";
 import { ReportCard } from "@/components/report/report-cards";
 import { interleaveCards, placedCardIds, plainParagraphs } from "@/lib/reports/reading";
 import type { FactClaim } from "@/lib/ai/fact-check";
 import type { FeedCard } from "@/lib/feed/types";
+
+const LegacyBlocks = dynamic(() =>
+  import("@/components/editor/legacy-blocks").then((m) => m.LegacyBlocks),
+);
 
 /**
  * The published body at the reading size, with the evidence cards inside it.
@@ -74,17 +77,15 @@ export function ReportBody({
   }
 
   const doc = parseDocument(body);
-  const blocks: EditorBlock[] = doc.blocks;
 
   return (
-    <div className="flex flex-col gap-8">
-      {blocks.map((block) => (
-        <section key={block.id}>
-          <BlockEditor block={block} onChange={() => {}} readOnly claims={claims} isAuthed={isAuthed} />
-        </section>
-      ))}
-      <CardRun cards={cards} ticker={ticker} />
-    </div>
+    <LegacyBlocks
+      blocks={doc.blocks}
+      claims={claims}
+      isAuthed={isAuthed}
+      cards={cards}
+      ticker={ticker}
+    />
   );
 }
 

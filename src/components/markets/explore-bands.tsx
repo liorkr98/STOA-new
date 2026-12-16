@@ -25,9 +25,10 @@ function Px({ value }: { value: number | null }) {
 
 /* ---------------------------------------------------------------- tape --- */
 
-export function MarketTape({ quotes }: { quotes: TapeQuote[] }) {
+export function MarketTape({ quotes, still = false }: { quotes: TapeQuote[]; still?: boolean }) {
   if (quotes.length === 0) return null;
   // Doubled so the loop is seamless; the second copy is decoration.
+  // Inside the app the tape holds still. The landing page is the one that moves.
   const item = (q: TapeQuote, i: number, decorative: boolean) => {
     const body = (
       <>
@@ -57,10 +58,14 @@ export function MarketTape({ quotes }: { quotes: TapeQuote[] }) {
     );
   };
   return (
-    <div className="markets-tape" aria-label="Market tape" style={{ "--tape-duration": `${Math.max(40, quotes.length * 5)}s` } as React.CSSProperties}>
+    <div
+      className={still ? "markets-tape markets-tape-still" : "markets-tape"}
+      aria-label="Market tape"
+      style={{ "--tape-duration": `${Math.max(40, quotes.length * 5)}s` } as React.CSSProperties}
+    >
       <div className="markets-tape-track">
         {quotes.map((q, i) => item(q, i, false))}
-        {quotes.map((q, i) => item(q, i, true))}
+        {still ? null : quotes.map((q, i) => item(q, i, true))}
       </div>
     </div>
   );

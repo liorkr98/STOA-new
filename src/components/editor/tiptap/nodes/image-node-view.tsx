@@ -5,7 +5,6 @@ import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { nanoid } from "nanoid";
 import { cn } from "@/lib/design/cn";
-import { createClient } from "@/lib/supabase/client";
 import { mediaSrc } from "@/lib/media/storage-url";
 
 /**
@@ -46,6 +45,7 @@ export function ImageNodeView({
     setUploading(true);
     setError(null);
     try {
+      const { createClient } = await import("@/lib/supabase/client");
       const supabase = createClient();
       const {
         data: { user },
@@ -76,7 +76,7 @@ export function ImageNodeView({
   if (!isEditable) {
     if (!url) return <NodeViewWrapper contentEditable={false} className="hidden" />;
     return (
-      <NodeViewWrapper contentEditable={false} role="figure" className="fade-up my-4">
+      <NodeViewWrapper contentEditable={false} role="figure" className="my-4">
         <div className="mx-auto" style={{ width: `${widthPct}%` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -94,7 +94,7 @@ export function ImageNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

@@ -18,7 +18,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap rounded-button " +
-  "transition-[transform,background-color,border-color,color,filter,box-shadow] duration-[var(--dur-1)] ease-[var(--ease-out)] " +
+  "transition-[transform,background-color,border-color,color] duration-[var(--dur-1)] ease-[var(--ease-out)] " +
   "active:scale-[0.97] focus-ring disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer";
 
 const variants: Record<ButtonVariant, string> = {

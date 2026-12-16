@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { DayChange } from "@/components/markets/day-change";
@@ -18,10 +17,37 @@ import { price as fmtPrice } from "@/lib/format";
 import type { Candle } from "@/lib/market/candle-types";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 
-const SheetPriceChart = dynamic(
-  () => import("@/components/markets/price-chart").then((module) => module.PriceChart),
-  { ssr: false, loading: () => <p className="markets-pending mt-6 block" role="status">Loading chart…</p> },
-);
+function SheetSpark({ candles }: { candles: Candle[] }) {
+  const closes = candles.map((c) => c.close).filter((n) => Number.isFinite(n));
+  if (closes.length < 2) {
+    return <p className="markets-pending mt-6 block">No range for this yet.</p>;
+  }
+  const min = Math.min(...closes);
+  const max = Math.max(...closes);
+  const span = max - min || 1;
+  const w = 320;
+  const h = 140;
+  const line = closes
+    .map((p, i) => {
+      const x = (i / (closes.length - 1)) * w;
+      const y = 8 + (1 - (p - min) / span) * (h - 16);
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join("");
+  const rising = closes[closes.length - 1] >= closes[0];
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="mt-6 h-36 w-full" role="img" aria-label="Price over six months">
+      <path
+        d={line}
+        fill="none"
+        stroke={rising ? "var(--gain)" : "var(--loss)"}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 interface SheetPayload {
   symbol: string;
@@ -127,7 +153,7 @@ function InstrumentSheet({ symbol, onClose }: { symbol: string; onClose: () => v
         ) : !data ? (
           <p className="markets-pending mt-6 block">Loading {symbol}…</p>
         ) : (
-          <SheetPriceChart ticker={symbol} candles={data.candles} range="6M" compact />
+          <SheetSpark candles={data.candles} />
         )}
 
         <Link href={`/markets/${symbol}`} className="sheet-full focus-ring" onClick={onClose}>

@@ -211,7 +211,7 @@ export function NavSearch() {
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 top-[calc(100%+4px)] z-50 w-full min-w-[16rem] overflow-hidden rounded-panel border border-border bg-paper shadow-[var(--shadow-card)] sm:w-[18rem]"
+          className="menu-pop absolute left-0 top-[calc(100%+4px)] z-50 w-full min-w-[16rem] overflow-hidden rounded-panel border border-border bg-paper shadow-[var(--shadow-card)] sm:w-[18rem]"
         >
           {loading && !hasHits ? (
             <p className="px-3 py-2.5 text-ticker text-text-mute" role="status">

@@ -40,10 +40,11 @@ export default async function ExplorePage({
     loadViewerContext(),
   ]);
   const sessionId = crypto.randomUUID();
-  const ranked = await rankClips(clips, viewer, "explore");
+  const { ranked, sectors } = await rankClips(clips, viewer, "explore");
   const pubs = await attachViewerSocial(
-    await clipsToPublications(ranked.map((r) => r.item)),
+    await clipsToPublications(ranked.map((r) => r.item), sectors),
     userId,
+    [...viewer.followedAnalystIds],
   );
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of pubs) pub.rankReasons = reasonsByReport.get(pub.id);

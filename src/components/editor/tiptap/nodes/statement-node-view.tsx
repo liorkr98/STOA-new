@@ -320,7 +320,7 @@ export function StatementNodeView({
         contentEditable={false}
         role="figure"
         aria-label={`${statement.symbol} ${kindLabel} statement`}
-        className="fade-up group my-4 overflow-hidden rounded-panel border border-border bg-surface"
+        className="group my-4 overflow-hidden rounded-panel border border-border bg-surface"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
           <span className="flex items-center gap-2">
@@ -371,7 +371,7 @@ export function StatementNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up group my-4 overflow-hidden rounded-panel border bg-surface",
+        "group my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

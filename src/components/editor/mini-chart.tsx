@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts";
 
 type Point = { i: number; p: number };
 
@@ -38,20 +37,25 @@ export function MiniChart({ ticker }: { ticker: string }) {
   // Tagging the fetch with its ticker keeps a stale response from painting.
   const data = fetched?.ticker === ticker ? fetched.points : placeholder;
 
+  const nums = data.map((d) => d.p);
+  const min = Math.min(...nums);
+  const max = Math.max(...nums);
+  const span = max - min || 1;
+  const w = 320;
+  const h = 120;
+  const line = nums
+    .map((p, i) => {
+      const x = nums.length === 1 ? w / 2 : (i / (nums.length - 1)) * w;
+      const y = 8 + (1 - (p - min) / span) * (h - 16);
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join("");
+
   return (
     <div className="h-36 w-full rounded-inner border border-border bg-bg/40 p-2">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <YAxis domain={["auto", "auto"]} hide />
-          <Line
-            type="monotone"
-            dataKey="p"
-            stroke="var(--ink)"
-            strokeWidth={2}
-            dot={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-full w-full" role="img" aria-label={`${ticker} chart`}>
+        <path d={line} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
     </div>
   );
 }

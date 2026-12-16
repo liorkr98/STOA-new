@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
-import { buildExtensions } from "@/lib/editor/tiptap/extensions";
+import { buildReaderExtensions } from "@/lib/editor/tiptap/reader-extensions";
 import { TickerHoverLayer } from "@/components/report/ticker-hover-layer";
 import { ReportInlineCartTaps } from "@/components/report/report-inline-cart-taps";
 import { TiptapClaimHighlighter } from "@/components/report/tiptap-claim-highlighter";
@@ -18,9 +18,9 @@ function containsMath(node: JSONContent): boolean {
 }
 
 /**
- * Read-only render of a Tiptap report body. Uses the same extension set as
- * the editor (buildExtensions) so the reading view matches the editor
- * exactly, at the reading size. The .stoa-prose--read modifier only drops the
+ * Read-only render of a Tiptap report body. Same document as the editor.
+ * Charts and comparisons use the reading views, so this page does not
+ * download the chart libraries. The .stoa-prose--read modifier only drops the
  * editor's drag gutter and caps the measure.
  */
 export function TiptapReportRenderer({
@@ -40,7 +40,7 @@ export function TiptapReportRenderer({
   ticker?: string | null;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const extensions = useMemo(() => buildExtensions({ editable: false }), []);
+  const extensions = useMemo(() => buildReaderExtensions(), []);
   const readerCards = useMemo(
     () =>
       cards

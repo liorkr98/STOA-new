@@ -99,7 +99,7 @@ import type { PromoteState } from "@/lib/compose/promote";
 import { EMPTY_PROMOTE } from "@/lib/compose/promote";
 import { CompanionPicker } from "@/components/compose/companion-picker";
 import { PublishPreviewDialog } from "@/components/compose/publish-preview";
-import { CardPreview } from "@/components/compose/card-preview";
+import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { FactCheckerPanel } from "@/components/editor/fact-checker-panel";
 import {
   advanceFor,

@@ -71,15 +71,16 @@ export default async function FeedPage({
   }
 
   const limit = userId ? FEED_PAGE_SIZE : VISITOR_FREE_VIDEOS;
-  const pinned = pinRequestedReport(await rankClips(clips, viewer, "feed"), clips, at);
+  const { ranked: scored, sectors } = await rankClips(clips, viewer, "feed");
+  const pinned = pinRequestedReport(scored, clips, at);
   // A requested publication ranked past the cut would be sliced away and the
   // link would open somewhere else, so it moves up to lead instead.
   const atIndex = at ? pinned.findIndex((r) => r.reportId === at) : -1;
   const ranked = (
     atIndex >= limit ? [pinned[atIndex], ...pinned.slice(0, atIndex), ...pinned.slice(atIndex + 1)] : pinned
   ).slice(0, limit);
-  const publications = ranked.length > 0 ? await clipsToPublications(ranked.map((r) => r.item)) : [];
-  const withSocial = await attachViewerSocial(publications, userId);
+  const publications = ranked.length > 0 ? await clipsToPublications(ranked.map((r) => r.item), sectors) : [];
+  const withSocial = await attachViewerSocial(publications, userId, [...viewer.followedAnalystIds]);
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of withSocial) pub.rankReasons = reasonsByReport.get(pub.id);
 

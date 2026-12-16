@@ -73,7 +73,7 @@ export function InsightsView({ rows, totals }: { rows: InsightClip[]; totals: In
       </div>
 
       <section className="flex flex-col gap-4">
-        <div className="num border-b border-[var(--ink)] pb-3 text-ticker text-text-mute">
+        <div className="text-body font-semibold text-text">
           By video
         </div>
         {rows.length === 0 ? (

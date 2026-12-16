@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 interface TickerHit {
   symbol: string;
@@ -95,11 +95,24 @@ export function InstrumentSearch() {
           aria-label="Search tickers, ETFs, or sectors"
           className="w-full bg-transparent text-body outline-none placeholder:text-text-mute"
         />
+        {query ? (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              setOpen(false);
+            }}
+            className="focus-ring shrink-0 rounded-button p-0.5 text-text-mute hover:text-text"
+          >
+            <X size={16} aria-hidden />
+          </button>
+        ) : null}
       </label>
       <p className="markets-search-hint">Instruments · ETFs · Sectors · Themes</p>
 
       {open && query.trim() && (
-        <div className="markets-search-results scroll-area" role="listbox">
+        <div className="menu-pop markets-search-results scroll-area" role="listbox">
           {hits.length === 0 ? (
             <p className="px-4 py-3 text-body text-text-mute">No instruments match that.</p>
           ) : (
