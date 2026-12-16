@@ -64,8 +64,7 @@ export function BandColumnHead({
       <h3 className="band-col-title">{title}</h3>
       {seeAllHref ? (
         <Link href={seeAllHref} className="band-see-all focus-ring">
-          See all
-          <span aria-hidden> →</span>
+          See all <span aria-hidden className="more-arrow">→</span>
         </Link>
       ) : null}
     </div>

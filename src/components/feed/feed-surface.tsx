@@ -39,6 +39,8 @@ import type { FeedComment, FeedPublication } from "@/lib/feed/types";
 import { StanceCard } from "@/components/feed/stance-card";
 import { compact } from "@/lib/format";
 import { labelCase } from "@/lib/design/label";
+import { Swap } from "@/components/motion/swap";
+import { RollingNumber } from "@/components/motion/rolling-number";
 
 /**
  * The Feed: the only video discovery surface, and the whole viewport.
@@ -371,21 +373,6 @@ export function FeedSurface({
  * depends on the window's aspect ratio.
  */
 /** One 120ms pop when a control flips. The first paint does not pop. */
-function LabelSwap({ token, children }: { token: boolean; children: React.ReactNode }) {
-  const first = useRef(true);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    setOn(true);
-    const t = window.setTimeout(() => setOn(false), 140);
-    return () => window.clearTimeout(t);
-  }, [token]);
-  return <span className={on ? "label-swap" : undefined}>{children}</span>;
-}
-
 function PopIcon({ token, children }: { token: boolean; children: React.ReactNode }) {
   const first = useRef(true);
   const [pop, setPop] = useState(false);
@@ -900,7 +887,10 @@ const FeedItem = function FeedItem({
     const url = `${window.location.origin}/report/${pub.id}`;
     try {
       if (navigator.share) await navigator.share({ title: pub.headline, url });
-      else await navigator.clipboard.writeText(url);
+      else {
+        await navigator.clipboard.writeText(url);
+        toast("Link copied");
+      }
       setShared(true);
       setTimeout(() => setShared(false), 1600);
     } catch {
@@ -929,9 +919,13 @@ const FeedItem = function FeedItem({
       ? null
       : pub.analyst.followers + (following ? 1 : 0) - (pub.followingAnalyst ? 1 : 0);
   const audience =
-    followers != null && followers > 0
-      ? `${compact(followers)} ${followers === 1 ? "follower" : "followers"}`
-      : `@${pub.analyst.handle}`;
+    followers != null && followers > 0 ? (
+      <>
+        <RollingNumber value={followers} format={compact} /> {followers === 1 ? "follower" : "followers"}
+      </>
+    ) : (
+      `@${pub.analyst.handle}`
+    );
 
   const actions = [
     {
@@ -1190,7 +1184,7 @@ const FeedItem = function FeedItem({
                         following ? "bg-black/30 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.75)]" : "bg-coral",
                       )}
                     >
-                      <LabelSwap token={following}>{following ? "Following" : "Follow"}</LabelSwap>
+                      <Swap value={following}>{following ? "Following" : "Follow"}</Swap>
                     </button>
                   </div>
                   {stageOnly ? (
@@ -1229,15 +1223,23 @@ const FeedItem = function FeedItem({
                           aria-pressed={key === "like" || key === "save" ? active : undefined}
                           className="focus-ring pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform duration-[var(--dur-1)] ease-[var(--ease-out)] active:scale-[0.97] [filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]"
                         >
-                          <PopIcon token={active}>
-                            <Icon
-                              size={21}
-                              strokeWidth={1.8}
-                              aria-hidden
-                              className="pointer-events-none"
-                              fill={active && (key === "like" || key === "save") ? "currentColor" : "none"}
-                            />
-                          </PopIcon>
+                          <Swap
+                            value={active}
+                            kind={key === "like" ? "pop" : "icon"}
+                            play={key !== "like" || active}
+                            className="pointer-events-none"
+                          >
+                            {key === "share" && active ? (
+                              <Check size={21} strokeWidth={1.8} aria-hidden />
+                            ) : (
+                              <Icon
+                                size={21}
+                                strokeWidth={1.8}
+                                aria-hidden
+                                fill={active && (key === "like" || key === "save") ? "currentColor" : "none"}
+                              />
+                            )}
+                          </Swap>
                         </button>
                       ))}
                     </div>

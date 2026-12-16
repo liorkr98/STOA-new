@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { MarketTape } from "@/components/markets/explore-bands";
 import { formatDispatchDateline } from "@/lib/dispatch/cycle";
@@ -58,7 +58,14 @@ function Doors({ data, tape }: { data: LandingPayload; tape?: ReactNode }) {
     <section aria-label="Stoa" className="landing-doors">
       <div className="gutter-x mx-auto flex max-w-[var(--w-reading)] flex-col items-center pt-16 text-center md:pt-24">
         <h1 className="dispatch-wordmark landing-wordmark">stoa</h1>
-        <p className="mt-5 font-display text-title tracking-tight text-text md:text-headline">Think clearly. Invest better.</p>
+        <p className="word-rise mt-5 font-display text-title tracking-tight text-text md:text-headline">
+          {"Think clearly. Invest better.".split(" ").map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 ? " " : null}
+              <span style={{ "--i": i } as CSSProperties}>{w}</span>
+            </Fragment>
+          ))}
+        </p>
         <p className="mt-6 max-w-[46ch] font-display text-body leading-relaxed text-text-mute">
           Independent analysts publish their research on video.
         </p>

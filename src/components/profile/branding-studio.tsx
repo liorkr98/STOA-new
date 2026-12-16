@@ -177,7 +177,7 @@ export function BrandingStudio({
 
       <div className="scroll-area flex flex-col gap-3 xl:min-h-0 xl:w-[360px] xl:shrink-0 xl:overflow-y-auto">
         <Link href={`/analyst/${profile.handle}`} className="focus-ring w-fit rounded-inner text-body font-medium text-text hover:text-text-mute">
-          View my public profile →
+          View my public profile <span aria-hidden className="more-arrow">→</span>
         </Link>
         <ProfilePreview
           profile={profile}

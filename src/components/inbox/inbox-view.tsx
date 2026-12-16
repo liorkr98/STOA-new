@@ -132,7 +132,7 @@ function Row({ it, onDismiss }: { it: InboxItem; onDismiss: (id: string) => void
                     href={it.href ?? "#"}
                     className="num text-ticker text-text hover:text-text-mute"
                   >
-                    {it.action} →
+                    {it.action} <span aria-hidden className="more-arrow">→</span>
                   </Link>
                 ))}
             </div>

@@ -214,8 +214,9 @@ export function PrivateMobileNav({ profile }: { profile: Profile }) {
               </button>
               {isOpen && (
                 <div
+                  style={{ transformOrigin: g.key === "account" ? "top right" : "top left" }}
                   className={cn(
-                    "ledger-card absolute top-full z-40 mt-1 min-w-[12rem] max-w-[calc(100svw-2rem)] p-1",
+                    "menu-pop ledger-card absolute top-full z-40 mt-1 min-w-[12rem] max-w-[calc(100svw-2rem)] p-1",
                     g.key === "account" ? "right-0" : "left-0",
                   )}
                 >

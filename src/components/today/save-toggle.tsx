@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { toggleSave } from "@/app/actions/social";
 import { cn } from "@/lib/design/cn";
+import { Swap } from "@/components/motion/swap";
 
 /**
  * The bookmark that sits on every Today row. Optimistic, quiet at rest, and
@@ -50,7 +51,9 @@ export function SaveToggle({
         className,
       )}
     >
-      <Bookmark size={14} strokeWidth={1.8} fill={saved ? "currentColor" : "none"} />
+      <Swap value={saved} kind="icon">
+        <Bookmark size={14} strokeWidth={1.8} fill={saved ? "currentColor" : "none"} />
+      </Swap>
     </button>
   );
 }

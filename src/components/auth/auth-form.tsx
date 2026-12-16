@@ -8,6 +8,7 @@ import type { AuthState } from "@/lib/types";
 import { buttonClass } from "@/components/ui/button";
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import type { OAuthProvider } from "@/lib/auth/providers";
+import { useChangeCount } from "@/components/motion/swap";
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -43,6 +44,7 @@ export function AuthForm({
   const carry = next ? `?next=${encodeURIComponent(next)}` : "";
   const action = mode === "sign-in" ? signIn : signUp;
   const [state, formAction] = useActionState<AuthState, FormData>(action, null);
+  const tries = useChangeCount(state);
 
   return (
     <div className="mx-auto w-full max-w-sm">
@@ -148,10 +150,11 @@ export function AuthForm({
 
         {state?.error && (
           <p
+            key={tries}
             role="alert"
             id="auth-error"
             aria-live="polite"
-            className="rounded-inner border border-[var(--error-edge)] bg-[var(--error-soft)] px-3 py-2 text-body text-[var(--error)]"
+            className="field-shake rounded-inner border border-[var(--error-edge)] bg-[var(--error-soft)] px-3 py-2 text-body text-[var(--error)]"
           >
             {state.error}
           </p>

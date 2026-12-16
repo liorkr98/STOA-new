@@ -103,7 +103,7 @@ export function DispatchLead({
             className="ml-auto inline-flex items-center gap-1.5 rounded-button text-body font-medium text-accent focus-ring hover:underline"
           >
             Read the report
-            <ArrowRight size={14} />
+            <ArrowRight size={14} className="more-arrow" />
           </Link>
         </div>
       </article>

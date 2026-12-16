@@ -5,6 +5,8 @@ import { Check, Link2, Mail, Share2, Smartphone } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { useHydrated } from "@/lib/hooks/use-stored-value";
 import { buttonClass } from "@/components/ui/button";
+import { Swap } from "@/components/motion/swap";
+import { toast } from "sonner";
 
 /**
  * ShareMenu: share a report or profile to X, Facebook, LinkedIn, Reddit,
@@ -105,6 +107,7 @@ export function ShareMenu({
     try {
       await navigator.clipboard.writeText(absoluteUrl());
       setCopied(true);
+      toast("Link copied");
       setTimeout(() => setCopied(false), 1500);
     } catch {
       /* clipboard unavailable */
@@ -168,12 +171,10 @@ export function ShareMenu({
             </button>
           )}
           <button type="button" role="menuitem" onClick={() => void copyLink()} className={itemClass}>
-            {copied ? (
-              <Check size={14} className="text-[var(--ok)]" />
-            ) : (
-              <Link2 size={14} className="text-text-mute" />
-            )}
-            {copied ? "Copied" : "Copy link"}
+            <Swap value={copied} kind="icon">
+              {copied ? <Check size={14} className="text-[var(--ok)]" /> : <Link2 size={14} className="text-text-mute" />}
+            </Swap>
+            <Swap value={copied}>{copied ? "Copied" : "Copy link"}</Swap>
           </button>
         </div>
       )}

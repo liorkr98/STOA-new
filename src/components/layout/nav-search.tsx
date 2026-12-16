@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
@@ -41,6 +41,7 @@ export function NavSearch() {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
+  const [ghost, setGhost] = useState<{ text: string; n: number } | null>(null);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [result, setResult] = useState<{
@@ -195,6 +196,9 @@ export function NavSearch() {
             type="button"
             aria-label="Clear search"
             onClick={() => {
+              const n = (ghost?.n ?? 0) + 1;
+              setGhost({ text: q, n });
+              setTimeout(() => setGhost((g) => (g?.n === n ? null : g)), q.length * 20 + 260);
               setQ("");
               setOpen(false);
               inputRef.current?.focus();
@@ -205,17 +209,32 @@ export function NavSearch() {
             <X size={12} aria-hidden />
           </button>
         ) : null}
+        {ghost && !q ? (
+          <span
+            key={ghost.n}
+            aria-hidden
+            dir="ltr"
+            className="letter-dissolve pointer-events-none absolute inset-y-0 left-8 right-7 flex items-center overflow-hidden text-ticker text-text"
+          >
+            {[...ghost.text].map((ch, i) => (
+              <span key={i} style={{ "--i": i } as CSSProperties}>
+                {ch}
+              </span>
+            ))}
+          </span>
+        ) : null}
       </form>
 
       {showPanel && (
         <div
           id={listId}
           role="listbox"
+          style={{ transformOrigin: "top left" }}
           className="menu-pop absolute left-0 top-[calc(100%+4px)] z-50 w-full min-w-[16rem] overflow-hidden rounded-panel border border-border bg-paper shadow-[var(--shadow-card)] sm:w-[18rem]"
         >
           {loading && !hasHits ? (
-            <p className="px-3 py-2.5 text-ticker text-text-mute" role="status">
-              Searching…
+            <p className="px-3 py-2.5 text-ticker" role="status">
+              <span className="text-shimmer">Searching…</span>
             </p>
           ) : !loading && !hasHits ? (
             <div className="px-3 py-2.5">
@@ -232,7 +251,7 @@ export function NavSearch() {
               </button>
             </div>
           ) : (
-            <>
+            <div className="reveal-blur">
               {tickers.length > 0 && (
                 <div className="border-b border-border px-1.5 py-1.5">
                   <p className="px-2 pb-1 text-ticker font-semibold text-text-mute">
@@ -305,7 +324,7 @@ export function NavSearch() {
               >
                 View all results
               </button>
-            </>
+            </div>
           )}
         </div>
       )}

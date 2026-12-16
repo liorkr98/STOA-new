@@ -39,8 +39,7 @@ export function SectionHeading({
           {children}
           {href ? (
             <Link href={href} className="text-body font-medium text-text-mute hover:text-text focus-ring rounded-chip">
-              {linkLabel}
-              <span aria-hidden> →</span>
+              {linkLabel} <span aria-hidden className="more-arrow">→</span>
             </Link>
           ) : null}
         </div>

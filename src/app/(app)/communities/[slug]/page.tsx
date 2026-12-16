@@ -10,6 +10,7 @@ import {
   isSubscriberOf,
   listBestOf,
   listChannels,
+  listMembers,
   listMessages,
   listOwnRules,
   listPinned,
@@ -27,6 +28,7 @@ import { hasUnlocked } from "@/lib/communities/unlocks";
 import { getSessionUserId } from "@/lib/db/auth";
 import { getProfileById, getProfilesByIds } from "@/lib/db/profiles";
 import { Avatar } from "@/components/ui/avatar";
+import { AvatarStack } from "@/components/ui/avatar-stack";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { buttonClass } from "@/components/ui/button";
@@ -87,6 +89,11 @@ export default async function CommunityPage({
   const canSubscribeFirst = subscribersOnly && userId ? !(await isSubscriberOf(community.id)) : false;
   const ownerName = owner?.display_name ?? "Creator";
   const rules = ownRules.map((r) => ({ title: r.title, body: r.body }));
+  const faces = (await getProfilesByIds((await listMembers(community.id, 5)).map((m) => m.user_id))).map((p) => ({
+    id: p.id,
+    name: p.display_name,
+    avatarUrl: p.avatar_url,
+  }));
 
   return (
     <article className="mx-auto w-full max-w-[var(--w-wide)] py-10 sm:py-14">
@@ -110,12 +117,21 @@ export default async function CommunityPage({
               ) : (
                 <>by {ownerName}</>
               )}
-              <span aria-hidden> · </span>
-              <span className="inline-flex items-center gap-1">
-                <UsersRound size={13} aria-hidden />
-                {memberCountLabel(community.member_count)}
-              </span>
+              {faces.length === 0 ? (
+                <>
+                  <span aria-hidden> · </span>
+                  <span className="inline-flex items-center gap-1">
+                    <UsersRound size={13} aria-hidden />
+                    {memberCountLabel(community.member_count)}
+                  </span>
+                </>
+              ) : null}
             </p>
+            {faces.length > 0 ? (
+              <div className="mt-2">
+                <AvatarStack people={faces} size="xs" label={memberCountLabel(community.member_count)} />
+              </div>
+            ) : null}
           </div>
         </div>
 
