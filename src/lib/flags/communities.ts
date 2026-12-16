@@ -1,9 +1,9 @@
 import "server-only";
 
 /**
- * FEATURE_COMMUNITIES: the one switch for Communities. Off until migration
- * 0071 is applied; while off, Explore stays where it is and no community
- * route renders. Same values as the Interest Cart flag:
+ * FEATURE_COMMUNITIES: the one switch for Communities. Off (or unset) keeps
+ * Explore in place and no community route renders. Same values as the
+ * Interest Cart flag:
  *
  *   off (or unset, or anything unrecognised)  nothing of Communities mounts
  *   allowlist:a@x.com,b@y.com                 on for those signed-in accounts

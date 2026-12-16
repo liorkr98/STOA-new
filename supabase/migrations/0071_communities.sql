@@ -1,7 +1,7 @@
--- DRAFT - DO NOT APPLY
 -- ===================================================================
--- Krisi applies this after review. Nothing in the app reads or writes
--- these tables until it is applied. Spec: docs/backend/communities.md.
+-- Applied to hosted STOA after review of the stub assumptions
+-- (profiles.followers_count, subscriptions.analyst_id / subscriber_id /
+-- status, reports.id, polls.id). Spec: docs/backend/communities.md.
 -- ===================================================================
 --
 -- Communities: a creator's chat space, made of channels. A creator opens one
