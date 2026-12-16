@@ -219,7 +219,7 @@ export function NapkinNodeView({
   if (!isEditable) {
     if (!hasDiagram) return <NodeViewWrapper contentEditable={false} className="hidden" />;
     return (
-      <NodeViewWrapper contentEditable={false} role="figure" className="fade-up my-4">
+      <NodeViewWrapper contentEditable={false} role="figure" className="my-4">
         <div className="mx-auto" style={{ width: `${widthPct}%` }}>
           <DiagramPreview
               hasBuiltIn={hasBuiltIn}
@@ -241,7 +241,7 @@ export function NapkinNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

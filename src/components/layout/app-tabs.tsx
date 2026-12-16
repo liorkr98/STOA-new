@@ -218,7 +218,6 @@ export function AppTabs({ communitiesOn = false }: { communitiesOn?: boolean }) 
                   which is the 54px lens exactly. */}
               <Link
                 href={href}
-                prefetch
                 aria-current={key === routeKey ? "page" : undefined}
                 onClick={() => setPending({ key, from: pathname })}
                 className="focus-ring relative flex w-full flex-col items-center gap-1 rounded-[18px] py-[7px] text-ticker font-medium leading-none text-text"

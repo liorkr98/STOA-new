@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { CardPreview } from "@/components/compose/card-preview";
+import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import type { DraftCard } from "@/lib/compose/cards";
 
 export function PublishPreviewDialog({

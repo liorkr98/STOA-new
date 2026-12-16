@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { Card } from "@/components/ui/card";
 
@@ -183,21 +183,37 @@ export function FilterPicker({
   const panel = (
     <>
       <div className="border-b border-border p-2">
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={searchLabel}
-          aria-label={searchLabel}
-          autoComplete="off"
-          spellCheck={false}
-          className="num w-full bg-transparent px-1.5 py-1 text-ticker text-text outline-none placeholder:text-text-mute"
-        />
+        <div className="relative">
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={onKeyDown}
+            placeholder={searchLabel}
+            aria-label={searchLabel}
+            autoComplete="off"
+            spellCheck={false}
+            className="num w-full bg-transparent px-1.5 py-1 pr-7 text-ticker text-text outline-none placeholder:text-text-mute"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear"
+              onClick={() => {
+                setQuery("");
+                setActive(0);
+                inputRef.current?.focus();
+              }}
+              className="focus-ring absolute right-1 top-1/2 -translate-y-1/2 rounded-button p-0.5 text-text-mute hover:text-text"
+            >
+              <X size={14} aria-hidden />
+            </button>
+          ) : null}
+        </div>
       </div>
       <ul
         ref={listRef}

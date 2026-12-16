@@ -120,7 +120,7 @@ export function ScenarioNodeView({
         contentEditable={false}
         role="figure"
         aria-label={`Scenario analysis for ${ticker || "company"}`}
-        className={cn("fade-up my-4 p-4", drivesTarget ? "ledger-card" : "surface")}
+        className={cn("my-4 p-4", drivesTarget ? "ledger-card" : "surface")}
       >
         <div className="mb-2 flex items-center gap-2">
           <BarChart2 size={14} className="text-text-mute" />
@@ -155,7 +155,7 @@ export function ScenarioNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
         drivesTarget && "ledger-card",
       )}

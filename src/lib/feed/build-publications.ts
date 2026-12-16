@@ -100,10 +100,15 @@ function cardsFor(report: Report, stored: FeedCard[] | undefined, ticker: string
   return [...base.slice(0, insertAt), tape, ...base.slice(insertAt)];
 }
 
-export async function clipsToPublications(clips: VideoClipCard[], now = Date.now()): Promise<FeedPublication[]> {
+export async function clipsToPublications(
+  clips: VideoClipCard[],
+  knownSectors?: ReadonlyMap<string, string | null>,
+  now = Date.now(),
+): Promise<FeedPublication[]> {
   return buildPublications(
     clips.filter((c) => c.report && c.report.author).map((c) => ({ report: c.report!, clip: c })),
     now,
+    knownSectors,
   );
 }
 
@@ -126,12 +131,14 @@ export async function reportsToPublications(
 async function buildPublications(
   usable: { report: Report; clip: VideoClip | null }[],
   now: number,
+  knownSectors?: ReadonlyMap<string, string | null>,
 ): Promise<FeedPublication[]> {
   const symbols = [
     ...new Set(usable.map((c) => c.report.ticker?.toUpperCase()).filter((s): s is string => Boolean(s))),
   ];
-  const sectorByTicker = new Map<string, string | null>();
-  for (const row of symbols.length ? await listTickerRows(symbols) : []) sectorByTicker.set(row.symbol.toUpperCase(), row.sector);
+  const sectorByTicker = new Map<string, string | null>(knownSectors);
+  const missing = symbols.filter((s) => !sectorByTicker.has(s));
+  for (const row of missing.length ? await listTickerRows(missing) : []) sectorByTicker.set(row.symbol.toUpperCase(), row.sector);
 
   // One query for every publication's stack. RLS drops locked cards the reader
   // is not entitled to, and the mapper strips any locked payload that remains.
@@ -267,13 +274,14 @@ function analystOf(r: Report): FeedPublication["analyst"] {
 export async function attachViewerSocial(
   pubs: FeedPublication[],
   userId: string | null,
+  knownFollowing?: readonly string[],
 ): Promise<FeedPublication[]> {
   if (!userId || pubs.length === 0) return pubs;
   const reportIds = pubs.map((p) => p.id);
   const [liked, saved, following] = await Promise.all([
     likedReportIds(userId, reportIds),
     savedReportIds(userId, reportIds),
-    followedAnalystIds(userId),
+    knownFollowing ? Promise.resolve(knownFollowing) : followedAnalystIds(userId),
   ]);
   const followingSet = new Set(following);
   return pubs.map((p) => ({

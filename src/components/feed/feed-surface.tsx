@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bookmark,
+  Check,
   ChevronLeft,
   ChevronRight,
   Heart,
@@ -14,6 +15,8 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { Drawer } from "vaul";
+import { toast } from "sonner";
 import { toggleFollow, toggleLike, toggleSave } from "@/app/actions/social";
 import { loadFeedComments } from "@/app/actions/feed";
 import { Avatar } from "@/components/ui/avatar";
@@ -367,6 +370,49 @@ export function FeedSurface({
  * frame is the same shape on a phone and on a 1440 desktop and the layout never
  * depends on the window's aspect ratio.
  */
+/** One 120ms pop when a control flips. The first paint does not pop. */
+function LabelSwap({ token, children }: { token: boolean; children: React.ReactNode }) {
+  const first = useRef(true);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setOn(true);
+    const t = window.setTimeout(() => setOn(false), 140);
+    return () => window.clearTimeout(t);
+  }, [token]);
+  return <span className={on ? "label-swap" : undefined}>{children}</span>;
+}
+
+function PopIcon({ token, children }: { token: boolean; children: React.ReactNode }) {
+  const first = useRef(true);
+  const [pop, setPop] = useState(false);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setPop(true);
+    const t = window.setTimeout(() => setPop(false), 140);
+    return () => window.clearTimeout(t);
+  }, [token]);
+  return <span className={cn("inline-flex", pop && "icon-pop")}>{children}</span>;
+}
+
+function usePhoneSheet() {
+  return useSyncExternalStore(
+    (notify) => {
+      const mq = window.matchMedia("(max-width: 767px)");
+      mq.addEventListener("change", notify);
+      return () => mq.removeEventListener("change", notify);
+    },
+    () => window.matchMedia("(max-width: 767px)").matches,
+    () => false,
+  );
+}
+
 const FeedItem = function FeedItem({
   ref,
   pub,
@@ -489,22 +535,19 @@ const FeedItem = function FeedItem({
     [pub.id, surface],
   );
 
+  const nativePlayable = Boolean(near && !streamFailed && isPlayableVideoUrl(pub.playbackUrl) && pub.playbackUrl);
+  const liftPoster = useCallback(() => setStarted(true), []);
+
   /**
-   * Hand the stage from the poster to the player a beat after the publication
-   * becomes active.
-   *
-   * Timed from mount rather than from the iframe's `load`, because a cached
-   * embed can finish loading before React attaches the handler and the event is
-   * then never seen. Timed rather than driven by a `play` event, because this
-   * player does not reliably send one. The poster and the clip's first frame
-   * are the same picture, so being a fraction early costs nothing, whereas a
-   * poster that never lifts hides a clip that is actually running.
+   * Our own player lifts the poster when it is actually playing. The 400ms
+   * timer is only for the embed fallback, which does not send a reliable play
+   * event, and a cached embed can finish before a load handler is attached.
    */
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || nativePlayable) return;
     const t = setTimeout(() => setStarted(true), 400);
     return () => clearTimeout(t);
-  }, [isActive]);
+  }, [isActive, nativePlayable]);
 
   const cards = useMemo(() => pub.cards ?? [], [pub]);
   // The closing card: the unlock card on a gated piece, the read card on a
@@ -837,15 +880,19 @@ const FeedItem = function FeedItem({
     current: boolean,
     fn: () => Promise<{ liked?: boolean; saved?: boolean; following?: boolean } | null>,
     read: (r: { liked?: boolean; saved?: boolean; following?: boolean }) => boolean | undefined,
+    failure: string,
   ) => {
     if (!requireAuth()) return;
     set(!current);
     startAction(async () => {
       const r = await fn().catch(() => null);
-      if (r) {
-        const v = read(r);
-        if (typeof v === "boolean") set(v);
+      if (!r) {
+        set(current);
+        toast.error(failure);
+        return;
       }
+      const v = read(r);
+      if (typeof v === "boolean") set(v);
     });
   };
 
@@ -891,7 +938,7 @@ const FeedItem = function FeedItem({
       key: "like",
       label: liked ? "Liked" : "Like",
       Icon: Heart,
-      on: () => act(setLiked, liked, () => toggleLike(pub.id), (r) => r.liked),
+      on: () => act(setLiked, liked, () => toggleLike(pub.id), (r) => r.liked, "That like did not stick. Try again."),
       active: liked,
     },
     { key: "discuss", label: "Discuss", Icon: MessageSquare, on: onDiscuss, active: false },
@@ -899,13 +946,13 @@ const FeedItem = function FeedItem({
       key: "save",
       label: saved ? "Saved" : "Save",
       Icon: Bookmark,
-      on: () => act(setSaved, saved, () => toggleSave(pub.id), (r) => r.saved),
+      on: () => act(setSaved, saved, () => toggleSave(pub.id), (r) => r.saved, "That save did not stick. Try again."),
       active: saved,
     },
     {
       key: "share",
       label: shared ? "Copied" : "Share",
-      Icon: Share2,
+      Icon: shared ? Check : Share2,
       on: onShare,
       active: shared,
     },
@@ -967,6 +1014,7 @@ const FeedItem = function FeedItem({
                     trimStart={pub.videoEdit?.trimStart ?? 0}
                     trimEnd={pub.videoEdit && pub.videoEdit.trimEnd > 0 ? pub.videoEdit.trimEnd : null}
                     preload={isActive ? "auto" : "metadata"}
+                    onPlaying={liftPoster}
                     captionUrl={pub.captionUrl}
                     onUnplayable={onUnplayable}
                     seekRef={seekRef}
@@ -1015,7 +1063,7 @@ const FeedItem = function FeedItem({
                     started ? "opacity-0" : "opacity-100",
                   )}
                 >
-                  <ClipThumb src={pub.thumbnailUrl} seed={pub.analyst.id} loading="eager" />
+                  <ClipThumb src={pub.thumbnailUrl} seed={pub.analyst.id} loading={near ? "eager" : "lazy"} />
                 </div>
 
                 {stageOnly ? (
@@ -1078,9 +1126,11 @@ const FeedItem = function FeedItem({
                         onClick={() => onMutedChange(!muted)}
                         aria-label={muted ? "Unmute (M)" : "Mute (M)"}
                         aria-pressed={!muted}
-                        className="focus-ring tap-target pointer-events-auto flex h-9 w-9 flex-none items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60"
+                        className="focus-ring tap-target pointer-events-auto flex h-9 w-9 flex-none items-center justify-center rounded-full bg-black/40 text-white transition-transform duration-[var(--dur-1)] ease-[var(--ease-out)] hover:bg-black/60 active:scale-[0.97]"
                       >
-                        {muted ? <VolumeX size={16} strokeWidth={1.8} /> : <Volume2 size={16} strokeWidth={1.8} />}
+                        <PopIcon token={muted}>
+                          {muted ? <VolumeX size={16} strokeWidth={1.8} /> : <Volume2 size={16} strokeWidth={1.8} />}
+                        </PopIcon>
                       </button>
                     )}
                   </div>
@@ -1126,15 +1176,21 @@ const FeedItem = function FeedItem({
                     <button
                       type="button"
                       onClick={() =>
-                        act(setFollowing, following, () => toggleFollow(pub.analyst.id), (r) => r.following)
+                        act(
+                          setFollowing,
+                          following,
+                          () => toggleFollow(pub.analyst.id),
+                          (r) => r.following,
+                          "That follow did not stick. Try again.",
+                        )
                       }
                       aria-pressed={following}
                       className={cn(
-                        "focus-ring tap-target pointer-events-auto inline-flex h-8 flex-none items-center rounded-button px-3.5 text-ticker font-bold transition-colors duration-[var(--dur-1)] ease-[var(--ease-hover)]",
+                        "focus-ring tap-target pointer-events-auto inline-flex h-8 flex-none items-center rounded-button px-3.5 text-ticker font-bold transition-[transform,color,background-color] duration-[var(--dur-1)] ease-[var(--ease-out)] active:scale-[0.97]",
                         following ? "bg-black/30 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.75)]" : "bg-coral",
                       )}
                     >
-                      {following ? "Following" : "Follow"}
+                      <LabelSwap token={following}>{following ? "Following" : "Follow"}</LabelSwap>
                     </button>
                   </div>
                   {stageOnly ? (
@@ -1171,15 +1227,17 @@ const FeedItem = function FeedItem({
                           }}
                           aria-label={label}
                           aria-pressed={key === "like" || key === "save" ? active : undefined}
-                          className="focus-ring pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full text-white [filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]"
+                          className="focus-ring pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform duration-[var(--dur-1)] ease-[var(--ease-out)] active:scale-[0.97] [filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]"
                         >
-                          <Icon
-                            size={21}
-                            strokeWidth={1.8}
-                            aria-hidden
-                            className="pointer-events-none"
-                            fill={active && (key === "like" || key === "save") ? "currentColor" : "none"}
-                          />
+                          <PopIcon token={active}>
+                            <Icon
+                              size={21}
+                              strokeWidth={1.8}
+                              aria-hidden
+                              className="pointer-events-none"
+                              fill={active && (key === "like" || key === "save") ? "currentColor" : "none"}
+                            />
+                          </PopIcon>
                         </button>
                       ))}
                     </div>
@@ -1189,7 +1247,7 @@ const FeedItem = function FeedItem({
               </div>
 
               {near
-                ? cards.map((c) => (
+                ? cards.map((c, i) => (
                     <div
                       key={c.id}
                       className="h-full w-full flex-none snap-center bg-bg p-3 pt-[calc(0.75rem+var(--feed-safe-top,0px))] pb-[calc(3.25rem+max(var(--tab-h),var(--feed-safe-bottom,0px)))] text-text"
@@ -1197,6 +1255,7 @@ const FeedItem = function FeedItem({
                       <FeedCardView
                         card={c}
                         ticker={pub.ticker}
+                        chartLive={card === i + 1}
                         onSealedTap={() => unlockIndex >= 0 && setCard(unlockIndex + 1)}
                       />
                     </div>
@@ -1324,6 +1383,7 @@ function DiscussionPanel({
   discussionActions?: Partial<Omit<DiscussionActions, "post">>;
   onClose: () => void;
 }) {
+  const phone = usePhoneSheet();
   const seeded = pub.comments.length > 0;
   const [comments, setComments] = useState<FeedComment[] | null>(seeded ? pub.comments : null);
 
@@ -1350,39 +1410,66 @@ function DiscussionPanel({
     };
   }, [pub.id, pub.analyst.id, seeded]);
 
-  return (
-    <div className="fixed inset-0 z-[60] flex items-end bg-[color-mix(in_srgb,var(--ink)_55%,transparent)] md:items-stretch md:justify-end">
-      <button type="button" aria-label="Close discussion" onClick={onClose} className="absolute inset-0 md:static md:flex-1" />
-      <div className="relative flex max-h-[min(88svh,100%)] w-full flex-col overflow-y-auto rounded-t-panel bg-bg p-4 pb-[max(1rem,var(--safe-bottom))] md:h-full md:max-h-none md:max-w-[460px] md:rounded-none">
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p dir="auto" className="user-copy line-clamp-2 font-display text-body font-bold leading-tight">
-              {pub.headline}
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className={buttonClass("ghost", "sm", "flex-none")}>
-            Close
-          </button>
+  const body = (
+    <>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p dir="auto" className="user-copy line-clamp-2 font-display text-body font-bold leading-tight">
+            {pub.headline}
+          </p>
         </div>
-        {comments === null ? (
-          <p className="mt-8 text-body text-text-mute">Loading discussion.</p>
-        ) : (
-          <DiscussionThread
-            variant="panel"
-            comments={comments}
-            canPost={canPost}
-            actions={{
-              ...discussionActions,
-              post: onPost
-                ? async (text, parentId) => {
-                    const posted = await onPost(pub.id, text, parentId);
-                    if (posted) setComments((e) => [posted, ...(e ?? [])]);
-                    return posted;
-                  }
-                : undefined,
-            }}
-          />
-        )}
+        <button type="button" onClick={onClose} className={buttonClass("ghost", "sm", "flex-none")}>
+          Close
+        </button>
+      </div>
+      {comments === null ? (
+        <p className="mt-8 text-body text-text-mute">Loading discussion.</p>
+      ) : (
+        <DiscussionThread
+          variant="panel"
+          comments={comments}
+          canPost={canPost}
+          actions={{
+            ...discussionActions,
+            post: onPost
+              ? async (text, parentId) => {
+                  const posted = await onPost(pub.id, text, parentId);
+                  if (posted) setComments((e) => [posted, ...(e ?? [])]);
+                  return posted;
+                }
+              : undefined,
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <Drawer.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-[60] bg-[color-mix(in_srgb,var(--ink)_55%,transparent)]" />
+          <Drawer.Content
+            className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[80vh] flex-col rounded-t-panel bg-bg outline-none"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <div aria-hidden className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-chip bg-border-strong" />
+            <Drawer.Title className="sr-only">Discussion</Drawer.Title>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[max(1rem,var(--safe-bottom))]">{body}</div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] hidden bg-[color-mix(in_srgb,var(--ink)_55%,transparent)] md:flex md:justify-end">
+      <button type="button" aria-label="Close discussion" onClick={onClose} className="flex-1" />
+      <div
+        className="flex h-full w-full max-w-[460px] animate-[panel-in-x_var(--dur-3)_var(--ease-out)] flex-col overflow-y-auto border-l border-border bg-bg p-4"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        {body}
       </div>
     </div>
   );

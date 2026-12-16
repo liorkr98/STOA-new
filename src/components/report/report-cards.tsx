@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/design/cn";
-import { FeedCardView } from "@/components/feed/feed-cards";
+import { FeedCardView } from "@/components/feed/feed-card-view";
 import type { FeedCard } from "@/lib/feed/types";
 
 /**

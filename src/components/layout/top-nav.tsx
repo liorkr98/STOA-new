@@ -70,7 +70,6 @@ export function TopNav({
                 <Link
                   key={item.key}
                   href={item.href}
-                  prefetch
                   className={cn(
                     "focus-ring relative rounded-button px-3 py-2 text-body transition-colors",
                     active ? "text-text" : "text-text-mute hover:text-text",

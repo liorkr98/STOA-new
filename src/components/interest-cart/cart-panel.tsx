@@ -407,7 +407,7 @@ function CartRowItem({
             className="focus-ring tap-target inline-flex items-center gap-1 rounded-inner text-ticker text-text-mute hover:text-text"
           >
             Where you saw it
-            <ChevronDown size={14} aria-hidden className={cn("transition-transform duration-150", open && "rotate-180")} />
+            <ChevronDown size={14} aria-hidden className={cn("transition-transform duration-[var(--dur-1)] ease-[var(--ease-out)]", open && "rotate-180")} />
           </button>
           {open ? (
             <ul id={listId} className="mt-1.5 flex flex-col">

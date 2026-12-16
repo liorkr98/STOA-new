@@ -247,7 +247,7 @@ export function ComparisonNodeView({
         contentEditable={false}
         role="figure"
         aria-label={`Comparison of ${comparison.series.map((s) => s.symbol).join(", ")}`}
-        className="fade-up my-4 overflow-hidden rounded-panel border border-border bg-surface"
+        className="my-4 overflow-hidden rounded-panel border border-border bg-surface"
       >
         {renderChart(comparison)}
       </NodeViewWrapper>
@@ -267,7 +267,7 @@ export function ComparisonNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

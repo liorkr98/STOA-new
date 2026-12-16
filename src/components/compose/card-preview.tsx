@@ -3,10 +3,20 @@
 import { Lock } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { InkTag } from "@/components/feed/feed-cards";
-import { CardChart } from "@/components/compose/card-chart";
+import { TickerChart } from "@/components/feed/ticker-chart";
 import { cardName, cardSummary, type DraftCard } from "@/lib/compose/cards";
 import type { InkValue, ProvenanceInk } from "@/lib/feed/types";
 import { mediaSrc } from "@/lib/media/storage-url";
+import type { ComponentType } from "react";
+
+type ChartProps = {
+  ticker: string;
+  compareTicker?: string;
+  caption?: string;
+  compact?: boolean;
+  engine?: "yahoo" | "tradingview";
+  className?: string;
+};
 
 /**
  * One card, drawn small. The same component renders the figure in the research
@@ -28,7 +38,7 @@ function inks(v: unknown): InkValue[] {
   return Array.isArray(v) ? (v as InkValue[]) : [];
 }
 
-function Body({ card }: { card: DraftCard }) {
+function Body({ card, Chart }: { card: DraftCard; Chart?: ComponentType<ChartProps> }) {
   const p = card.payload;
   switch (card.kind) {
     case "thesis":
@@ -114,14 +124,18 @@ function Body({ card }: { card: DraftCard }) {
         <p className="text-ticker text-text-mute">No image yet</p>
       );
     case "chart":
-      return (
-        <CardChart
+      return Chart ? (
+        <Chart
           ticker={String(p.ticker ?? "")}
           compareTicker={String(p.compareTicker ?? "")}
           caption={String(p.caption ?? "")}
           engine={p.engine === "yahoo" ? "yahoo" : "tradingview"}
           compact
         />
+      ) : (
+        <div className="h-36">
+          <TickerChart ticker={String(p.ticker ?? "")} caption={String(p.caption ?? "")} />
+        </div>
       );
     case "steelman":
       return (
@@ -139,10 +153,13 @@ export function CardPreview({
   card,
   className,
   compact = false,
+  Chart,
 }: {
   card: DraftCard;
   className?: string;
   compact?: boolean;
+  /** The studio passes the live chart. A published page draws the price line. */
+  Chart?: ComponentType<ChartProps>;
 }) {
   return (
     <div
@@ -161,7 +178,7 @@ export function CardPreview({
         ) : null}
       </div>
       <div className="mt-2">
-        <Body card={card} />
+        <Body card={card} Chart={Chart} />
       </div>
     </div>
   );

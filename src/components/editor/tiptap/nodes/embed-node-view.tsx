@@ -124,7 +124,7 @@ export function EmbedNodeView({
     return (
       <NodeViewWrapper
         contentEditable={false}
-        className="fade-up my-4 rounded-panel border border-border bg-surface p-3"
+        className="my-4 rounded-panel border border-border bg-surface p-3"
       >
         {card}
       </NodeViewWrapper>
@@ -135,7 +135,7 @@ export function EmbedNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

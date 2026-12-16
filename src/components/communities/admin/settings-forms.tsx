@@ -262,7 +262,7 @@ export function Toggle({ on, label, disabled, onChange }: { on: boolean; label: 
         on ? "bg-[var(--ink)]" : "bg-[var(--border-strong)]",
       )}
     >
-      <span className={cn("absolute top-0.5 h-5 w-5 rounded-avatar bg-surface transition-[left]", on ? "left-[18px]" : "left-0.5")} />
+      <span className={cn("absolute left-0.5 top-0.5 h-5 w-5 rounded-avatar bg-surface transition-transform duration-[var(--dur-1)] ease-[var(--ease-out)]", on && "translate-x-4")} />
     </button>
   );
 }
