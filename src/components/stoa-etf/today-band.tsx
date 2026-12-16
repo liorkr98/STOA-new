@@ -56,7 +56,7 @@ export function Movers({ etf }: { etf: StoaEtf }) {
           {etf.movers.map((m) => (
             <li key={m.ticker} className="flex min-h-10 items-center justify-between gap-3">
               <Link href={`/markets/${m.ticker}`} className="focus-ring flex min-w-0 items-baseline gap-2 rounded-chip hover:underline">
-                <span className="font-mono text-ticker font-semibold text-text">{m.ticker}</span>
+                <span className="t-ticker text-ticker text-text">{m.ticker}</span>
                 <span className={cn("num text-ticker tabular-nums", moveClass(m.dayPct))}>{dayPct(m.dayPct)}</span>
               </Link>
               <span className={cn("num shrink-0 text-ticker font-semibold tabular-nums", moveClass(m.points))}>
@@ -87,7 +87,7 @@ export function Behind({ etf }: { etf: StoaEtf }) {
               <Link href={`/report/${s.reportId}`} className="focus-ring shrink-0 rounded-chip text-ticker text-text hover:underline">
                 <span aria-hidden>{s.direction === "long" ? "▲" : "▼"} </span>
                 <span className="sr-only">{s.direction === "long" ? "Long" : "Short"} </span>
-                <span className="font-mono font-semibold">{s.ticker}</span>
+                <span className="t-ticker">{s.ticker}</span>
               </Link>
             </li>
           ))}

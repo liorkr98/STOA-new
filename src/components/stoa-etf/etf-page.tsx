@@ -148,7 +148,7 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
               {stocks.map((h) => (
                 <tr key={h.ticker} className="border-t border-border">
                   <td className="py-3 pr-4">
-                    <Link href={`/markets/${h.ticker}`} className="focus-ring rounded-chip font-mono text-ticker font-semibold text-text hover:underline">
+                    <Link href={`/markets/${h.ticker}`} className="focus-ring rounded-chip t-ticker text-ticker text-text hover:underline">
                       {h.ticker}
                     </Link>
                   </td>
@@ -160,7 +160,7 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
               {benchmark ? (
                 <tr className="border-t border-border">
                   <td className="py-3 pr-4">
-                    <Link href={`/markets/${benchmark.ticker}`} className="focus-ring rounded-chip font-mono text-ticker font-semibold text-text hover:underline">
+                    <Link href={`/markets/${benchmark.ticker}`} className="focus-ring rounded-chip t-ticker text-ticker text-text hover:underline">
                       {benchmark.ticker}
                     </Link>
                   </td>
@@ -192,7 +192,7 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
                           {i ? ", " : ""}
                           <span aria-hidden>{s.direction === "long" ? "▲ " : "▼ "}</span>
                           <span className="sr-only">{s.direction === "long" ? "Long" : "Short"} </span>
-                          <span className="font-mono text-text">{s.ticker}</span>
+                          <span className="t-ticker text-text">{s.ticker}</span>
                         </span>
                       ))}
                     </span>
