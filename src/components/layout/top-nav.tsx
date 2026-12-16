@@ -11,6 +11,7 @@ import { NavSearch } from "@/components/layout/nav-search";
 import { LinkPending } from "@/components/layout/link-pending";
 import { Avatar } from "@/components/ui/avatar";
 import { CartTrigger } from "@/components/interest-cart/cart-trigger";
+import { EtfNavPill } from "@/components/stoa-etf/nav-pill";
 
 // Feed is the default landing page even though Today is listed first.
 const DEFAULT_HREF = "/feed";
@@ -82,6 +83,7 @@ export function TopNav({
               );
             })}
           </nav>
+          <EtfNavPill className="hidden lg:inline-flex" />
         </div>
 
         {/* Desktop right cluster */}

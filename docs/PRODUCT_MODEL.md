@@ -30,6 +30,18 @@ targets or consensus). Analysts appear as an avatar and a name; the one exceptio
 profile's audience line (`@handle · 4.3K followers · 214 members`, members opt-in). Placement across the
 product is driven by the lifecycle model below.
 
+**The Stoa ETF is the one named exception to "never aggregate" (decided by Bar, 2026-12-16).** It is
+a showcase index, not a fund: a basket of the stocks creators back, built monthly from published
+stances by the method in Bar's "Stoa ETF: How the Algorithm Works" document, and priced from real
+market data from 100 on 1 October 2026. It appears in three places: a level-and-move pill in the
+desktop nav, a band on Today (under the lead), and its own page at `/markets/stoa-etf`. It is shown
+as a basket and prices only: holdings, weights, today's movers and the creators whose live stances
+are on held stocks. No per-stock count of creators, long/short split or vote tally is ever shown,
+and no creator is scored (every creator carries the neutral weight). Every surface says it is for
+illustration and not investable; there is no buy or trade control. While real stances alone
+qualify fewer than 20 stocks, a fixed showcase list of stand-in stances tops the basket up; it names
+no one and is disclosed on the page. Code: `src/lib/stoa-etf/`, `src/components/stoa-etf/`.
+
 ## The content model (video-first)
 
 The atomic unit of a publication is a short analyst **video**. Everything else is optional
