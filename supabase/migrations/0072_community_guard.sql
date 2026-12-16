@@ -1,7 +1,5 @@
--- DRAFT - DO NOT APPLY
 -- ===================================================================
--- Krisi applies this after 0071, after review. Spec:
--- docs/backend/communities.md, "The Guard bot".
+-- Applied after 0071. Spec: docs/backend/communities.md, "The Guard bot".
 -- ===================================================================
 --
 -- The Guard bot: on in every community, always. It reads each message a

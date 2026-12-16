@@ -1,9 +1,9 @@
 # Communities: backend spec
 
-For Krisi. Written 2026-12-15 with the first Communities build (branch `feat/communities-db`).
-The draft migration is `supabase/migrations/0071_communities.sql`, headed
-**DRAFT - DO NOT APPLY**. Nothing has been run against the live database. It was tested on a
-local Postgres 16 with stub `profiles`, `subscriptions`, `reports` and `polls` tables.
+Written 2026-12-15 with the first Communities build (branch `feat/communities-db`).
+Reviewed against live STOA after PR 150 merged. Assumptions held:
+`profiles.followers_count`, `subscriptions.analyst_id` / `subscriber_id` /
+`status`, `reports.id`, `polls.id`. Migrations 0071 and 0072 are applied.
 
 ## What Communities is
 
@@ -91,8 +91,8 @@ Internal updates that the triggers themselves make set the transaction-local set
 
 - `src/lib/db/communities.ts` is the only file that talks to these tables.
 - `src/lib/flags/communities.ts` reads `FEATURE_COMMUNITIES` (`off` / `allowlist:emails` / `on`).
-  It is **off** until this migration is applied, so Explore stays and nothing of Communities
-  renders against tables that do not exist yet.
+  Production starts on an allowlist so only the team sees Communities. Everyone else still
+  sees Explore. Switch the flag to `on` when you want it public.
 
 ## Not in this migration (later steps)
 
@@ -100,16 +100,18 @@ Internal updates that the triggers themselves make set the transaction-local set
 - Live events, helper bots and the market bot: later.
 - Anything that counts stances.
 
-## Before applying
+## Applied
 
-1. Check the stub assumptions: `profiles.followers_count`, the shape of `subscriptions`
-   (creator, subscriber, active status) used by `community_is_subscriber`, `reports.id`, `polls.id`.
-2. Remove the DRAFT header and apply 0071, then 0072 (the Guard bot).
-3. Set `FEATURE_COMMUNITIES=allowlist:<your emails>` to try it, then `on`.
+1. Stub assumptions checked on live STOA: `profiles.followers_count`, the shape of
+   `subscriptions` (creator, subscriber, active status) used by `community_is_subscriber`,
+   `reports.id`, `polls.id`.
+2. 0071 applied, then 0072 (the Guard bot).
+3. `FEATURE_COMMUNITIES=allowlist:<team emails>` on Vercel. Switch to `on` when ready
+   for everyone.
 
 ## The Guard bot (migration 0072)
 
-`supabase/migrations/0072_community_guard.sql`, also **DRAFT - DO NOT APPLY**. Apply it after 0071.
+`supabase/migrations/0072_community_guard.sql`. Applied after 0071.
 
 The Guard bot is on in every community, always. It runs in the database, so a message sent
 straight to the API is checked the same way as one sent from the app. It only **holds**, it never
