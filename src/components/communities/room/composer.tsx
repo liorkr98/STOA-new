@@ -205,7 +205,7 @@ function AttachMenu({
   return (
     <Popover.Root open={open} onOpenChange={reset}>
       <Popover.Trigger asChild>
-        <button type="button" className="tap-target focus-ring flex h-9 items-center gap-1.5 rounded-button px-2.5 text-ticker font-semibold text-text-mute hover:bg-surface-2 hover:text-text">
+        <button type="button" aria-label="Attach" className="tap-target focus-ring flex h-9 items-center gap-1.5 rounded-button px-2.5 text-ticker font-semibold text-text-mute hover:bg-surface-2 hover:text-text">
           <Paperclip size={16} aria-hidden />
           <span className="hidden sm:inline">Attach</span>
         </button>

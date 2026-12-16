@@ -9,14 +9,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
-import { PriceChart } from "@/components/markets/price-chart";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowTicker } from "@/components/markets/follow-control";
 import { price as fmtPrice } from "@/lib/format";
 import type { Candle } from "@/lib/market/candle-types";
 import { CartTap } from "@/components/interest-cart/cart-tap";
+
+const SheetPriceChart = dynamic(
+  () => import("@/components/markets/price-chart").then((module) => module.PriceChart),
+  { ssr: false, loading: () => <p className="markets-pending mt-6 block" role="status">Loading chart…</p> },
+);
 
 interface SheetPayload {
   symbol: string;
@@ -122,9 +127,7 @@ function InstrumentSheet({ symbol, onClose }: { symbol: string; onClose: () => v
         ) : !data ? (
           <p className="markets-pending mt-6 block">Loading {symbol}…</p>
         ) : (
-          <>
-            <PriceChart ticker={symbol} candles={data.candles} range="6M" compact />
-          </>
+          <SheetPriceChart ticker={symbol} candles={data.candles} range="6M" compact />
         )}
 
         <Link href={`/markets/${symbol}`} className="sheet-full focus-ring" onClick={onClose}>
