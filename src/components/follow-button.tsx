@@ -6,6 +6,7 @@ import { Check, Plus } from "@phosphor-icons/react";
 import { toggleFollow } from "@/app/actions/social";
 import { Button, type ButtonSize } from "@/components/ui/button";
 import { cn } from "@/lib/design/cn";
+import { Swap } from "@/components/motion/swap";
 
 export function FollowButton({
   analystId,
@@ -58,8 +59,10 @@ export function FollowButton({
         className,
       )}
     >
-      {following ? <Check size={size === "lg" ? 16 : 14} weight="bold" /> : <Plus size={size === "lg" ? 16 : 14} weight="bold" />}
-      {following ? "Following" : "Follow"}
+      <Swap value={following} className="gap-[inherit]">
+        {following ? <Check size={size === "lg" ? 16 : 14} weight="bold" /> : <Plus size={size === "lg" ? 16 : 14} weight="bold" />}
+        {following ? "Following" : "Follow"}
+      </Swap>
     </Button>
   );
 }

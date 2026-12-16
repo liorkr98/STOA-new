@@ -92,6 +92,34 @@ the UI/UX Pro Max audit workflow, and a safe-usage protocol for 21st.dev Magic M
 | **Notifications list** | New unread item: single y 6px→0 + opacity on arrival. Existing items never re-animate. | `--dur-2` |
 | **Feed clip progress** | Fill via `transform: scaleX` with `origin-left`. Never animate `width`. | driven by timeupdate |
 
+### A.3b Micro-interactions (approved 2026-12-16)
+
+Small replies to something the reader just did. Every one plays only after an action, never on
+mount (`useChangeCount` in `src/components/motion/swap.tsx` makes that the default), and the global
+reduced-motion rule turns each into an instant swap. The CSS lives under "Micro-interactions" at
+the end of `src/app/globals.css`.
+
+| Effect | Where | Piece |
+|---|---|---|
+| **Label swap**: the new label rises 4px into place | Follow / Following (analyst, ticker, sector, Feed), Copy / Copied | `<Swap>` |
+| **Icon swap**: the new icon scales 0.6 to 1 | Save (report, Today row, Feed), Copy link to a check | `<Swap kind="icon">` |
+| **Like pop**: one 1.22 scale pop, ink fill, no burst, nothing on unlike | Report, Feed and comment hearts | `<Swap kind="pop" play={liked}>` |
+| **Rolling count**: only the changed digits roll, up or down | Like counts, follower count on a Feed card | `<RollingNumber>` |
+| **Drawn check**: ink disc, the tick draws itself | Subscription confirmed (spend dialog), publication live (processing state) | `<DrawnCheck>` |
+| **Checkbox tick** draws in from the corner | Every native checkbox (base layer in `globals.css`) | CSS only |
+| **Error shake**: 4px sideways, once per failed try | Sign-in and sign-up errors | `.field-shake` |
+| **Reveal**: 2px blur clears as results replace "Searching" | Nav search results | `.reveal-blur` |
+| **Menus grow from their trigger** | Nav search results, sidebar menus (plus every existing `.menu-pop`) | `.menu-pop` + origin |
+| **Arrow nudge**: 3px forward on hover | "See all", "The theme", "Open the publication" and other read-more links | `.more-arrow` |
+| **Face stack** opens up on hover | Community page header (first five members) | `<AvatarStack>` |
+| **Shimmer** across words waiting on real work | The active step while a video processes, "Searching" | `.text-shimmer` |
+| **Word rise**, 40ms apart, once | The landing's "Think clearly. Invest better." only | `.word-rise` |
+| **Letter dissolve** on clearing a search | Nav search clear button | `.letter-dissolve` |
+| **Toast** "Link copied" (Sonner, default motion) | Share menu and Feed copy link | `toast()` |
+
+Left out on purpose: confetti, 3D tilt, card-stack hover, gooey reveals and decorative shimmer.
+They read as a game or a trading app, and several break laws 4 and 5.
+
 ### A.4 Explicitly do NOT animate
 
 Live prices and % changes in the ticker strip (they update constantly — frequency rule; just swap,

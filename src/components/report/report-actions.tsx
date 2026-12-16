@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { toggleLike, toggleSave } from "@/app/actions/social";
 import { cn } from "@/lib/design/cn";
 import { buttonClass } from "@/components/ui/button";
+import { Swap } from "@/components/motion/swap";
+import { RollingNumber } from "@/components/motion/rolling-number";
 
 export function ReportActions({
   reportId,
@@ -70,8 +72,10 @@ export function ReportActions({
         aria-pressed={liked}
         className={buttonClass("ghost", "sm", cn("gap-1.5", liked ? "text-text" : "text-text-mute hover:text-text"))}
       >
-        <Heart size={15} className={liked ? "fill-current" : undefined} />
-        <span className="num">{likes}</span>
+        <Swap value={liked} kind="pop" play={liked}>
+          <Heart size={15} className={liked ? "fill-current" : undefined} />
+        </Swap>
+        <RollingNumber value={likes} className="num" />
       </button>
       <button
         onClick={onSave}
@@ -80,7 +84,9 @@ export function ReportActions({
         aria-pressed={saved}
         className={buttonClass("ghost", "sm", saved ? "text-text" : "text-text-mute hover:text-text")}
       >
-        <Bookmark size={15} className={saved ? "fill-current" : undefined} />
+        <Swap value={saved} kind="icon">
+          <Bookmark size={15} className={saved ? "fill-current" : undefined} />
+        </Swap>
       </button>
     </div>
   );

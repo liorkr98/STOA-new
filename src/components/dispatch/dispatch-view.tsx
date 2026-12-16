@@ -145,7 +145,7 @@ export function DispatchView({
       {isHome ? (
         <div className="dispatch-section text-center">
           <Link href="/explore" className={buttonClass("plain", "sm")}>
-            Browse all research in Explore →
+            Browse all research in Explore <span aria-hidden className="more-arrow">→</span>
           </Link>
         </div>
       ) : (

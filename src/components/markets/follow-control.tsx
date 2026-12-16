@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/design/cn";
 import { useSectorWatchlist, useWatchlist } from "@/lib/watchlist";
+import { Swap } from "@/components/motion/swap";
 
 const pill =
   "tap-target focus-ring inline-flex shrink-0 items-center rounded-chip border px-2.5 py-1 text-ticker font-semibold transition-colors duration-[var(--dur-1)]";
@@ -33,7 +34,9 @@ export function FollowTicker({ ticker, className }: { ticker: string; className?
         className,
       )}
     >
-      {following ? "Following" : "Follow"}
+      <Swap value={following} armed={ready}>
+        {following ? "Following" : "Follow"}
+      </Swap>
     </button>
   );
 }
@@ -60,7 +63,9 @@ export function FollowSector({ sector, className }: { sector: string; className?
         className,
       )}
     >
-      {following ? "Following" : "Follow"}
+      <Swap value={following} armed={ready}>
+        {following ? "Following" : "Follow"}
+      </Swap>
     </button>
   );
 }

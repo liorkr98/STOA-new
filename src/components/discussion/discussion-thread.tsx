@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Heart, MessageSquare, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Swap } from "@/components/motion/swap";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { deleteComment, toggleCommentLike } from "@/app/actions/feed";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
@@ -173,7 +175,10 @@ export function DiscussionThread({
                   liked ? "text-text" : "text-text-mute hover:text-text",
                 )}
               >
-                <Heart size={11} strokeWidth={1.6} aria-hidden fill={liked ? "currentColor" : "none"} /> {c.likes}
+                <Swap value={liked} kind="pop" play={liked}>
+                  <Heart size={11} strokeWidth={1.6} aria-hidden fill={liked ? "currentColor" : "none"} />
+                </Swap>{" "}
+                <RollingNumber value={c.likes} />
               </button>
             ) : (
               <span className="num inline-flex items-center gap-1 text-ticker text-text-mute">

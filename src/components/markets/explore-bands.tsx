@@ -109,7 +109,7 @@ export function ExploreThemes({ themes }: { themes: ThemeCard[] }) {
               </span>
             </p>
             <Link href={`/markets/theme/${theme.slug}`} className="band-see-all focus-ring mt-2 inline-block">
-              The theme →
+              The theme <span aria-hidden className="more-arrow">→</span>
             </Link>
           </article>
         ))}
