@@ -7,7 +7,7 @@ import { cn } from "@/lib/design/cn";
 import { Button } from "@/components/ui/button";
 import { cardName, kindSpec, type DraftCard } from "@/lib/compose/cards";
 import type { InkValue, ProvenanceInk } from "@/lib/feed/types";
-import { CardPreview } from "@/components/compose/card-preview";
+import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { StepErrorBoundary } from "@/components/compose/step-boundary";
 import { nanoid } from "nanoid";
 import { createClient } from "@/lib/supabase/client";

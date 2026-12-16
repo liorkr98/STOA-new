@@ -63,7 +63,7 @@ export interface AnalystProfileViewProps {
   isSelf: boolean;
 
   /**
-   * The one place on the platform either number is shown: "@lenakw · 4.3K
+   * The one place on the platform either number is shown: "@helen_cho · 9.4K
    * followers · 214 members". Members is the paying-subscriber count and is
    * opt-in from the Storefront, so it is absent unless the analyst turned it on.
    */

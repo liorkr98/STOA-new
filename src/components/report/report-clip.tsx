@@ -265,7 +265,7 @@ export function ReportClip({
                   aria-hidden
                   className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),rgba(0,0,0,0.05)_45%,rgba(0,0,0,0.15))]"
                 />
-                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--paper)_94%,transparent)] text-[var(--ink)] shadow-lg transition-transform duration-[var(--dur-1)] group-hover:scale-105">
+                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--paper)_94%,transparent)] text-[var(--ink)] shadow-[var(--shadow-card)]">
                   <Play size={24} fill="currentColor" strokeWidth={0} className="ml-1" />
                 </span>
                 <span className="num absolute bottom-4 left-3 rounded-chip bg-black/60 px-2.5 py-1 text-ticker font-semibold text-white">

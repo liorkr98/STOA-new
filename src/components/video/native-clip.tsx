@@ -29,6 +29,7 @@ export function NativeClip({
   trimEnd = null,
   seekRef,
   startAt = null,
+  onPlaying,
 }: {
   src: string;
   poster?: string | null;
@@ -72,6 +73,8 @@ export function NativeClip({
    * ready: a cart reference opening the video at the moment it was tapped.
    */
   startAt?: number | null;
+  /** Fires when the element is actually playing, so a poster can lift then. */
+  onPlaying?: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const hls = isHlsUrl(src);
@@ -244,6 +247,14 @@ export function NativeClip({
     el.addEventListener("error", onError);
     return () => el.removeEventListener("error", onError);
   }, [onUnplayable, src]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !onPlaying) return;
+    const fire = () => onPlaying();
+    el.addEventListener("playing", fire);
+    return () => el.removeEventListener("playing", fire);
+  }, [onPlaying]);
 
   /**
    * Captions default to showing, because a feed clip plays muted and a silent

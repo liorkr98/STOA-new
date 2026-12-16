@@ -94,8 +94,8 @@ export function PollCard({ poll, isAuthed }: { poll: Poll; isAuthed: boolean }) 
               {showResults && (
                 <span
                   aria-hidden
-                  className="absolute inset-y-0 left-0 opacity-25 transition-[width] duration-[var(--dur-3)] ease-[var(--ease-out)]"
-                  style={{ width: `${pct}%`, background: seriesColor(i) }}
+                  className="absolute inset-y-0 left-0 w-full origin-left opacity-25 transition-transform duration-[var(--dur-3)] ease-[var(--ease-out)]"
+                  style={{ transform: `scaleX(${pct / 100})`, background: seriesColor(i) }}
                 />
               )}
               <span className="relative flex items-center justify-between gap-2">

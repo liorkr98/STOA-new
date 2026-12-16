@@ -162,7 +162,7 @@ export function EstimatesNodeView({
         contentEditable={false}
         role="figure"
         aria-label={`${ticker} estimates`}
-        className="fade-up my-4 overflow-hidden rounded-panel border border-border bg-surface"
+        className="my-4 overflow-hidden rounded-panel border border-border bg-surface"
       >
         <div className="flex items-center gap-2 border-b border-border px-4 py-2">
           <Target size={14} className="text-text-mute" />
@@ -187,7 +187,7 @@ export function EstimatesNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

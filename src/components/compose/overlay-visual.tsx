@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CardChart } from "@/components/compose/card-chart";
+import { TickerChart } from "@/components/feed/ticker-chart";
 import { CardPreview } from "@/components/compose/card-preview";
 import { cn } from "@/lib/design/cn";
 import { NAPKIN_DEFAULT_STYLE_ID } from "@/lib/napkin/styles";
@@ -50,13 +50,8 @@ export function OverlayVisualBody({
       ) : card ? (
         <CardPreview card={card} compact className="h-full w-full overflow-hidden border-0 bg-transparent" />
       ) : source.type === "chart" ? (
-        <div className="h-full w-full p-3">
-          <CardChart
-            ticker={source.ticker || ticker || ""}
-            compareTicker={source.compareTicker}
-            compact
-            className="h-full"
-          />
+        <div className="h-full min-h-24 w-full p-3">
+          <TickerChart ticker={source.ticker || ticker || ""} />
         </div>
       ) : source.type === "diagram" && source.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

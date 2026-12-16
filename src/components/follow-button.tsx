@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Check, Plus } from "@phosphor-icons/react";
+import { Check, Plus } from "lucide-react";
+import { toast } from "sonner";
 import { toggleFollow } from "@/app/actions/social";
 import { Button, type ButtonSize } from "@/components/ui/button";
 import { cn } from "@/lib/design/cn";
@@ -39,10 +40,16 @@ export function FollowButton({
       router.push("/sign-in");
       return;
     }
-    setFollowing((v) => !v); // optimistic
+    const next = !following;
+    setFollowing(next);
     startTransition(async () => {
-      const res = await toggleFollow(analystId);
-      setFollowing(res.following);
+      try {
+        const res = await toggleFollow(analystId);
+        setFollowing(res.following);
+      } catch {
+        setFollowing(following);
+        toast.error("That follow did not stick. Try again.");
+      }
     });
   }
 
@@ -60,7 +67,11 @@ export function FollowButton({
       )}
     >
       <Swap value={following} className="gap-[inherit]">
-        {following ? <Check size={size === "lg" ? 16 : 14} weight="bold" /> : <Plus size={size === "lg" ? 16 : 14} weight="bold" />}
+        {following ? (
+          <Check size={size === "lg" ? 16 : 14} strokeWidth={2.4} aria-hidden />
+        ) : (
+          <Plus size={size === "lg" ? 16 : 14} strokeWidth={2.4} aria-hidden />
+        )}
         {following ? "Following" : "Follow"}
       </Swap>
     </Button>

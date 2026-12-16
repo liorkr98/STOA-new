@@ -504,7 +504,7 @@ function LightweightChartNodeView({
         contentEditable={false}
         role="figure"
         aria-label={`Price chart for ${ticker} over ${range}`}
-        className="fade-up my-4 overflow-hidden rounded-panel border border-border bg-surface"
+        className="my-4 overflow-hidden rounded-panel border border-border bg-surface"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -523,7 +523,7 @@ function LightweightChartNodeView({
       role="figure"
       aria-label={ariaLabel}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stopEditorCapture}

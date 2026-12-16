@@ -165,7 +165,7 @@ export function VideoNodeView({
   if (!isEditable) {
     if (!assetId) return <NodeViewWrapper contentEditable={false} className="hidden" />;
     return (
-      <NodeViewWrapper contentEditable={false} role="figure" className="fade-up my-4">
+      <NodeViewWrapper contentEditable={false} role="figure" className="my-4">
         {frame}
         {caption && <p className="t-meta mt-1.5 text-center">{caption}</p>}
       </NodeViewWrapper>
@@ -176,7 +176,7 @@ export function VideoNodeView({
     <NodeViewWrapper
       contentEditable={false}
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stop}

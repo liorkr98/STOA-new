@@ -18,7 +18,7 @@ export async function ExploreSlot() {
   const explore = await buildExplore();
   return (
     <>
-      <MarketTape quotes={explore.tape} />
+      <MarketTape quotes={explore.tape} still />
       <ExploreThemes themes={explore.themes} />
       <ExploreCovered rows={explore.covered} />
       <ExploreNewlyCovered rows={explore.newlyCovered} />

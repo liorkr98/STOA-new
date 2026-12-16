@@ -219,18 +219,37 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     .slice(0, 8)
     .map(([s]) => s.toUpperCase());
 
-  const [deskReports, tickerReports, historyReports, deskProfiles, poolTickerRows, popularQuotes, cardIds] = await Promise.all([
-    listPublishedByAuthors(deskAuthorIds, 30),
-    listPublishedByTickers([...viewer.watchlistTickers], 30),
-    getReportsByIds(historyIds.slice(0, 80)),
-    getProfilesByIds(deskAuthorIds),
-    poolSymbols.length ? listTickerRows(poolSymbols) : Promise.resolve([]),
-    getQuotesBatch(popularSyms, { fetchBenchmark: false }).catch(() => new Map()),
-    reportIdsWithCards(pool.map((r) => r.id), { sessionless: userId === null }),
-  ]);
+  // Sidebar prices are the only consumer of quotes. Start them now so they
+  // overlap the rest of the page instead of holding the lead at the end.
+  const quoteSamples = new Map(pool.map((r) => [r.id, sampleFor(r)]));
+  const tickerTrend = new Map<string, number>();
+  const tickerPubs = new Map<string, number>();
+  for (const r of pool) {
+    const sym = r.ticker?.toUpperCase();
+    if (!sym) continue;
+    tickerPubs.set(sym, (tickerPubs.get(sym) ?? 0) + 1);
+    const s = trendingScore(quoteSamples.get(r.id)!, now);
+    if (s > 0) tickerTrend.set(sym, (tickerTrend.get(sym) ?? 0) + s);
+  }
+  const trendingSyms = [...tickerTrend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s]) => s);
+  const quoteSyms = [...new Set([...popularSyms, ...trendingSyms])];
+  const quotesPromise = quoteSyms.length
+    ? getQuotesBatch(quoteSyms, { fetchBenchmark: false }).catch(() => new Map())
+    : Promise.resolve(new Map());
 
   const clipsByReport = new Map<string, VideoClipCard>();
   for (const c of clips) if (!clipsByReport.has(c.report_id)) clipsByReport.set(c.report_id, c);
+
+  const [deskReports, tickerReports, historyReports, deskProfiles, poolTickerRows, cardIds, pendingClipMap] =
+    await Promise.all([
+      listPublishedByAuthors(deskAuthorIds, 30),
+      listPublishedByTickers([...viewer.watchlistTickers], 30),
+      getReportsByIds(historyIds.slice(0, 80)),
+      getProfilesByIds(deskAuthorIds),
+      poolSymbols.length ? listTickerRows(poolSymbols) : Promise.resolve([]),
+      reportIdsWithCards(pool.map((r) => r.id), { sessionless: userId === null }),
+      listPendingClipsForReports(pool.map((r) => r.id).filter((id) => !clipsByReport.has(id))),
+    ]);
 
   const deskSymbols = [
     ...new Set(
@@ -261,9 +280,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const markerByAuthor = new Map<string, StageMarker>();
   for (const [id, s] of creatorSamples) markerByAuthor.set(id, visibleStageMarker(stageFor(s, "creator", creatorMedian, now)));
 
-  const pendingClipIds = new Set(
-    (await listPendingClipsForReports(pool.map((r) => r.id).filter((id) => !clipsByReport.has(id)))).keys(),
-  );
+  const pendingClipIds = new Set(pendingClipMap.keys());
   const ctx: Ctx = { clipsByReport, pendingClipIds, sectorByTicker, cardIds, markerByReport, markerByAuthor };
   const items = new Map<string, TodayItem>();
   for (const r of pool) {
@@ -414,21 +431,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     .map(rowFor);
   const popularCreators = analysts.slice(0, 8).map(rowFor);
 
-  const tickerTrend = new Map<string, number>();
-  const tickerPubs = new Map<string, number>();
-  for (const r of pool) {
-    const sym = r.ticker?.toUpperCase();
-    if (!sym) continue;
-    tickerPubs.set(sym, (tickerPubs.get(sym) ?? 0) + 1);
-    const s = trendingScore(pubSamples.get(r.id)!, now);
-    if (s > 0) tickerTrend.set(sym, (tickerTrend.get(sym) ?? 0) + s);
-  }
-  const trendingSyms = [...tickerTrend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s]) => s);
-  const extraQuoteSyms = trendingSyms.filter((s) => !popularQuotes.has(s));
-  const extraQuotes = extraQuoteSyms.length
-    ? await getQuotesBatch(extraQuoteSyms, { fetchBenchmark: false }).catch(() => new Map())
-    : new Map();
-  const quotes = extraQuotes.size ? new Map([...popularQuotes, ...extraQuotes]) : popularQuotes;
+  const quotes = await quotesPromise;
   const tickerRow = (symbol: string): TodayTickerRow => ({
     symbol,
     price: quotes.get(symbol)?.price ?? null,

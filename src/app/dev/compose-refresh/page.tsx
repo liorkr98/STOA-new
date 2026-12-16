@@ -19,7 +19,7 @@ export default async function DevComposeRefreshPage() {
   const draft = {
     id: "dev-refresh",
     type: "research",
-    title: "Blackwell demand is still under-modelled into the January quarter",
+    title: "Nvidia: power, not wafers, is gating the next leg",
     summary: "The supply ceiling moved.",
     body: null,
     access: "free",

@@ -368,8 +368,8 @@ export function AddVideoFlow({
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                 <div
-                  className="h-full rounded-full bg-[var(--ink)] transition-[width] duration-200"
-                  style={{ width: `${progress}%` }}
+                  className="h-full w-full origin-left rounded-full bg-[var(--ink)] transition-transform duration-[var(--dur-2)] ease-[var(--ease-out)]"
+                  style={{ transform: `scaleX(${progress / 100})` }}
                 />
               </div>
             </div>

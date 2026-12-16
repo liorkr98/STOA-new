@@ -50,7 +50,7 @@ export function TradingViewChartPanel({
 
   if (!isEditable && screenshotUrl) {
     return (
-      <NodeViewWrapper contentEditable={false} role="figure" className="fade-up my-4 overflow-hidden rounded-panel border border-border bg-surface">
+      <NodeViewWrapper contentEditable={false} role="figure" className="my-4 overflow-hidden rounded-panel border border-border bg-surface">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={mediaSrc(screenshotUrl)} alt={`TradingView chart for ${ticker}`} className="block w-full" />
       </NodeViewWrapper>
@@ -59,7 +59,7 @@ export function TradingViewChartPanel({
 
   if (!isEditable && ticker) {
     return (
-      <NodeViewWrapper contentEditable={false} role="figure" className="fade-up my-4 overflow-hidden rounded-panel border border-border bg-surface">
+      <NodeViewWrapper contentEditable={false} role="figure" className="my-4 overflow-hidden rounded-panel border border-border bg-surface">
         <TradingViewChart ticker={ticker} range={range} studies={studies} height={480} />
       </NodeViewWrapper>
     );
@@ -70,7 +70,7 @@ export function TradingViewChartPanel({
       contentEditable={false}
       role="figure"
       className={cn(
-        "fade-up my-4 overflow-hidden rounded-panel border bg-surface",
+        "my-4 overflow-hidden rounded-panel border bg-surface",
         selected ? "border-accent" : "border-border",
       )}
       onMouseDown={stopEditorCapture}

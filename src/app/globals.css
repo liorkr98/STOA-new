@@ -309,14 +309,14 @@
 @keyframes stories-in-next {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(8px);
   }
 }
 
 @keyframes stories-in-prev {
   from {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(-8px);
   }
 }
 
@@ -626,6 +626,7 @@ html {
   background: var(--paper);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
   /* Anchor targets land clear of the sticky top nav (nav + breathing room). */
   scroll-padding-top: calc(var(--nav-h) + 0.75rem);
@@ -1307,6 +1308,34 @@ body {
   animation: menu-pop var(--dur-2) var(--ease-out) both;
 }
 
+@keyframes icon-pop {
+  from { opacity: 0.6; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.icon-pop {
+  animation: icon-pop var(--dur-1) var(--ease-out);
+}
+
+@keyframes label-swap {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.label-swap {
+  animation: label-swap var(--dur-1) var(--ease-out);
+}
+
+@keyframes skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.skel {
+  animation: skel-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+
 /* Bottom sheets (ConfirmSpendDialog on mobile). Full-travel slide is the
  * one sanctioned off-screen entrance -- drawers only (docs/MOTION.md law 5). */
 @keyframes sheet-in-y {
@@ -1892,6 +1921,13 @@ body {
 .markets-tape:hover .markets-tape-track,
 .markets-tape:focus-within .markets-tape-track {
   animation-play-state: paused;
+}
+.markets-tape-still {
+  overflow-x: auto;
+  mask-image: none;
+}
+.markets-tape-still .markets-tape-track {
+  animation: none;
 }
 @keyframes markets-tape-run {
   from { transform: translateX(0); }

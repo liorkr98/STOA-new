@@ -81,7 +81,7 @@ export function EditedMarker({
           align="start"
           sideOffset={6}
           collisionPadding={12}
-          className="z-50 w-[min(92vw,22rem)] rounded-panel border border-border bg-surface p-3.5 shadow-lg"
+          className="z-50 w-[min(92vw,22rem)] rounded-panel border border-border bg-surface p-3.5 shadow-[var(--shadow-card)]"
         >
           <p className="num text-ticker text-text-mute">
             Revised after publication

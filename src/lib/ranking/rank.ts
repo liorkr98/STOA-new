@@ -31,7 +31,7 @@ export async function rankClips(
   clips: VideoClipCard[],
   ctx: ViewerContext,
   surface: RankingSurface,
-): Promise<ScoredClip<VideoClipCard>[]> {
+): Promise<{ ranked: ScoredClip<VideoClipCard>[]; sectors: Map<string, string | null> }> {
   const pool = clips.filter(
     (c) => c.report && c.report.author && !ctx.dismissedReportIds.has(c.report.id),
   );
@@ -70,7 +70,7 @@ export async function rankClips(
   });
 
   const unique = uniqueByKey(scored, (c) => clipPlaybackKey(c.item));
-  return diversify(unique);
+  return { ranked: diversify(unique), sectors: sectorByTicker };
 }
 
 /** Put an Explore-handoff report at the front if uniqueness had kept a sibling file. */
