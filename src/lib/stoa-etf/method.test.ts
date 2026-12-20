@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   METHOD,
   buildBasket,
+  creatorShares,
   freshness,
   pickHoldings,
   rebalanceDates,
@@ -104,4 +105,22 @@ test("the showcase list alone fills a basket of 20 or more stocks", () => {
 test("one rebalance a month from the start", () => {
   const dates = rebalanceDates(new Date("2026-10-01T00:00:00Z"), new Date("2026-12-16T12:00:00Z"));
   assert.deepEqual(dates.map((d) => d.toISOString().slice(0, 10)), ["2026-10-01", "2026-11-01", "2026-12-01"]);
+});
+
+test("a creator's share follows the weight their stances carry", () => {
+  const votes = [
+    vote("AAA", "a", "long"),
+    vote("AAA", "b", "long"),
+    vote("AAA", "c", "long"),
+    vote("BBB", "a", "long"),
+    vote("BBB", "b", "long"),
+    vote("BBB", "d", "long"),
+    vote("BBB", "e", "short"),
+  ];
+  const basket = { lines: [{ ticker: "AAA", weight: 0.05, sector: "X" }, { ticker: "BBB", weight: 0.03, sector: "Y" }], benchmarkWeight: 0.92 };
+  const shares = creatorShares(votes, asOf, basket);
+  assert.ok(shares.get("a")! > shares.get("c")!);
+  assert.ok(shares.get("e")! < 0);
+  const total = [...shares.values()].reduce((x, y) => x + y, 0);
+  assert.ok(Math.abs(total - 0.08) < 1e-9);
 });

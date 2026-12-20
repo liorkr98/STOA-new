@@ -208,3 +208,46 @@ export function rebalanceDates(start: Date, asOf: Date): Date[] {
   }
   return out;
 }
+
+/**
+ * How much of the basket each creator's stances carry. A held stock's weight
+ * is split among the creators with a live stance on it, in proportion to each
+ * one's signed, fresh vote against the stock's net score, so a long adds to a
+ * creator's share and a short takes away. Used only to order the people shown
+ * on the page; the figure itself is never shown.
+ */
+export function creatorShares(votes: EtfVote[], asOf: Date, basket: Basket): Map<string, number> {
+  const weight = new Map(basket.lines.map((l) => [l.ticker, l.weight]));
+  const cutoff = asOf.getTime();
+  const latest = new Map<string, EtfVote>();
+  for (const v of votes) {
+    const ticker = v.ticker.toUpperCase();
+    if (!weight.has(ticker)) continue;
+    const at = Date.parse(v.publishedAt);
+    if (!Number.isFinite(at) || at > cutoff) continue;
+    const key = `${v.creatorId}\u0000${ticker}`;
+    const prev = latest.get(key);
+    if (!prev || Date.parse(prev.publishedAt) < at) latest.set(key, v);
+  }
+
+  const signed = new Map<string, { creatorId: string; ticker: string; value: number }[]>();
+  const net = new Map<string, number>();
+  for (const v of latest.values()) {
+    if (v.direction === "hold") continue;
+    const fresh = freshness((cutoff - Date.parse(v.publishedAt)) / DAY_MS);
+    if (fresh <= 0) continue;
+    const ticker = v.ticker.toUpperCase();
+    const value = v.direction === "long" ? fresh : -fresh;
+    net.set(ticker, (net.get(ticker) ?? 0) + value);
+    signed.set(ticker, [...(signed.get(ticker) ?? []), { creatorId: v.creatorId, ticker, value }]);
+  }
+
+  const shares = new Map<string, number>();
+  for (const [ticker, list] of signed) {
+    const n = net.get(ticker) ?? 0;
+    if (n <= 0) continue;
+    const w = weight.get(ticker) ?? 0;
+    for (const s of list) shares.set(s.creatorId, (shares.get(s.creatorId) ?? 0) + (w * s.value) / n);
+  }
+  return shares;
+}

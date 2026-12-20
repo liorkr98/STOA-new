@@ -10,6 +10,7 @@ import { UNIVERSE } from "@/lib/universe";
 import {
   METHOD,
   buildBasket,
+  creatorShares,
   eligible,
   freshness,
   rebalanceDates,
@@ -194,8 +195,10 @@ function latestSession(bars: Candle[][]): string | null {
 }
 
 /**
- * The people behind the basket: real creators whose stance is live on a held
- * stock. Showcase votes never name anyone.
+ * The people behind the basket. `creators` are the real creators whose
+ * stances carry the most of the current basket's weight, most first; the
+ * share is used to order them and is never shown. Showcase votes take their
+ * part of each stock's weight but never name anyone.
  */
 async function creatorsFor(
   real: EtfVote[],
@@ -219,7 +222,12 @@ async function creatorsFor(
   );
   live.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
+  const counted = current.showcase ? [...real, ...showcaseVotes(current.at)] : real;
+  const shares = creatorShares(counted, current.at, current.basket);
   const ids = [...new Set(live.map((v) => v.creatorId))];
+  const shapers = ids
+    .filter((id) => (shares.get(id) ?? 0) > 0)
+    .sort((a, b) => (shares.get(b) ?? 0) - (shares.get(a) ?? 0));
   const profiles = await getProfilesByIds(ids);
   const byId = new Map<string, Profile>(profiles.map((p) => [p.id, p]));
   const person = (id: string) => {
@@ -228,14 +236,14 @@ async function creatorsFor(
   };
 
   const creators: StoaEtfCreator[] = [];
-  for (const id of ids) {
+  for (const id of shapers) {
     const who = person(id);
     if (!who) continue;
     const stances = live
       .filter((v) => v.creatorId === id)
       .map((v) => ({ ticker: v.ticker, direction: v.direction as Exclude<Direction, "hold"> }));
     creators.push({ ...who, stances });
-    if (creators.length >= 9) break;
+    if (creators.length >= 6) break;
   }
 
   const moverStances: StoaEtfMoverStance[] = movers.flatMap((m) => {

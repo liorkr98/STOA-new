@@ -6,7 +6,7 @@ import { cn } from "@/lib/design/cn";
 import { METHOD } from "@/lib/stoa-etf/method";
 import type { StoaEtf, StoaEtfPoint } from "@/lib/stoa-etf/types";
 import { EtfLine } from "@/components/stoa-etf/etf-line";
-import { Behind, Movers } from "@/components/stoa-etf/today-band";
+import { Movers } from "@/components/stoa-etf/today-band";
 import { ETF_HREF, dayPct, levelLabel, moveClass, movePct, points } from "@/components/stoa-etf/format";
 
 export const ETF_RANGES = [
@@ -120,14 +120,14 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
         <Fact label="Next rebalance" value={dayLabel(etf.nextRebalance)} />
       </dl>
 
-      <section aria-label="What moved it today" className="mt-14">
-        <SectionHeading title="What moved it today" />
+      <section aria-label="What moved it and who shaped it" className="mt-14">
+        <SectionHeading title="What moved it and who shaped it" />
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
           <Card className="p-5">
             <Movers etf={etf} />
           </Card>
           <Card className="p-5">
-            <Behind etf={etf} />
+            <ShapedMost etf={etf} />
           </Card>
         </div>
       </section>
@@ -176,34 +176,6 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
         </Card>
       </section>
 
-      {etf.creators.length ? (
-        <section aria-label="Creators shaping it" className="mt-14">
-          <SectionHeading title="Creators shaping it" note="Creators whose live stances are on stocks the fund holds, newest first." />
-          <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {etf.creators.map((c) => (
-              <li key={c.handle}>
-                <Link href={`/analyst/${c.handle}`} className="focus-ring flex min-w-0 items-center gap-3 rounded-chip py-1">
-                  <Avatar src={c.avatarUrl} name={c.name} size={36} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-body font-semibold text-text">{c.name}</span>
-                    <span className="block truncate text-ticker text-text-mute">
-                      {c.stances.map((s, i) => (
-                        <span key={s.ticker}>
-                          {i ? ", " : ""}
-                          <span aria-hidden>{s.direction === "long" ? "▲ " : "▼ "}</span>
-                          <span className="sr-only">{s.direction === "long" ? "Long" : "Short"} </span>
-                          <span className="t-ticker text-text">{s.ticker}</span>
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       <section aria-label="How it's built" className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div>
           <SectionHeading title="How it's built" />
@@ -237,6 +209,46 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
         </div>
       </section>
     </article>
+  );
+}
+
+/**
+ * The creators whose stances carry the most of the basket, most first. The
+ * order comes from each one's share of the weight; no figure is shown.
+ */
+function ShapedMost({ etf }: { etf: StoaEtf }) {
+  return (
+    <div>
+      <h3 className="text-body font-semibold text-text">Creators who shaped it most</h3>
+      {etf.creators.length ? (
+        <ul className="mt-2 flex flex-col">
+          {etf.creators.map((c) => (
+            <li key={c.handle}>
+              <Link href={`/analyst/${c.handle}`} className="focus-ring flex min-h-11 min-w-0 items-center gap-3 rounded-chip py-1">
+                <Avatar src={c.avatarUrl} name={c.name} size="sm" />
+                <span className="min-w-0 flex-1 truncate text-body text-text">{c.name}</span>
+                <span className="shrink-0 text-ticker text-text">
+                  {c.stances.map((st, i) => (
+                    <span key={st.ticker}>
+                      {i ? ", " : ""}
+                      <span aria-hidden>{st.direction === "long" ? "▲ " : "▼ "}</span>
+                      <span className="sr-only">{st.direction === "long" ? "Long" : "Short"} </span>
+                      <span className="t-ticker">{st.ticker}</span>
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="t-meta mt-2">
+          {etf.showcase
+            ? "The basket is held through the showcase list for now, which names no one. Creators appear here once their own stances carry its weight."
+            : "No creator's stance carries weight in the basket yet."}
+        </p>
+      )}
+    </div>
   );
 }
 

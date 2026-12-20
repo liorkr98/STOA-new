@@ -1964,9 +1964,11 @@ A showcase index built from creators' stances (the one exception to "never aggre
   move and its path, the stocks that moved it (in index points) and the creators whose live stance
   is on those stocks. While the showcase list tops the basket up, the creators column says so.
 - **The page** (`<StoaEtfPage>` in `etf-page.tsx`, route `src/app/(app)/markets/stoa-etf`): level,
-  today and since-start moves, a Today / Month / Since start line (`?range=`), four facts, what
-  moved it today, holdings with weights, the creators shaping it, how it is built, and the
-  "for illustration only" note.
+  today and since-start moves, a Today / Month / Since start line (`?range=`), four facts, the
+  stocks that moved it today beside the creators who shaped it most, holdings with weights, how it
+  is built, and the "for illustration only" note. "Shaped it most" (Bar, 2026-12-20) orders up to
+  six creators by the share of the basket's weight their stances carry (`creatorShares` in
+  `method.ts`); the share only orders them and is never shown as a figure.
 
 Rules: green and red are the price move only; a creator's stance beside a ticker is ink with ▲ / ▼.
 No per-stock creator count, long/short split or tally anywhere. No buy or trade control. Data:
