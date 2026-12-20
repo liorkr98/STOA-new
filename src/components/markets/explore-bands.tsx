@@ -2,17 +2,14 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { Band } from "@/components/ui/band";
 import { DayChange } from "@/components/markets/day-change";
-import { FollowSector, FollowTicker } from "@/components/markets/follow-control";
+import { FollowTicker } from "@/components/markets/follow-control";
 import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
-import { macroLevelLabel } from "@/lib/markets/instruments";
 import type {
   EtfBandRow,
   CoveredRow,
   MarketRow,
   NewlyCoveredRow,
-  SectorTile,
-  TapeQuote,
   ThemeCard,
 } from "@/lib/markets/types";
 import { StanceChip, TickerChip } from "@/components/ui/chip";
@@ -23,57 +20,14 @@ function Px({ value }: { value: number | null }) {
   return <span className="num tabular-nums">{price(value)}</span>;
 }
 
-/* ---------------------------------------------------------------- tape --- */
-
-export function MarketTape({ quotes, still = false }: { quotes: TapeQuote[]; still?: boolean }) {
-  if (quotes.length === 0) return null;
-  // Doubled so the loop is seamless; the second copy is decoration.
-  // Inside the app the tape holds still. The landing page is the one that moves.
-  const item = (q: TapeQuote, i: number, decorative: boolean) => {
-    const body = (
-      <>
-        <span className="markets-tape-label">{q.label}</span>
-        <span className="num tabular-nums text-text">
-          {q.value == null ? (
-            <span className="markets-pending">&ndash;&ndash;</span>
-          ) : (
-            (macroLevelLabel(q.symbol, q.value) ?? price(q.value))
-          )}
-        </span>
-        <DayChange percent={q.changePercent} />
-      </>
-    );
-    const cls = "markets-tape-item";
-    if (q.href && !decorative) {
-      return (
-        <Link key={`${q.symbol}-${i}`} href={q.href} className={`${cls} focus-ring rounded`}>
-          {body}
-        </Link>
-      );
-    }
-    return (
-      <span key={`${q.symbol}-${i}`} className={cls} aria-hidden={decorative || undefined}>
-        {body}
-      </span>
-    );
-  };
-  return (
-    <div
-      className={still ? "markets-tape markets-tape-still" : "markets-tape"}
-      aria-label="Market tape"
-      style={{ "--tape-duration": `${Math.max(40, quotes.length * 5)}s` } as React.CSSProperties}
-    >
-      <div className="markets-tape-track">
-        {quotes.map((q, i) => item(q, i, false))}
-        {still ? null : quotes.map((q, i) => item(q, i, true))}
-      </div>
-    </div>
-  );
-}
+export { MarketTape } from "@/components/markets/market-tape";
 
 /* -------------------------------------------------------------- themes --- */
 
-export function ExploreThemes({ themes }: { themes: ThemeCard[] }) {
+export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
+  // A theme with no listed names (a rates theme, say) has nothing to show on a
+  // card; it stays reachable from its own page and from See all.
+  const themes = all.filter((t) => t.constituents.length > 0);
   if (themes.length === 0) return null;
   return (
     <Band title="Themes" note="Ways into the market that are not a ticker you already know." seeAllHref="/explore">
@@ -93,26 +47,28 @@ export function ExploreThemes({ themes }: { themes: ThemeCard[] }) {
                 </Link>
               ))}
             </div>
-            <p className="markets-theme-foot">
-              {theme.publicationsThisWeek} Stoa{" "}
-              {theme.publicationsThisWeek === 1 ? "publication" : "publications"} this week
-              <span aria-hidden> · </span>
-              <span
-                title="This week against last: coverage volume, never a stance"
-                className={
-                  theme.publicationsThisWeek > theme.publicationsLastWeek
-                    ? "text-text"
-                    : "text-text-mute"
-                }
-              >
-                {theme.publicationsThisWeek > theme.publicationsLastWeek
-                  ? "▲"
-                  : theme.publicationsThisWeek < theme.publicationsLastWeek
-                    ? "▼"
-                    : "="}{" "}
-                vs {theme.publicationsLastWeek} last week
-              </span>
-            </p>
+            {(theme.publicationsThisWeek > 0 || theme.publicationsLastWeek > 0) && (
+              <p className="markets-theme-foot">
+                {theme.publicationsThisWeek} Stoa{" "}
+                {theme.publicationsThisWeek === 1 ? "publication" : "publications"} this week
+                <span aria-hidden> · </span>
+                <span
+                  title="This week against last: coverage volume, never a stance"
+                  className={
+                    theme.publicationsThisWeek > theme.publicationsLastWeek
+                      ? "text-text"
+                      : "text-text-mute"
+                  }
+                >
+                  {theme.publicationsThisWeek > theme.publicationsLastWeek
+                    ? "▲"
+                    : theme.publicationsThisWeek < theme.publicationsLastWeek
+                      ? "▼"
+                      : "="}{" "}
+                  vs {theme.publicationsLastWeek} last week
+                </span>
+              </p>
+            )}
             <Link href={`/markets/theme/${theme.slug}`} className="band-see-all focus-ring mt-2 inline-block">
               The theme →
             </Link>
@@ -144,8 +100,8 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
             <Px value={r.price} />
             <DayChange percent={r.changePercent} />
             <span className="markets-row-meta num">
-              {r.newPublications} new · {r.analystCount}{" "}
-              {r.analystCount === 1 ? "analyst" : "analysts"}
+              {r.newPublications > 0 && `${r.newPublications} new · `}
+              {r.analystCount} {r.analystCount === 1 ? "analyst" : "analysts"}
             </span>
             <span className="markets-row-meta num">
               {r.stancePublications === 0
@@ -189,36 +145,6 @@ export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
             </Link>
             <StanceChip direction={r.direction} />
             <span className="markets-row-meta num">Covered {sinceLabel(r.coveredAt).replace(/^Just now$/, "just now")}</span>
-          </div>
-        ))}
-      </div>
-    </Band>
-  );
-}
-
-/* ------------------------------------------------------------- sectors --- */
-
-export function ExploreSectors({ sectors }: { sectors: SectorTile[] }) {
-  if (sectors.length === 0) return null;
-  return (
-    <Band title="Sectors" note="The whole market, twelve ways." seeAllHref="/explore">
-      <div className="markets-sector-grid">
-        {sectors.map((s) => (
-          <div key={s.name} className="markets-sector">
-            <Link
-              href={`/markets/sector/${encodeURIComponent(s.name)}`}
-              className="focus-ring flex items-baseline justify-between gap-2 rounded-button"
-            >
-              <span className="markets-sector-name">{s.name}</span>
-            </Link>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="markets-row-meta num">
-                {s.publications === 0
-                  ? "No coverage yet"
-                  : `${s.publications} ${s.publications === 1 ? "publication" : "publications"}`}
-              </span>
-              <FollowSector sector={s.name} />
-            </div>
           </div>
         ))}
       </div>
