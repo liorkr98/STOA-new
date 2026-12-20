@@ -4,6 +4,7 @@ import { InstrumentSearch } from "@/components/markets/instrument-search";
 import { ExploreFallback, ExploreSlot } from "@/components/markets/explore-slot";
 import { TodayNewsSlot } from "@/components/today/today-news-slot";
 import { MarketSessionLabel } from "@/components/markets/market-session";
+import { MarketPeriodProvider, MarketPeriodSwitch } from "@/components/markets/market-period";
 
 export const metadata: Metadata = { title: "Markets" };
 
@@ -26,22 +27,27 @@ function dateline(): string {
 export default async function MarketsPage() {
   return (
     <article className="markets-page mx-auto w-full max-w-[var(--w-wide)] py-10 sm:py-14">
-      <header>
-        <h1 className="markets-title">Markets</h1>
-        <p className="markets-dateline">
-          {dateline()}
-          <MarketSessionLabel />
-        </p>
-      </header>
+      <MarketPeriodProvider>
+        <header>
+          <h1 className="markets-title">Markets</h1>
+          <div className="markets-headline-row">
+            <p className="markets-dateline">
+              {dateline()}
+              <MarketSessionLabel />
+            </p>
+            <MarketPeriodSwitch />
+          </div>
+        </header>
 
-      <InstrumentSearch />
+        <InstrumentSearch />
 
-      <Suspense fallback={<ExploreFallback />}>
-        <ExploreSlot />
-      </Suspense>
-      <Suspense fallback={null}>
-        <TodayNewsSlot />
-      </Suspense>
+        <Suspense fallback={<ExploreFallback />}>
+          <ExploreSlot />
+        </Suspense>
+        <Suspense fallback={null}>
+          <TodayNewsSlot />
+        </Suspense>
+      </MarketPeriodProvider>
     </article>
   );
 }

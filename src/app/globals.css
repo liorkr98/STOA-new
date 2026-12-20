@@ -1998,6 +1998,24 @@ body {
   margin-left: var(--space-3);
   color: var(--text);
 }
+.markets-headline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.markets-headline-row .markets-dateline {
+  margin-top: 0;
+}
+
+.markets-tape-spark {
+  flex: none;
+  align-self: center;
+}
+
 .markets-session-dot {
   width: 7px;
   height: 7px;
@@ -2205,6 +2223,12 @@ body {
 .markets-glance-mover:hover {
   background: var(--surface-2);
 }
+.markets-glance-spark {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
 .markets-glance-fact {
   display: flex;
   justify-content: space-between;

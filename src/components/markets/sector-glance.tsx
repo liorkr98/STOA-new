@@ -1,14 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Band } from "@/components/ui/band";
 import { buttonClass } from "@/components/ui/button";
 import { TickerChip } from "@/components/ui/chip";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowSector, FollowTicker } from "@/components/markets/follow-control";
+import { Spark, useMarketPeriod } from "@/components/markets/market-period";
 import { compact } from "@/lib/format";
+import { periodScale, periodWords, type MarketPeriod } from "@/lib/markets/period";
+import { sectorChange } from "@/lib/markets/sector-change";
 import type { SectorLeader, SectorTile } from "@/lib/markets/types";
+
+interface View {
+  words: string;
+  scale: number;
+  sparks: Record<string, { spark: number[] }> | null;
+}
 
 type Focus = { kind: "sector"; name: string } | { kind: "stock"; sector: string; symbol: string };
 
@@ -43,12 +52,31 @@ function coverageLine(n: number, subject: "sector" | "name"): string {
 
 /**
  * "The market at a glance": the twelve sectors as cards, each washed green or
- * red by how its biggest companies moved today, with a strip of those
- * companies sized by market value. Pointing at a card or a company fills the
+ * red by how its biggest companies moved over the page's period, with a strip
+ * of those companies sized by market value. Pointing at a card or a company fills the
  * panel beside the grid; a click opens its page. On a phone there is no
  * panel, and a tap opens the page.
  */
-export function SectorGlance({ sectors }: { sectors: SectorTile[] }) {
+export function SectorGlance({ sectors: today }: { sectors: SectorTile[] }) {
+  const live = useMarketPeriod();
+  const period: MarketPeriod = live?.period ?? "1D";
+  const moves = live?.moves ?? null;
+  const sectors = useMemo(() => {
+    if (period === "1D") return today;
+    return today.map((s) => {
+      const leaders = s.leaders.map((l) => ({
+        ...l,
+        changePercent: moves?.[l.symbol]?.changePercent ?? null,
+      }));
+      return { ...s, leaders, changePercent: sectorChange(leaders) };
+    });
+  }, [today, period, moves]);
+  const view: View = {
+    words: periodWords(period),
+    scale: periodScale(period),
+    sparks: moves,
+  };
+
   const first = sectors.find((s) => s.leaders.length > 0) ?? sectors[0];
   const [focus, setFocus] = useState<Focus | null>(null);
   if (!first) return null;
@@ -60,7 +88,7 @@ export function SectorGlance({ sectors }: { sectors: SectorTile[] }) {
   return (
     <Band
       title="The market at a glance"
-      note="Twelve sectors, shaded by how their biggest companies moved today. The small boxes are those companies, sized by market value."
+      note={`Twelve sectors, shaded by how their biggest companies moved ${view.words}. The small boxes are those companies, sized by market value.`}
       seeAllHref="/explore"
     >
       <div className="markets-glance">
@@ -70,13 +98,18 @@ export function SectorGlance({ sectors }: { sectors: SectorTile[] }) {
               key={s.name}
               sector={s}
               focus={current}
+              view={view}
               onSector={() => setFocus({ kind: "sector", name: s.name })}
               onStock={(symbol) => setFocus({ kind: "stock", sector: s.name, symbol })}
             />
           ))}
         </div>
         <aside className="markets-glance-panel" aria-live="polite">
-          {stock ? <StockPanel sector={sector} stock={stock} /> : <SectorPanel sector={sector} />}
+          {stock ? (
+            <StockPanel sector={sector} stock={stock} view={view} />
+          ) : (
+            <SectorPanel sector={sector} view={view} />
+          )}
         </aside>
       </div>
     </Band>
@@ -86,11 +119,13 @@ export function SectorGlance({ sectors }: { sectors: SectorTile[] }) {
 function SectorCard({
   sector,
   focus,
+  view,
   onSector,
   onStock,
 }: {
   sector: SectorTile;
   focus: Focus;
+  view: View;
   onSector: () => void;
   onStock: (symbol: string) => void;
 }) {
@@ -99,7 +134,7 @@ function SectorCard({
   return (
     <div
       className={active ? "markets-glance-card is-active" : "markets-glance-card"}
-      style={{ background: tint(sector.changePercent) }}
+      style={{ background: tint(sector.changePercent, view.scale) }}
     >
       <Link
         href={sectorHref(sector.name)}
@@ -127,8 +162,11 @@ function SectorCard({
                 key={l.symbol}
                 href={`/markets/${encodeURIComponent(l.symbol)}`}
                 className={on ? "markets-glance-box is-active focus-ring" : "markets-glance-box focus-ring"}
-                style={{ flexGrow: Math.max(share, 0.04), background: tint(l.changePercent) }}
-                aria-label={`${l.company}${l.changePercent == null ? "" : `, ${signed(l.changePercent)} today`}`}
+                style={{
+                  flexGrow: Math.max(share, 0.04),
+                  background: tint(l.changePercent, view.scale),
+                }}
+                aria-label={`${l.company}${l.changePercent == null ? "" : `, ${signed(l.changePercent)} ${view.words}`}`}
                 onMouseEnter={() => onStock(l.symbol)}
                 onFocus={() => onStock(l.symbol)}
               >
@@ -142,7 +180,7 @@ function SectorCard({
   );
 }
 
-function SectorPanel({ sector }: { sector: SectorTile }) {
+function SectorPanel({ sector, view }: { sector: SectorTile; view: View }) {
   const moving = [...sector.leaders]
     .filter((l) => l.changePercent != null)
     .sort((a, b) => Math.abs(b.changePercent ?? 0) - Math.abs(a.changePercent ?? 0))
@@ -154,7 +192,7 @@ function SectorPanel({ sector }: { sector: SectorTile }) {
       {sector.changePercent != null && (
         <p className="mt-1 text-body text-text">
           <Change value={sector.changePercent} />{" "}
-          <span className="text-ticker text-text-mute">today, across its biggest companies</span>
+          <span className="text-ticker text-text-mute">{view.words}, across its biggest companies</span>
         </p>
       )}
       {moving.length > 0 && (
@@ -184,7 +222,8 @@ function SectorPanel({ sector }: { sector: SectorTile }) {
   );
 }
 
-function StockPanel({ sector, stock }: { sector: SectorTile; stock: SectorLeader }) {
+function StockPanel({ sector, stock, view }: { sector: SectorTile; stock: SectorLeader; view: View }) {
+  const spark = view.sparks?.[stock.symbol]?.spark ?? [];
   return (
     <>
       <p className="text-ticker text-text-mute">{sector.name}</p>
@@ -194,8 +233,11 @@ function StockPanel({ sector, stock }: { sector: SectorTile; stock: SectorLeader
       </div>
       {stock.changePercent != null && (
         <p className="mt-2 text-body text-text">
-          <Change value={stock.changePercent} /> <span className="text-ticker text-text-mute">today</span>
+          <Change value={stock.changePercent} /> <span className="text-ticker text-text-mute">{view.words}</span>
         </p>
+      )}
+      {spark.length > 1 && (
+        <Spark values={spark} change={stock.changePercent} width={260} height={56} className="markets-glance-spark" />
       )}
       {stock.marketCap != null && (
         <p className="markets-glance-fact">

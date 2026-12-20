@@ -1991,6 +1991,26 @@ replaced by `<SectorGlance>` (`sector-glance.tsx`), the second band after the ta
 - The panel shows from `lg` up and sticks under the nav. On a phone there is no panel and a tap
   opens the page (step 7 adds press-and-hold to pick a company).
 
+**Step 3: one time switch for the page.** Under the heading, beside the date, a Today / Week /
+Month / Year switch (`<MarketPeriodSwitch>`, `market-period.tsx`, styled as the chart's
+`.calls-tf` segments). `<MarketPeriodProvider>` wraps the whole page, and every move on it follows
+the switch: the tape, the glance cards, boxes and panel, and every row's change in the bands below
+(themes, covered, ETFs, not yet covered) through `<PeriodChange>`. Week, Month and Year are
+the past 7 days, month and 12 months (last close over first), not calendar periods, and the copy
+says "over the past week". Today keeps the live quote's day change.
+
+- The moves come from one server action, `loadMarketMoves(period)` (`src/app/actions/markets.ts`),
+  which takes only the period: the symbol list (every name the page lists) comes from
+  the cached Markets payload in `buildMoves` (`src/lib/markets/build-moves.ts`), so the action
+  cannot be used to fetch arbitrary names. Cached 2 minutes for Today and 15 minutes otherwise.
+- Today's lines load once the page is up; another period loads the first time it is picked and is
+  kept. Until it lands, a move shows the grey pending dash.
+- Small lines (`<Spark>`): each tape item carries a 44px line of its closes, and the company panel
+  a full-width one. Green when the period ended up, red when down; never coral. The glance wash
+  scales with the period (3% is full strength for a day, 30% for a year).
+- Helpers in `src/lib/markets/period.ts` (period words, thinning, latest session, line points)
+  are tested by `npm run test:markets`.
+
 ### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
 
 A showcase index built from creators' stances (the one exception to "never aggregate", see

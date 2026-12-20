@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { Band } from "@/components/ui/band";
-import { DayChange } from "@/components/markets/day-change";
+import { PeriodChange } from "@/components/markets/market-period";
 import { FollowTicker } from "@/components/markets/follow-control";
 import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
@@ -43,7 +43,7 @@ export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
                   <span className="flex-1 text-right">
                     <Px value={c.price} />
                   </span>
-                  <DayChange percent={c.changePercent} />
+                  <PeriodChange symbol={c.symbol} today={c.changePercent} />
                 </Link>
               ))}
             </div>
@@ -98,7 +98,7 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
             </Link>
             <CartTap ticker={r.symbol} />
             <Px value={r.price} />
-            <DayChange percent={r.changePercent} />
+            <PeriodChange symbol={r.symbol} today={r.changePercent} />
             <span className="markets-row-meta num">
               {r.newPublications > 0 && `${r.newPublications} new · `}
               {r.analystCount} {r.analystCount === 1 ? "analyst" : "analysts"}
@@ -181,7 +181,7 @@ export function ExploreEtfs({ rows }: { rows: EtfBandRow[] }) {
               <span className="min-w-0 flex-1 truncate text-body text-text">{e.name}</span>
             </Link>
             <CartTap ticker={e.symbol} />
-            <DayChange percent={e.changePercent} />
+            <PeriodChange symbol={e.symbol} today={e.changePercent} />
             {e.publications > 0 && (
               <span className="markets-row-meta num">
                 {e.publications} {e.publications === 1 ? "publication" : "publications"}
