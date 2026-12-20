@@ -2895,3 +2895,128 @@ body {
     padding-bottom: calc(var(--main-pad-y) + 40px);
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Today's feed (the 2026-12 rebuild): the blocks, the pills and tags on
+ * a post, and the reveal as posts scroll into view.
+ * ------------------------------------------------------------------ */
+
+/* A block on Today (the Stoa ETF, the suggestion blocks): a white card with
+   a coral edge along the top. The edge is drawn, never a word. */
+.today-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--coral);
+  border-radius: var(--r-panel);
+}
+
+/* The ETF's headline: display size on a desktop, headline size on a phone. */
+.today-etf-h {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--type-headline);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+/* A tile's one action: the same small pill on every block. */
+.today-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-chip);
+  font-size: var(--type-ticker);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.today-pill--coral {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--on-coral);
+}
+
+/* A post's tag: the stock or the sector, and today's move. */
+.today-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--type-ticker);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Trending or New on a post. */
+.today-marker {
+  flex-shrink: 0;
+  padding: 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-chip);
+  font-size: var(--type-ticker);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The stance on a picture's corner. White in both themes: it sits on a picture. */
+.today-on-picture {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 9px;
+  border-radius: var(--r-chip);
+  background: #ffffff;
+  color: #101418;
+  font-size: var(--type-ticker);
+}
+
+/* The play mark in the middle of a post's picture. */
+.today-feed-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: var(--r-avatar);
+  background: rgba(255, 255, 255, 0.92);
+}
+.today-feed-play::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -8px 0 0 -5px;
+  border-style: solid;
+  border-width: 8px 0 8px 13px;
+  border-color: transparent transparent transparent #101418;
+}
+
+/* Posts rise in as they scroll into view. Scroll-driven, not triggered
+   (docs/MOTION.md law 11): the motion is the scroll position itself. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .today-reveal {
+      animation: today-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes today-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

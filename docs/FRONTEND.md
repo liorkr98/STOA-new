@@ -900,34 +900,53 @@ Logged-out visitors land on the **public** daily Dispatch — same editorial des
 
 ### 3.1b Today — `/home`
 
-Stoa's daily page, **rebuilt in Direction B on 2026-09-27** from the Today screen in
-`docs/design/direction-b.html` (its look and structure; not its verdicts band or its call cards
-with targets and horizons, which do not exist). The broadsheet of 2026-09-22 (nameplate, dashed
-rules, square images, 12-column grid, eyebrows) is gone.
+Stoa's daily page. **Rebuilt on 2026-12-20 as one breathing feed** from Bar's "Substack way"
+mockup (private Design canvas, page "Substack way"): no lead story and no bands, the Stoa ETF
+block on top and then a single masonry of posts that reveal as they scroll in. The Direction B
+page of 2026-09-27 (lead, Worth your next minute, Your desk, More on, Worth reading) is gone. The
+rest of the rebuild lands in steps: suggestion blocks inside the feed, with the rail, the faces
+and market news folded into them (step 2, Bar's decision: no rail on Today); tapping a post opens
+it over Today (step 3); theses and members-only posts in the feed (step 4). Until step 2 ships
+the rail, the faces and the news slot below are unchanged.
 
-Files: `<TodayPage>` (`src/components/today/today-page.tsx`); the lead in `today-lead.tsx`; the
-faces row in `today-faces.tsx`; the bands in `today-sections.tsx`; the shared pieces (tags,
-byline, clip frame, story tile, story row, play disc) in `today-bits.tsx`; the rail in
-`today-sidebar.tsx`; the frame in `today-shell.tsx`. Data: `buildTodayPage` in
-`src/lib/today/build-today-page.ts`, payload `TodayPagePayload` in `src/lib/today/types.ts`.
-Styles: a handful of `.today-*` rules at the end of `globals.css` (band spacing, the play disc, the
-duration on a picture, the fresh-post ring, the desktop frame); everything else is utilities and
-the primitives. Fixture: `/dev/today` (`?state=empty` signed out, `?lead=written`,
-`?lead=processing`, `?faces=quiet`). Its faces open stories over the Feed fixtures, grouped
-by analyst; Dana's work is written only, and signed out every clip is gated.
+Files: `<TodayPage>` (`src/components/today/today-page.tsx`); the ETF block in `today-etf.tsx`
+(`<TodayEtfSlot>` streams it, `<TodayEtf>` draws it); the feed in `today-feed.tsx` (client) and
+its cards in `feed-card.tsx`; the packing in `src/lib/today/masonry.ts` (tests beside it); the
+faces row in `today-faces.tsx`; the rail in `today-sidebar.tsx`; the frame in `today-shell.tsx`.
+Data: `buildTodayPage` in `src/lib/today/build-today-page.ts`, payload `TodayPagePayload` in
+`src/lib/today/types.ts` (`feed`, `moves`); the ETF from `getStoaEtf()`. Styles: the `.today-*`
+rules at the end of `globals.css`. Fixture: `/dev/today` (`?state=empty` signed out,
+`?faces=quiet`).
+
+**The block rule** (Bar, 2026-12-20). Every block on Today (the ETF block now, the suggestion
+blocks in step 2) is a white card (`.today-block`) with a hairline border and a 6px coral top
+edge; its heading is Bricolage with exactly one key word in coral (`text-coral`); every tile in
+it carries exactly one small coral pill (`.today-pill--coral`) for its action or what is new;
+nothing else in the block is coral, and prices stay green and red. This is a deliberate, named
+widening of the one-coral-per-view rule for Today's blocks.
 
 **Top to bottom:**
 
-1. **"Today."** at display size (`t-display`) and a plain dateline: `Sunday 27 September · 14 new
-   publications` (publications in the last 24 hours; `Nothing new yet today` when there are none).
-   On a phone the `Lists` control (ghost pill) sits at the right of the dateline.
-2. **The lead**: the day's strongest publication by velocity with the video lean (below),
-   whatever its form. With a clip: two columns, the 4:5 picture with a white play disc on one
-   side (the whole picture links to the publication), on the other the headline at display size
-   (headline size past 80 characters, so a long one does not run to seven lines), a three-line
-   deck, the analyst's face with name, beat and time, and the stance. On a phone it stacks,
-   picture first. **No clip, no frame**: the headline takes the width. A clip still processing
-   keeps its frame with the processing state and no play disc.
+1. **The Stoa ETF block**: the date and "the Stoa ETF", the level at headline size and the
+   day's change in points, then the move as the heading (`Up 0.84% today, on 22 names our
+   analysts called.`, the percentage green or red, at headline size), the first
+   names of the analysts behind the biggest movers, `Open the ETF` (ink) and "For illustration,
+   not investable". On a desktop a side panel, "What moved it today", lists up to three movers:
+   ticker, day change, the analyst whose take is in the basket and a coral `See their take` pill.
+   Prices and a basket only, never a tally of stances (the named exception in CLAUDE.md).
+2. **Posts**: one masonry of up to 48 publications (the reader's fitted ones first when signed in,
+   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip with a 4:5, 1:1
+   or 3:4 picture, the ticker and stance on the picture, the duration and a play mark), **headline**
+   (a thesis with a clip: a 16:10 picture and the headline as a title, some taking two columns),
+   and **text** (no clip: the headline, the deck and the stance). Each shows the face, name, time
+   and kind (Video, Brief, Thesis, Thesis with video, Note), Trending or New when the lifecycle
+   says so, and a **tag** in the footer: the ticker with its day move (green or red, ▲/▼), else its
+   sector or theme. 4 columns from 1000px, 3 from 720px, 2 from 520px, 1 on a phone. Every gap,
+   across and down, is 18px: cards go to the shortest column, a short column pulls a card that
+   fits from a little further on, and what is left at the bottom is shared out inside the cards
+   above (a taller picture, or a little space in a text card). Before the browser measures, the
+   server draws plain CSS columns. Each card rises in with the scroll (`.today-reveal`, MOTION.md
+   law 11). The feed ends with "You're all caught up".
 3. **The faces** (signed in only): analysts who posted in the last 24 hours, newest first (up to 16), narrowed to
    the analysts the reader follows or pays and whoever posted on their tickers and sectors,
    falling back to everyone when none of them has posted. A 72px
@@ -969,34 +988,14 @@ by analyst; Dana's work is written only, and signed out every clip is gated.
      face who posted only prose still opens. Signed out, clips arrive gated (poster and Sign in
      to watch), because streaming is account-gated wherever the Feed player runs.
    - Reaching an analyst's last piece is watching them through: their ring clears.
-4. **Worth your next minute**: four publications with a ready clip, each a square frame with its
-   duration, the title (`t-title`), the stance or tag and the face and name. Four across on a
-   desktop, two on a phone. Signed in, the reader's video shelf: clips that fit what they follow
-   (analysts, tickers, sectors, onboarding interests) and what they watched, liked, saved or
-   bought, best fit first, pieces already seen left out, general clips filling any gap. Signed
-   out, the general four with the note "Join Stoa to fit these to what you watch."
-5. **Your desk** (signed in): the reader's reading shelf, up to six written pieces (brief,
-   thesis) fitted the same way. Not drawn when nothing fits; Worth reading is the general shelf.
-6. **More on {theme}**: up to three on the lead's ticker, sector or theme. Real kin only; never
-   padded.
-7. **Worth reading**: four more, written pieces first. The route onto Today for a thesis that is
-   not the lead.
-8. **Market news**: wire headlines, source and time, two columns on a desktop (streamed,
+4. **Market news** (until step 2): wire headlines, source and time, two columns on a desktop (streamed,
    `<TodayNewsSlot variant="today">`; Markets keeps its band form, `<TodayNews>`).
 
-Bands 5 to 7 draw **story rows** (`StoryRow`): the face first, the title, name and time (plus
-Trending or New when the lifecycle says so), the tags, and a small square frame at the end when
-the publication has a clip. Two columns on a desktop.
-
-**Rules.** Bands part by space (`.today-band`: 56px phone, 72px desktop), never by rules. Every
-image and card is rounded (`rounded-panel`, `rounded-inner` for the row thumbnail). The only mono
-is the ticker chip. Coral appears on the rail's `+ Follow` and the fresh-post ring, nowhere else;
-green and red only on the stance chip and the rail's day change (with the Interest Cart on: the
-rail's day change and the animals, the stance chip ink). **Tags:** a publication with a
-ticker shows `TickerChip` plus `StanceChip` when it declares a direction, then `CartTap` while the cart is on; one without shows its
-theme (or sector) as a `ThemeChip`; one with neither shows nothing, never an empty chip. **A band
-with nothing in it is not drawn**, heading included; the verdicts band is gone and nothing
-replaces it.
+**Rules.** Every image and card is rounded (`rounded-panel`, `rounded-inner` inside). The only
+mono is the ticker. Coral follows the block rule above, the rail's `+ Follow` and the fresh-post
+ring; green and red only on price moves (with the Interest Cart on, the stance is ink). A post
+with neither a ticker nor a theme shows no tag, never an empty one. A section with nothing in it
+is not drawn.
 
 **The rail** (`<TodaySidebar>`): trending and popular creators and tickers, memberships,
 following, your tickers. Rows parted by space: a 24px face and the name (creators) or a ticker

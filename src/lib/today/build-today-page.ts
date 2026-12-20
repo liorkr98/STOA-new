@@ -232,7 +232,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     if (s > 0) tickerTrend.set(sym, (tickerTrend.get(sym) ?? 0) + s);
   }
   const trendingSyms = [...tickerTrend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s]) => s);
-  const quoteSyms = [...new Set([...popularSyms, ...trendingSyms])];
+  const quoteSyms = [...new Set([...popularSyms, ...trendingSyms, ...poolSymbols.slice(0, 48)])];
   const quotesPromise = quoteSyms.length
     ? getQuotesBatch(quoteSyms, { fetchBenchmark: false }).catch(() => new Map())
     : Promise.resolve(new Map());
@@ -385,6 +385,19 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const rest = remaining();
   const reading = take([...rest.filter((it) => !it.thumb), ...rest.filter((it) => it.thumb)].slice(0, 4));
 
+  // The feed: what fits a signed-in reader first, then everything else by
+  // the same ranking as the lead. Nothing is left out for having been used
+  // by a band above; the feed is the page.
+  const feedOwn = userId ? fitted([...own.values()], fit).slice(0, 12) : [];
+  const feedIds = new Set<string>();
+  const feed: TodayItem[] = [];
+  for (const it of [...feedOwn, ...ranked.filter((r) => items.has(r.id)).map((r) => items.get(r.id)!)]) {
+    if (feedIds.has(it.reportId)) continue;
+    feedIds.add(it.reportId);
+    feed.push(it);
+    if (feed.length >= 48) break;
+  }
+
   // The faces: everyone who posted in the last 24 hours, newest first. On a
   // quiet day the most recent posters, so the row is never a promise of
   // "today" that the data cannot keep. Signed in, only the analysts the reader
@@ -432,6 +445,12 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const popularCreators = analysts.slice(0, 8).map(rowFor);
 
   const quotes = await quotesPromise;
+  const moves: Record<string, number> = {};
+  for (const it of feed) {
+    const sym = it.ticker?.toUpperCase();
+    const pct = sym ? quotes.get(sym)?.changePercent : null;
+    if (sym && typeof pct === "number" && Number.isFinite(pct)) moves[sym] = pct;
+  }
   const tickerRow = (symbol: string): TodayTickerRow => ({
     symbol,
     price: quotes.get(symbol)?.price ?? null,
@@ -459,6 +478,8 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     desk,
     cluster,
     reading,
+    feed,
+    moves,
     news: [],
     sidebar,
   };

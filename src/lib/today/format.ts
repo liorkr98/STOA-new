@@ -51,9 +51,3 @@ export function todayDateLabel(dateIso: string | null | undefined): string {
     .toLocaleDateString("en-GB", { timeZone: "America/New_York", weekday: "long", day: "numeric", month: "long" })
     .replace(",", "");
 }
-
-/** "14 new publications", or a plain word for a quiet day. */
-export function publishedTodayLabel(count: number): string {
-  if (count <= 0) return "Nothing new yet today";
-  return count === 1 ? "1 new publication" : `${count} new publications`;
-}
