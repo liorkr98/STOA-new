@@ -1,4 +1,7 @@
 import { TodayPage } from "@/components/today/today-page";
+import { TodayEtf } from "@/components/today/today-etf";
+import { fixtureStoaEtf } from "@/lib/stoa-etf/fixture";
+import { todayDateLabel } from "@/lib/today/format";
 import { InstrumentSheetProvider } from "@/components/markets/instrument-sheet";
 import { getMarketNews } from "@/lib/market/yahoo-news";
 import { fixturePublications } from "@/lib/dev/feed-fixtures";
@@ -114,6 +117,12 @@ const desk: TodayDeskItem[] = [
 const minute = [secondary[1], trending[0], trending[2], trending[5]];
 const cluster = { label: "Semiconductors", items: [trending[1], trending[4], trending[10]] };
 const reading = [secondary[0], secondary[2], trending[3], trending[6]];
+// The feed: everything above in one stream, the way the real page ranks it.
+const feed: TodayItem[] = [lead, ...secondary, ...trending, ...desk.slice(2)];
+const moves: Record<string, number> = {
+  NVDA: 2.14, XOM: -0.62, PYPL: 0.71, TSLA: -1.02, ETN: 1.4, CVX: -0.38, CAT: 0.55, V: 0.52, TSM: 1.21,
+  DE: 0.64, COP: 0.29, MSFT: 0.33, COIN: -2.4, ARM: 1.85, SLB: -1.12, JPM: 0.12,
+};
 
 const creator = (a: TodayAnalyst, marker: TodayCreatorRow["marker"] = null, followed = false): TodayCreatorRow => ({
   id: `fx-${a.handle}`, handle: a.handle, displayName: a.displayName, avatarUrl: null, marker, followed,
@@ -163,6 +172,8 @@ export default async function DevTodayPage({
     desk: signedOut ? [] : desk,
     cluster,
     reading,
+    feed: signedOut ? feed.slice(0, 10) : feed,
+    moves,
     news,
     sidebar: {
       // Followed flags mirror the desk below: PRIYA and KAI are memberships,
@@ -181,7 +192,11 @@ export default async function DevTodayPage({
   return (
     <InstrumentSheetProvider>
       <div className="mx-auto w-full max-w-[var(--w-wide)] px-5 py-8">
-        <TodayPage data={data} faceFixture={faceFixture} />
+        <TodayPage
+          data={data}
+          faceFixture={faceFixture}
+          etf={<TodayEtf etf={fixtureStoaEtf({ showcase: false })} dateLabel={todayDateLabel(data.dateISO)} />}
+        />
       </div>
     </InstrumentSheetProvider>
   );
