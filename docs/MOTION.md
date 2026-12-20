@@ -71,7 +71,9 @@ the UI/UX Pro Max audit workflow, and a safe-usage protocol for 21st.dev Magic M
     and always inside `@media (prefers-reduced-motion: no-preference)` so reduced motion collapses
     it to nothing. Editorial and marketing surfaces only (the landing, a report's long read);
     never Studio, Compose, nav, sidebars, feeds or lists. Reference implementation:
-    `.landing-reveal` in `src/app/globals.css`.
+    `.landing-reveal` in `src/app/globals.css`. **One named feed exception:** Today's posts
+    (`.today-reveal`, Bar's decision of 2026-12-20, the Substack-style Today), same pattern and
+    same limits; it is not a precedent for the Feed or any other list.
 
 ### A.3 Component-by-component
 

@@ -141,6 +141,14 @@ export interface TodayPagePayload {
   cluster: { label: string; items: TodayItem[] } | null;
   /** Written pieces, ranked. */
   reading: TodayItem[];
+  /**
+   * The feed: every publication Today has, best first, for the masonry under
+   * the Stoa ETF. Signed in, what fits the reader leads; the rest follows by
+   * velocity with the lean towards a ready clip.
+   */
+  feed: TodayItem[];
+  /** Today's move in percent for every ticker in the feed that has a quote. */
+  moves: Record<string, number>;
   news: NewsItem[];
   sidebar: TodaySidebarPayload;
 }
