@@ -1,6 +1,6 @@
 import "server-only";
 
-import { listTickerRows } from "@/lib/db/tickers";
+import { listSectorPeers, listTickerRows } from "@/lib/db/tickers";
 import { getProfilesByIds } from "@/lib/db/profiles";
 import { UNIVERSE } from "@/lib/universe";
 import { MARKET_SECTORS, MARKET_THEMES } from "@/lib/markets/themes";
@@ -9,6 +9,7 @@ import { CURATED_ETFS, ETF_BAND_SIZE } from "@/lib/markets/etfs";
 import { getQuotesBatch } from "@/lib/engine/market";
 import { callActivity, coverageAllTime, coverageWindow, firstCallsRecent } from "@/lib/markets/coverage";
 import { cachedPage } from "@/lib/cache/page";
+import { SECTOR_LEADERS, sectorChange } from "@/lib/markets/sector-change";
 import type { Quote } from "@/lib/engine/market/types";
 import type {
   CoveredRow,
@@ -193,14 +194,26 @@ async function buildSectors(coverageAll: Map<string, number>): Promise<SectorTil
     counts.set(sector, (counts.get(sector) ?? 0) + count);
   }
 
-  // A sector tile carries Stoa coverage only. A sector-level day change needs
-  // constituent day changes weighted into an index, which the quote path does
-  // not provide; the tile no longer reserves a slot for one.
-  return MARKET_SECTORS.map((name) => ({
+  // Each tile also carries its five biggest companies by market value. Their
+  // day changes are laid on later with the other quotes, and the tile's own
+  // change is weighted from them (see sectorChange).
+  const leaders = await Promise.all(
+    MARKET_SECTORS.map((name) => listSectorPeers(name, "", SECTOR_LEADERS).catch(() => [])),
+  );
+  return MARKET_SECTORS.map((name, i) => ({
     name,
     publications: counts.get(name) ?? 0,
+    leaders: leaders[i].map((r) => ({
+      symbol: r.symbol.toUpperCase(),
+      company: r.name,
+      marketCap: r.market_cap ?? null,
+      changePercent: null,
+      publications: coverageAll.get(r.symbol.toUpperCase()) ?? 0,
+    })),
+    changePercent: null,
   }));
 }
+
 
 /** Notable listed names carrying no Stoa coverage at all. */
 async function buildUncovered(
@@ -296,7 +309,7 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
 
   const mostCovered = [...coverageAll.entries()].sort((a, b) => b[1] - a[1]).slice(0, TAPE_COVERED).map(([s]) => s.toUpperCase());
 
-  const [themesRaw, coveredRaw, newlyCoveredRaw, sectors, uncoveredRaw] = await Promise.all([
+  const [themesRaw, coveredRaw, newlyCoveredRaw, sectorsRaw, uncoveredRaw] = await Promise.all([
     buildThemes(coverageWeek, coverageLastWeek),
     buildCovered(coverageAll, coverageWeek, activity, 6),
     buildNewlyCovered(4),
@@ -309,6 +322,7 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
     ...coveredRaw.map((r) => r.symbol),
     ...newlyCoveredRaw.map((r) => r.symbol),
     ...uncoveredRaw.map((r) => r.symbol),
+    ...sectorsRaw.flatMap((t) => t.leaders.map((l) => l.symbol)),
   ].filter((s) => !knownQuotes.has(s.toUpperCase()));
   const extraQuotes = extraSymbols.length
     ? await getQuotesBatch(extraSymbols, { fetchBenchmark: false }).catch(() => new Map<string, Quote>())
@@ -319,6 +333,13 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
   const covered = applyQuotes(coveredRaw, quotes);
   const newlyCovered = applyQuotes(newlyCoveredRaw, quotes);
   const uncovered = applyQuotes(uncoveredRaw, quotes);
+  const sectors = sectorsRaw.map((t) => {
+    const leaders = t.leaders.map((l) => ({
+      ...l,
+      changePercent: quotes.get(l.symbol)?.changePercent ?? null,
+    }));
+    return { ...t, leaders, changePercent: sectorChange(leaders) };
+  });
 
   const tape = tapeFrom(quotes, mostCovered);
 
