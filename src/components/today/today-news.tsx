@@ -9,7 +9,7 @@ function newsTime(iso: string): string {
 
 /**
  * Wire headlines as a band, the Markets page's shape. Today draws the same
- * headlines as its own band (`NewsBand` in today-sections.tsx).
+ * headlines as a block in its feed (`NewsBlock` in today-blocks.tsx).
  */
 export function TodayNews({
   items,
