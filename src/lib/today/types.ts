@@ -1,5 +1,4 @@
 import type { AccessType, ContentType, Direction } from "@/lib/types";
-import type { NewsItem } from "@/lib/market/types";
 
 /** Byline identity, shared by every band. */
 export interface TodayAnalyst {
@@ -52,27 +51,21 @@ export interface TodayItem {
   sector?: string | null;
 }
 
-export interface TodayTicker {
-  symbol: string;
-  company: string | null;
-  price: number | null;
-  changePercent?: number | null;
-  publicationsToday: number;
-}
-
 /* ------------------------------------------------------------------ *
  * The Today front page (the /home rebuild)
  * ------------------------------------------------------------------ */
 
 export type StageMarker = "NEW" | "TRENDING" | null;
 
-/** A creator row in the sidebar: avatar and name only, never a number. */
+/** An analyst in the "worth following" block: face, name and beat, never a number. */
 export interface TodayCreatorRow {
   /** profiles.id, needed to follow from the row. */
   id: string;
   handle: string;
   displayName: string;
   avatarUrl: string | null;
+  /** Their beat: the specialty they set, else nothing. */
+  beat: string | null;
   marker: StageMarker;
   /**
    * The reader already follows or is a member of this analyst (or is this
@@ -81,28 +74,36 @@ export interface TodayCreatorRow {
   followed: boolean;
 }
 
-/** A ticker row in the sidebar: chip, price, day-change slot. */
+/** A name in the "everyone is covering" block: ticker, company, price and day move. */
 export interface TodayTickerRow {
   symbol: string;
+  company: string | null;
   price: number | null;
   /** Null when the provider did not carry it; the slot stays reserved. */
   changePercent: number | null;
   publications: number;
 }
 
-export interface TodaySidebarPayload {
-  trendingCreators: TodayCreatorRow[];
-  popularCreators: TodayCreatorRow[];
-  trendingTickers: TodayTickerRow[];
-  popularTickers: TodayTickerRow[];
-  memberships: TodayCreatorRow[];
-  following: TodayCreatorRow[];
-  signedIn: boolean;
+/** A sector in the "something new" block: how many pieces it got today and who wrote them. */
+export interface TodaySectorTile {
+  name: string;
+  fresh: number;
+  faces: TodayAnalyst[];
 }
 
-/** A Your Desk card: the item plus how the reader knows the analyst, when they do. */
-export interface TodayDeskItem extends TodayItem {
-  relationship?: "member" | "following";
+/**
+ * The suggestion blocks folded into the feed. Each list is already cut to its
+ * block; a block with fewer than four tiles is not drawn.
+ */
+export interface TodayBlocks {
+  /** Analysts the reader does not follow yet, trending first. */
+  creators: TodayCreatorRow[];
+  /** Sectors with something published in the last 24 hours, busiest first. */
+  sectors: TodaySectorTile[];
+  /** Clips picking up fast: trending first, ready posters only. */
+  trending: TodayItem[];
+  /** The names with the most coverage on Stoa. */
+  tickers: TodayTickerRow[];
 }
 
 /** A face in the row of people posting: who, their beat, and when they last posted. */
@@ -112,43 +113,32 @@ export interface TodayFace extends TodayAnalyst {
 }
 
 /**
- * The front page, top to bottom: the lead, the faces of the people posting,
- * four clips worth a minute, then the reader's desk, the lead's theme, the
- * written pieces and the wire. Every list is already cut to its slot and may
- * be empty; an empty band is not drawn.
+ * The front page: the posts for the masonry under the Stoa ETF, the faces of
+ * the people posting and the suggestion blocks that sit between the posts.
+ * Every list is already cut to its slot and may be empty.
  */
 export interface TodayPagePayload {
   /** The New York calendar day the page is for. */
   dateISO: string;
-  /** Publications in the last 24 hours, for the dateline. */
+  /** Publications in the last 24 hours. */
   publishedToday: number;
   personalized: boolean;
-  /** The day's strongest publication, whatever its form. */
-  lead: TodayItem | null;
+  signedIn: boolean;
   /**
    * Analysts who posted in the last 24 hours, newest first. On a quiet day,
    * when nobody has, the most recent posters instead, and `today` is false so
    * the heading does not claim today. Signed in, narrowed to the analysts,
    * tickers and sectors the reader follows when any of them has posted.
-   * Empty for a signed-out reader: the row is part of the personal page.
+   * Empty for a signed-out reader: the block is part of the personal page.
    */
   faces: { today: boolean; people: TodayFace[] };
-  /** Up to four publications with a ready clip; signed in, those that fit the reader first. */
-  minute: TodayItem[];
-  /** Written work fitted to a signed-in reader; empty when nothing fits, and signed out. */
-  desk: TodayDeskItem[];
-  /** More on the lead's ticker, sector or theme; null when nothing shares it. */
-  cluster: { label: string; items: TodayItem[] } | null;
-  /** Written pieces, ranked. */
-  reading: TodayItem[];
   /**
-   * The feed: every publication Today has, best first, for the masonry under
-   * the Stoa ETF. Signed in, what fits the reader leads; the rest follows by
-   * velocity with the lean towards a ready clip.
+   * The feed: every publication Today has, best first. Signed in, what fits
+   * the reader leads; the rest follows by velocity with the lean towards a
+   * ready clip.
    */
   feed: TodayItem[];
   /** Today's move in percent for every ticker in the feed that has a quote. */
   moves: Record<string, number>;
-  news: NewsItem[];
-  sidebar: TodaySidebarPayload;
+  blocks: TodayBlocks;
 }

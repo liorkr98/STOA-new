@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { Avatar } from "@/components/ui/avatar";
+import { MIN_TILES, TodayBlock } from "@/components/today/today-blocks";
 import { cn } from "@/lib/design/cn";
 import { loadFaceStories } from "@/app/actions/today";
 import { postFeedComment } from "@/app/actions/feed";
@@ -158,12 +159,25 @@ export function TodayFaces({
     setOpen(null);
   }, [open]);
 
-  if (people.length === 0) return null;
-  const title = today ? "Posting today" : "Recently posted";
+  if (people.length < MIN_TILES) return null;
   return (
-    <section aria-label={title} className={className}>
-      <h2 className="t-headline text-text">{title}</h2>
-      <ul className="scroll-bare -mx-5 mt-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 pt-1.5 md:mx-0 md:flex-wrap md:gap-x-5 md:gap-y-6 md:overflow-visible md:px-0">
+    <TodayBlock
+      label={today ? "Who is posting today" : "Recently posted"}
+      title={
+        today ? (
+          <>
+            Who is <span className="text-coral">posting</span> today
+          </>
+        ) : (
+          <>
+            Recently <span className="text-coral">posted</span>
+          </>
+        )
+      }
+      note="Tap a face to watch their latest, one after another"
+      className={className}
+    >
+      <ul className="scroll-bare -mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 pt-1.5 md:mx-0 md:flex-wrap md:gap-x-5 md:gap-y-6 md:overflow-visible md:px-0">
         {people.map((p, i) => {
           const posted = Date.parse(p.lastPublishedAt);
           const fresh = since != null && posted > since && posted > (watched[p.id] ?? 0);
@@ -210,6 +224,6 @@ export function TodayFaces({
             document.body,
           )
         : null}
-    </section>
+    </TodayBlock>
   );
 }

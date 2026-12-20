@@ -2824,21 +2824,11 @@ body {
 
 /* ------------------------------------------------------------------ *
  * Today (/home), Direction B. Layout lives in the components; these are
- * the few things a utility cannot say: the frame, the band spacing, the
- * play disc and duration drawn on a picture, and the fresh-post ring.
+ * the few things a utility cannot say: the frame, the play disc and
+ * duration drawn on a picture, and the fresh-post ring.
  * ------------------------------------------------------------------ */
 
-/* Bands part by space alone: no rules between them. */
-.today-band {
-  margin-top: 56px;
-}
-@media (min-width: 768px) {
-  .today-band {
-    margin-top: 72px;
-  }
-}
-
-/* The lead's play control. White in both themes: it sits on a picture. */
+/* A play control on a picture (the analyst profile). White in both themes. */
 .today-play {
   position: absolute;
   right: 18px;
@@ -2910,7 +2900,7 @@ body {
   border-radius: var(--r-panel);
 }
 
-/* The ETF's headline: display size on a desktop, headline size on a phone. */
+/* The ETF's headline: the move, at headline size. */
 .today-etf-h {
   font-family: var(--font-display);
   font-weight: 800;
@@ -3020,3 +3010,28 @@ body {
     transform: none;
   }
 }
+
+/* A trending clip tile: the picture, a shade for the words, the coral Play. */
+.today-trend-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(16, 20, 24, 0.82) 0%, rgba(16, 20, 24, 0) 55%);
+}
+.today-trend-play {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.today-trend-caption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.today-trend-meta {
+  color: #c9ced4;
+}
+

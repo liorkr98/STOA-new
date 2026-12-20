@@ -35,11 +35,10 @@ import type {
   StageMarker,
   TodayAnalyst,
   TodayCreatorRow,
-  TodayDeskItem,
   TodayFace,
   TodayItem,
   TodayPagePayload,
-  TodaySidebarPayload,
+  TodaySectorTile,
   TodayTickerRow,
 } from "@/lib/today/types";
 import { stanceChips } from "@/lib/db/publication-row";
@@ -127,7 +126,15 @@ function creatorSample(profile: Profile, publications: number): AttentionSample 
 }
 
 function creatorRow(p: Profile, marker: StageMarker, followed: boolean): TodayCreatorRow {
-  return { id: p.id, handle: p.handle, displayName: p.display_name, avatarUrl: p.avatar_url, marker, followed };
+  return {
+    id: p.id,
+    handle: p.handle,
+    displayName: p.display_name,
+    avatarUrl: p.avatar_url,
+    beat: p.profile_config?.specialty?.trim() || null,
+    marker,
+    followed,
+  };
 }
 
 /**
@@ -184,8 +191,7 @@ function fitted(candidates: TodayItem[], fit: Fit): TodayItem[] {
 
 /**
  * Builds the whole Today front page. Signed-out readers get the platform-wide
- * issue: no faces, no desk, the general clips, and the rail's "Your" lists
- * asking them to sign in.
+ * issue: no faces, the general feed and the general suggestions.
  */
 export async function buildTodayPage(userId: string | null): Promise<TodayPagePayload> {
   if (!userId) return cachedPage("today-public:signed-out-viewing", 20, () => assembleTodayPage(null));
@@ -219,8 +225,8 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     .slice(0, 8)
     .map(([s]) => s.toUpperCase());
 
-  // Sidebar prices are the only consumer of quotes. Start them now so they
-  // overlap the rest of the page instead of holding the lead at the end.
+  // Quotes feed the post tags and the covered names. Start them now so they
+  // overlap the rest of the page instead of holding it at the end.
   const quoteSamples = new Map(pool.map((r) => [r.id, sampleFor(r)]));
   const tickerTrend = new Map<string, number>();
   const tickerPubs = new Map<string, number>();
@@ -246,7 +252,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
       listPublishedByTickers([...viewer.watchlistTickers], 30),
       getReportsByIds(historyIds.slice(0, 80)),
       getProfilesByIds(deskAuthorIds),
-      poolSymbols.length ? listTickerRows(poolSymbols) : Promise.resolve([]),
+      listTickerRows([...new Set([...poolSymbols, ...popularSyms])]),
       reportIdsWithCards(pool.map((r) => r.id), { sessionless: userId === null }),
       listPendingClipsForReports(pool.map((r) => r.id).filter((id) => !clipsByReport.has(id))),
     ]);
@@ -327,67 +333,8 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     .map((r) => ({ r, score: preferVideo(trendingScore(pubSamples.get(r.id)!, now), hasClip(r.id)) }))
     .sort((a, b) => b.score - a.score || Date.parse(b.r.published_at ?? b.r.created_at) - Date.parse(a.r.published_at ?? a.r.created_at))
     .map((x) => x.r);
-  const leadReport = ranked.find((r) => items.has(r.id)) ?? null;
-  const lead = leadReport ? items.get(leadReport.id) ?? null : null;
-  const used = new Set<string>(lead ? [lead.reportId] : []);
-
-  const remaining = () =>
-    ranked.filter((r) => !used.has(r.id) && items.has(r.id)).map((r) => items.get(r.id)!);
-  const take = (list: TodayItem[]) => {
-    for (const it of list) used.add(it.reportId);
-    return list;
-  };
-
-  // Four clips worth a minute: ready clips only, so every tile is a real
-  // poster. A clip still processing waits for tomorrow's page rather than
-  // taking a tile with nothing to show. Signed in, the clips that fit the
-  // reader come first and the general ones fill whatever is left.
-  const ready = (it: TodayItem) => Boolean(it.thumb && !it.thumb.processing);
-  const minuteOwn = userId
-    ? fitted([...own.values()].filter((it) => ready(it) && !used.has(it.reportId)), fit).slice(0, 4)
-    : [];
-  const minuteOwnIds = new Set(minuteOwn.map((it) => it.reportId));
-  const minute = take([
-    ...minuteOwn,
-    ...remaining().filter((it) => ready(it) && !minuteOwnIds.has(it.reportId)),
-  ].slice(0, 4));
-
-  // Your desk: the reader's shelf of written work, fitted the same way as the
-  // clips above. Nothing fits, nothing drawn: Worth reading is the general shelf.
-  const memberSet = new Set(subscribedIds);
-  const desk: TodayDeskItem[] = userId
-    ? take(
-        fitted([...own.values()].filter((it) => it.type !== "video" && !used.has(it.reportId)), fit).slice(0, 6),
-      ).map((it) => ({
-        ...it,
-        relationship: memberSet.has(it.author.id) ? "member" : deskAuthorIds.includes(it.author.id) ? "following" : undefined,
-      }))
-    : [];
-
-  // The lead's theme: coverage on the same name, then the same sector, then
-  // the same theme. Only real kin; the band is not padded with anything else.
-  const cluster = (() => {
-    if (!lead) return null;
-    const label = lead.ticker ?? lead.sector ?? lead.themeTag ?? null;
-    if (!label) return null;
-    const kin = remaining().filter(
-      (it) =>
-        (lead.ticker != null && it.ticker === lead.ticker) ||
-        (lead.sector != null && it.sector === lead.sector) ||
-        (lead.themeTag != null && it.themeTag === lead.themeTag),
-    );
-    if (kin.length === 0) return null;
-    return { label: lead.sector ?? lead.themeTag ?? label, items: take(kin.slice(0, 3)) };
-  })();
-
-  // Written pieces: the route onto Today for a thesis that is not the lead.
-  // Pieces without a clip first, since the clips have their own band above.
-  const rest = remaining();
-  const reading = take([...rest.filter((it) => !it.thumb), ...rest.filter((it) => it.thumb)].slice(0, 4));
-
   // The feed: what fits a signed-in reader first, then everything else by
-  // the same ranking as the lead. Nothing is left out for having been used
-  // by a band above; the feed is the page.
+  // the same ranking.
   const feedOwn = userId ? fitted([...own.values()], fit).slice(0, 12) : [];
   const feedIds = new Set<string>();
   const feed: TodayItem[] = [];
@@ -426,23 +373,54 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     if (faces.length >= 16) break;
   }
 
-  // Sidebar lists. Every creator row says whether the reader already follows
-  // or pays the analyst, so the same row shows Follow in Trending or Popular
-  // and nothing at all once followed; the reader's own row never offers it.
+  // Analysts worth following: whoever is gaining fast, then the most
+  // followed, leaving out anyone the reader already follows or pays and the
+  // reader themselves.
   const known = new Set(deskAuthorIds);
-  const rowFor = (p: Profile) => creatorRow(p, markerByAuthor.get(p.id) ?? null, known.has(p.id) || p.id === userId);
   const authorTrend = new Map<string, number>();
   for (const r of pool) {
     const s = trendingScore(pubSamples.get(r.id)!, now);
     if (s > 0) authorTrend.set(r.author_id, (authorTrend.get(r.author_id) ?? 0) + s);
   }
-  const trendingCreators = [...authorTrend.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id]) => authorPool.get(id))
-    .filter((p): p is Profile => Boolean(p))
-    .slice(0, 8)
-    .map(rowFor);
-  const popularCreators = analysts.slice(0, 8).map(rowFor);
+  const creatorIds = [
+    ...[...authorTrend.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id),
+    ...analysts.map((p) => p.id),
+  ];
+  const creators: TodayCreatorRow[] = [];
+  for (const id of new Set(creatorIds)) {
+    const p = authorPool.get(id);
+    if (!p || known.has(id) || id === userId) continue;
+    creators.push(creatorRow(p, markerByAuthor.get(id) ?? null, false));
+    if (creators.length >= 6) break;
+  }
+
+  // Sectors with something new: what each sector got in the last 24 hours,
+  // busiest first, with the faces of who wrote it.
+  const sectorMap = new Map<string, { fresh: number; faces: Map<string, TodayAnalyst> }>();
+  for (const r of pool) {
+    if (Date.parse(r.published_at ?? r.created_at) < windowStart) continue;
+    const it = items.get(r.id);
+    const name = it?.sector ?? null;
+    if (!it || !name) continue;
+    const entry = sectorMap.get(name) ?? { fresh: 0, faces: new Map() };
+    entry.fresh += 1;
+    if (!entry.faces.has(it.author.id)) entry.faces.set(it.author.id, it.author);
+    sectorMap.set(name, entry);
+  }
+  const sectors: TodaySectorTile[] = [...sectorMap.entries()]
+    .sort((a, b) => b[1].fresh - a[1].fresh || a[0].localeCompare(b[0]))
+    .slice(0, 6)
+    .map(([name, e]) => ({ name, fresh: e.fresh, faces: [...e.faces.values()].slice(0, 3) }));
+
+  // Clips picking up fast: the trending ones first, then the strongest by the
+  // feed's ranking. Ready posters only.
+  const clipRanked = ranked
+    .map((r) => items.get(r.id))
+    .filter((it): it is TodayItem => Boolean(it && it.thumb && !it.thumb.processing));
+  const trending = [
+    ...clipRanked.filter((it) => it.stageMarker === "TRENDING"),
+    ...clipRanked.filter((it) => it.stageMarker !== "TRENDING"),
+  ].slice(0, 4);
 
   const quotes = await quotesPromise;
   const moves: Record<string, number> = {};
@@ -451,36 +429,28 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     const pct = sym ? quotes.get(sym)?.changePercent : null;
     if (sym && typeof pct === "number" && Number.isFinite(pct)) moves[sym] = pct;
   }
+  const companyBySymbol = new Map(poolTickerRows.map((row) => [row.symbol.toUpperCase(), row.name] as const));
   const tickerRow = (symbol: string): TodayTickerRow => ({
     symbol,
+    company: companyBySymbol.get(symbol) ?? null,
     price: quotes.get(symbol)?.price ?? null,
     changePercent: quotes.get(symbol)?.changePercent ?? null,
     publications: coverage[symbol] ?? tickerPubs.get(symbol) ?? 0,
   });
 
-  const sidebar: TodaySidebarPayload = {
-    trendingCreators,
-    popularCreators,
-    trendingTickers: trendingSyms.map(tickerRow),
-    popularTickers: popularSyms.map(tickerRow),
-    memberships: deskProfiles.filter((p) => memberSet.has(p.id)).map(rowFor),
-    following: deskProfiles.filter((p) => !memberSet.has(p.id)).map(rowFor),
-    signedIn: Boolean(userId),
-  };
-
   return {
     dateISO,
     publishedToday,
     personalized: Boolean(userId),
-    lead,
+    signedIn: Boolean(userId),
     faces: { today: postedToday, people: faces },
-    minute,
-    desk,
-    cluster,
-    reading,
     feed,
     moves,
-    news: [],
-    sidebar,
+    blocks: {
+      creators,
+      sectors,
+      trending,
+      tickers: popularSyms.slice(0, 6).map(tickerRow),
+    },
   };
 }
