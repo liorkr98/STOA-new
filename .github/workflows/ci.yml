@@ -55,6 +55,9 @@ jobs:
         env:
           FEATURE_INTEREST_CART: "on"
 
+      - name: Markets session tests
+        run: npm run test:markets
+
       - name: Interest Cart tests (flag on)
         run: npm run test:cart
 

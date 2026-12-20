@@ -1951,6 +1951,29 @@ instrument does not, because Stoa claims to track it.
 
 ---
 
+### 6.12 Markets, the livelier page (2026-12-20, built in steps)
+
+Bar approved a livelier `/markets` in a design preview (the "Stoa Markets: livelier page preview"
+canvas). It is built one step at a time; this section grows with each step.
+
+**Step 1: quick wins.**
+
+- **Session line.** Beside the date (sentence case, no capitals), `<MarketSessionLabel>` says
+  "US market open · closes in 2h 14m", or "closed · opens in 45m", or "closed · opens Monday,
+  9:30 New York time". It is worked out in the browser from the exchange calendar in
+  `src/lib/markets/session.ts` (holidays and 13:00 early closes, tested by `npm run
+  test:markets`), so it needs no data call. Extend the holiday lists each year. The dot is coral
+  while the market is open, the live thing on the page, and grey while it is shut. It does not
+  pulse.
+- **Tape explainers.** On the Markets tape (`explain` on `<MarketTape>`, now a client component in
+  `market-tape.tsx`), pointing at or focusing an index, commodity, rate or bitcoin opens one plain
+  sentence on what that number measures (`src/lib/markets/tape-glossary.ts`), with today's level.
+  A click still opens the instrument's page. The first note grows from its corner; moving to the
+  next item swaps it with no animation. Education only: never a view on where it goes.
+- **No empty furniture.** A theme with no listed names is left off the band (it keeps its own
+  page), a theme with no publications this week or last drops the "0 Stoa publications" line, and
+  a covered row says "2 new" only when there is something new.
+
 ### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
 
 A showcase index built from creators' stances (the one exception to "never aggregate", see

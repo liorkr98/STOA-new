@@ -1957,6 +1957,57 @@ body {
   color: var(--text-mute);
 }
 
+/* The tape's one-sentence explainer: a floating note under the tape, opened by
+ * pointing at an index, commodity or rate. First open grows from its corner;
+ * moving to the next item swaps it instantly (the reader is scanning). */
+.markets-tape-wrap {
+  position: relative;
+}
+.markets-tape-note {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  max-width: 34rem;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-card);
+  white-space: normal;
+}
+@keyframes markets-tape-note-in {
+  from { opacity: 0; transform: scale(0.97); }
+}
+.markets-tape-note-enter {
+  transform-origin: top left;
+  animation: markets-tape-note-in var(--dur-2) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .markets-tape-note-enter {
+    animation: none;
+  }
+}
+
+/* The market's session, beside the date: a coral dot while it is open (the
+ * live thing on the page), a grey one while it is shut. */
+.markets-session {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  color: var(--text);
+}
+.markets-session-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+.markets-session-dot.is-open {
+  background: var(--coral);
+}
+
 /* ---- themes: the hero band, most visual weight ---- */
 
 .markets-theme-grid {
