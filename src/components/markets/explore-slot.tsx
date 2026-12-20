@@ -21,7 +21,7 @@ export async function ExploreSlot() {
     <>
       <MarketTape quotes={explore.tape} still explain />
       <SectorGlance sectors={explore.sectors} />
-      <MarketMovers rows={explore.movers} />
+      <MarketMovers rows={explore.movers} videos={explore.videos} />
       <ThemeSpotlight themes={explore.themes} />
       <ExploreCovered rows={explore.covered} />
       <ExploreNewlyCovered rows={explore.newlyCovered} />

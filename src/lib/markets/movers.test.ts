@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coveredBefore, periodStart, rankMovers } from "./movers";
+import { coveredBefore, periodStart, rankMovers, videosFor } from "./movers";
 import type { CoverNote } from "./types";
 
 test("rankMovers splits risers from fallers, biggest first, and skips unknowns", () => {
@@ -52,4 +52,13 @@ test("coveredBefore keeps each creator once, only before the move, newest first"
 test("periodStart counts back from now", () => {
   const now = Date.parse("2026-12-20T12:00:00Z");
   assert.equal(new Date(periodStart("1W", now)).toISOString(), "2026-12-13T12:00:00.000Z");
+});
+
+test("videosFor follows the names' order and skips names without a video", () => {
+  const vids = [{ ticker: "MU" }, { ticker: "nvda" }, { ticker: "KO" }];
+  assert.deepEqual(
+    videosFor(vids, ["NVDA", "TSLA", "MU"], 4).map((v) => v.ticker),
+    ["nvda", "MU"],
+  );
+  assert.equal(videosFor(vids, ["NVDA", "MU"], 1).length, 1);
 });

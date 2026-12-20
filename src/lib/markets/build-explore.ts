@@ -3,6 +3,9 @@ import "server-only";
 import { listSectorPeers, listTickerRows } from "@/lib/db/tickers";
 import { getProfilesByIds } from "@/lib/db/profiles";
 import { listCoverageOnTickers } from "@/lib/db/reports";
+import { listReadyClipsForReports } from "@/lib/db/video-clips";
+import { reportsToPublications } from "@/lib/feed/build-publications";
+import type { Report } from "@/lib/types";
 import { UNIVERSE } from "@/lib/universe";
 import { MARKET_SECTORS, MARKET_THEMES } from "@/lib/markets/themes";
 import { isMacroSymbol } from "@/lib/markets/instruments";
@@ -18,6 +21,7 @@ import type {
   EtfBandRow,
   ExplorePayload,
   MarketRow,
+  MarketVideo,
   MoverRow,
   NewlyCoveredRow,
   SectorTile,
@@ -345,7 +349,7 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
   });
 
   const tape = tapeFrom(quotes, mostCovered);
-  const movers = await buildMoverPool(quotes, [
+  const { movers, videos } = await buildMoverPool(quotes, [
     ...themes.flatMap((t) => t.constituents),
     ...covered,
     ...newlyCovered,
@@ -365,8 +369,11 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
     .sort((a, b) => b.publications - a.publications)
     .slice(0, ETF_BAND_SIZE);
 
-  return { tape, themes, covered, newlyCovered, sectors, uncovered, etfs, movers };
+  return { tape, themes, covered, newlyCovered, sectors, uncovered, etfs, movers, videos };
 }
+
+/** How many name videos the Markets payload carries at most. */
+const MAX_VIDEOS = 24;
 
 /** How far back "covered before the move" looks: the longest period, and a margin. */
 const COVER_LOOKBACK_MS = 400 * 86_400_000;
@@ -375,13 +382,13 @@ const COVER_LOOKBACK_MS = 400 * 86_400_000;
  * The names the biggest winners and losers are picked from: every stock the
  * page lists (the biggest companies of each sector, covered, newly covered,
  * uncovered and theme names), each with its Stoa publications over the past
- * year and a bit. The ranking itself happens in the browser, under the time
- * switch.
+ * year and a bit, and the newest Stoa video on each of them that has a ready
+ * clip. The ranking itself happens in the browser, under the time switch.
  */
 async function buildMoverPool(
   quotes: Map<string, Quote>,
   rows: { symbol: string; company: string }[],
-): Promise<MoverRow[]> {
+): Promise<{ movers: MoverRow[]; videos: MarketVideo[] }> {
   const pool = new Map<string, { symbol: string; company: string }>();
   for (const r of rows) {
     const symbol = r.symbol.toUpperCase();
@@ -405,7 +412,7 @@ async function buildMoverPool(
     });
     covers.set(r.ticker.toUpperCase(), list);
   }
-  return [...pool.values()].map((p) => {
+  const movers = [...pool.values()].map((p) => {
     const q = quotes.get(p.symbol);
     return {
       symbol: p.symbol,
@@ -415,4 +422,30 @@ async function buildMoverPool(
       covers: covers.get(p.symbol) ?? [],
     };
   });
+  return { movers, videos: await newestVideos(reports) };
+}
+
+/** The newest video with a ready clip on each name, newest first. */
+async function newestVideos(reports: Report[]): Promise<MarketVideo[]> {
+  const byTicker = new Map<string, Report>();
+  for (const r of reports) {
+    const t = r.ticker?.toUpperCase();
+    if (r.type !== "video" || !t || byTicker.has(t)) continue;
+    byTicker.set(t, r);
+  }
+  const picked = [...byTicker.values()].slice(0, MAX_VIDEOS * 2);
+  const clips = await listReadyClipsForReports(picked.map((r) => r.id)).catch(() => new Map());
+  const pubs = await reportsToPublications(
+    picked.filter((r) => clips.has(r.id)),
+    clips,
+  ).catch(() => []);
+  return pubs.slice(0, MAX_VIDEOS).map((p) => ({
+    reportId: p.id,
+    ticker: (p.ticker ?? "").toUpperCase(),
+    headline: p.headline,
+    thumbnailUrl: p.thumbnailUrl,
+    durationSeconds: p.durationSeconds,
+    analyst: { id: p.analyst.id, displayName: p.analyst.displayName },
+    publishedAt: p.publishedAt,
+  }));
 }

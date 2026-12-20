@@ -53,3 +53,9 @@ export function coveredBefore(covers: CoverNote[], start: number): CoverNote[] {
   return out;
 }
 
+
+/** Videos on these names, in the names' order, at most `max`. */
+export function videosFor<T extends { ticker: string }>(videos: T[], tickers: string[], max = 4): T[] {
+  const byTicker = new Map(videos.map((v) => [v.ticker.toUpperCase(), v]));
+  return tickers.flatMap((t) => byTicker.get(t.toUpperCase()) ?? []).slice(0, max);
+}

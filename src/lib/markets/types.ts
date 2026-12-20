@@ -98,6 +98,17 @@ export interface MoverRow {
   covers: CoverNote[];
 }
 
+/** A recent Stoa video on a name the page lists, for "Watch on these names". */
+export interface MarketVideo {
+  reportId: string;
+  ticker: string;
+  headline: string;
+  thumbnailUrl: string | null;
+  durationSeconds: number;
+  analyst: { id: string; displayName: string };
+  publishedAt: string;
+}
+
 export interface ExplorePayload {
   tape: TapeQuote[];
   themes: ThemeCard[];
@@ -107,4 +118,5 @@ export interface ExplorePayload {
   uncovered: MarketRow[];
   etfs: EtfBandRow[];
   movers: MoverRow[];
+  videos: MarketVideo[];
 }

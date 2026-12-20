@@ -11,8 +11,10 @@ import { FollowTicker } from "@/components/markets/follow-control";
 import { useMarketPeriod } from "@/components/markets/market-period";
 import { price } from "@/lib/format";
 import { periodWords } from "@/lib/markets/period";
-import { coveredBefore, periodStart, rankMovers } from "@/lib/markets/movers";
-import type { CoverNote, MoverRow } from "@/lib/markets/types";
+import { coveredBefore, periodStart, rankMovers, videosFor } from "@/lib/markets/movers";
+import type { CoverNote, MarketVideo, MoverRow } from "@/lib/markets/types";
+import { ClipThumb } from "@/components/ui/clip-thumb";
+import { coralPill } from "@/components/ui/chip";
 import type { ContentType } from "@/lib/types";
 
 type Ranked = MoverRow & { change: number | null; before: CoverNote[] };
@@ -37,9 +39,10 @@ function dateLabel(iso: string): string {
  * The biggest winners and losers over the page's period, in two columns.
  * Each row says how many creators covered the name before the move; pointing
  * at a row lists them all, any stance, with the date. Stoa never marks who
- * was right: grading is retired.
+ * was right: grading is retired. Under them, the newest Stoa video on any of
+ * those names.
  */
-export function MarketMovers({ rows }: { rows: MoverRow[] }) {
+export function MarketMovers({ rows, videos = [] }: { rows: MoverRow[]; videos?: MarketVideo[] }) {
   const live = useMarketPeriod();
   const period = live?.period ?? "1D";
   const moves = live?.moves ?? null;
@@ -55,6 +58,7 @@ export function MarketMovers({ rows }: { rows: MoverRow[] }) {
   if (winners.length === 0 && losers.length === 0) return null;
 
   const all = [...winners, ...losers];
+  const watch = videosFor(videos, all.map((r) => r.symbol));
   const current = all.find((r) => r.symbol === focus) ?? all[0];
 
   return (
@@ -71,6 +75,7 @@ export function MarketMovers({ rows }: { rows: MoverRow[] }) {
           <MoverPanel row={current} words={periodWords(period)} />
         </aside>
       </div>
+      {watch.length > 0 && <WatchStrip videos={watch} />}
     </Band>
   );
 }
@@ -164,5 +169,37 @@ function MoverPanel({ row, words }: { row: Ranked; words: string }) {
         </Link>
       </div>
     </>
+  );
+}
+
+function duration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** "Watch on these names": the newest Stoa video on each winner or loser that has one. */
+function WatchStrip({ videos }: { videos: MarketVideo[] }) {
+  return (
+    <div className="mt-8">
+      <h3 className="text-body font-semibold text-text">Watch on these names</h3>
+      <ul className="markets-watch">
+        {videos.map((v) => (
+          <li key={v.reportId}>
+            <Link href={`/report/${v.reportId}`} className="markets-watch-tile focus-ring">
+              <span className="markets-watch-thumb">
+                <ClipThumb src={v.thumbnailUrl} seed={v.analyst.id} />
+                {v.durationSeconds > 0 && <span className="markets-watch-time num">{duration(v.durationSeconds)}</span>}
+              </span>
+              <span className="mt-2 flex items-center gap-2">
+                <TickerChip ticker={v.ticker} />
+                <span className="min-w-0 flex-1 truncate text-ticker text-text-mute">{v.analyst.displayName}</span>
+              </span>
+              <span className="markets-watch-headline mb-2">{v.headline}</span>
+              <span className={`${coralPill} mt-auto self-start`}>Watch</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

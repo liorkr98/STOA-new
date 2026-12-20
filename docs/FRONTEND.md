@@ -2049,6 +2049,14 @@ covered it, any stance. It does not mark who was right." This is Bar's neutral c
 back from now (`periodStart`, `coveredBefore` and `rankMovers` in `src/lib/markets/movers.ts`,
 tested). On a phone there is no panel; the row's count line stays.
 
+**Step 6: watch on these names.** Inside the winners and losers block, under the columns, up to
+four tiles with the newest Stoa video on any of the winners or losers that has one, in their
+order (`videosFor`, tested). The Markets payload carries `videos`: the newest video with a ready
+clip on each listed name (`newestVideos` in `build-explore.ts`, through
+`listReadyClipsForReports` and `reportsToPublications`). A tile shows the poster (`ClipThumb`),
+length, ticker, creator and headline, and opens the publication; its one coral pill is Watch.
+The strip hides when none of the names has a video.
+
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
 one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled
