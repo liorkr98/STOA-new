@@ -8,6 +8,7 @@ import { TickerChip } from "@/components/ui/chip";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowSector, FollowTicker } from "@/components/markets/follow-control";
 import { Spark, useMarketPeriod } from "@/components/markets/market-period";
+import { useHoldToPick } from "@/components/markets/sector-hold";
 import { compact } from "@/lib/format";
 import { periodScale, periodWords, type MarketPeriod } from "@/lib/markets/period";
 import { sectorChange } from "@/lib/markets/sector-change";
@@ -133,11 +134,15 @@ function SectorCard({
 }) {
   const active = focus.kind === "sector" && focus.name === sector.name;
   const total = sector.leaders.reduce((a, l) => a + (l.marketCap ?? 0), 0);
+  const { ref: holdRef, handlers: holdHandlers, overlay: holdOverlay } = useHoldToPick(sector.leaders);
   return (
     <div
+      ref={holdRef}
+      {...holdHandlers}
       className={active ? "markets-glance-card is-active" : "markets-glance-card"}
       style={{ background: tint(sector.changePercent, view.scale) }}
     >
+      {holdOverlay}
       <Link
         href={sectorHref(sector.name)}
         className="markets-glance-head focus-ring"

@@ -2274,6 +2274,8 @@ body {
   }
 }
 .markets-glance-card {
+  -webkit-touch-callout: none;
+  user-select: none;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
@@ -2290,6 +2292,64 @@ body {
   gap: 2px;
   padding: var(--space-3) var(--space-4) var(--space-2);
 }
+/* Press and hold on a phone: the sector's companies as bubbles above the finger. */
+.markets-hold {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.markets-hold-bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  animation: markets-hold-pop var(--dur-2) var(--ease-out) both;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.markets-hold-bubble.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  transform: translateY(-8px) scale(1.12);
+}
+.markets-hold-bubble.is-on .markets-glance-ticker {
+  color: var(--paper);
+}
+.markets-hold-label {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--type-ticker);
+  white-space: nowrap;
+}
+@keyframes markets-hold-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markets-hold-bubble {
+    animation: none;
+    transition: none;
+  }
+}
+
 .markets-glance-follow {
   align-self: flex-start;
   margin: 0 var(--space-4) var(--space-3);

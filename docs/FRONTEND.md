@@ -2057,6 +2057,17 @@ clip on each listed name (`newestVideos` in `build-explore.ts`, through
 length, ticker, creator and headline, and opens the publication; its one coral pill is Watch.
 The strip hides when none of the names has a video.
 
+**Step 7: press and hold on a phone.** Bar's idea, like a share sheet's hold-to-pick. On a touch
+screen, a quick tap on a sector card still opens the sector. Holding it for 380ms
+(`HOLD_MS`) dims the page and pops its biggest companies up as bubbles above the finger
+(`useHoldToPick`, `sector-hold.tsx`, a portal on the body); sliding left or right picks one, with a
+short vibration on each change where the phone allows it, and a label with the company and its
+move; letting go opens that company's page. A finger that moves more than 10px before the hold
+is a scroll and cancels it; once holding, the page does not scroll. Native touch listeners
+(non-passive) carry it, since a pointer cancel can arrive mid-gesture. The bubbles grow in once
+and hold still under reduced motion. Layout maths (`bubbleCenters`, `nearestBubble`,
+`src/lib/markets/hold-pick.ts`) are tested. A mouse keeps the hover panel.
+
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
 one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled
