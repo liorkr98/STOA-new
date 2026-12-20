@@ -2103,36 +2103,6 @@ body {
 
 /* ---- sectors ---- */
 
-.markets-sector-grid {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (min-width: 640px) {
-  .markets-sector-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .markets-sector-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.markets-sector {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-inner);
-}
-
-.markets-sector-name {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--type-body);
-  color: var(--text);
-}
-
 /* ---- the market at a glance: sector cards, company strips, a side panel ---- */
 
 .markets-glance {
