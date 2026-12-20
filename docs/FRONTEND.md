@@ -2027,6 +2027,15 @@ says "over the past week". Today keeps the live quote's day change.
 - Helpers in `src/lib/markets/period.ts` (period words, thinning, latest session, line points)
   are tested by `npm run test:markets`.
 
+**Step 4: one theme in the spotlight.** The wall of theme cards is replaced by
+`<ThemeSpotlight>` (`theme-spotlight.tsx`): a row of theme chips (the picked one ink) and one
+theme at a time in a grey well. It shows the theme's move over the page's period with its names
+at equal weight (`basketChange`), a basket line built from their small lines (`basketLine`, each
+name's move from its own start, averaged; prices only, never stances; both tested in
+`period.test.ts`), each name with its own line, price and move, a plain coverage line ("4 Stoa
+publications this week, up from 1 last week") and the block's one coral pill, Open the theme.
+A theme with no listed names stays off the chips and is reachable from See all.
+
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
 one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled

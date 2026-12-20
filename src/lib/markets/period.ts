@@ -61,3 +61,31 @@ export function sparkPoints(values: number[], w: number, h: number, pad = 1.5): 
     .map((v, i) => `${(i * dx).toFixed(1)},${(pad + (1 - (v - min) / span) * (h - pad * 2)).toFixed(1)}`)
     .join(" ");
 }
+
+/**
+ * An equal-weight basket line from its members' lines: each is turned into
+ * its move from its own first point, the lines are aligned at their ends,
+ * and the moves are averaged. Prices only, never stances.
+ */
+export function basketLine(lines: number[][]): number[] {
+  const usable = lines.filter((l) => l.length >= 2 && l[0] !== 0);
+  if (usable.length === 0) return [];
+  const n = Math.min(...usable.map((l) => l.length));
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    let sum = 0;
+    for (const l of usable) {
+      const tail = l.slice(l.length - n);
+      sum += (tail[i] / tail[0] - 1) * 100;
+    }
+    out.push(sum / usable.length);
+  }
+  return out;
+}
+
+/** Equal-weight average of the known moves; null when none is known. */
+export function basketChange(changes: (number | null)[]): number | null {
+  const known = changes.filter((c): c is number => c != null);
+  if (known.length === 0) return null;
+  return known.reduce((a, c) => a + c, 0) / known.length;
+}
