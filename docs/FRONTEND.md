@@ -1974,6 +1974,24 @@ canvas). It is built one step at a time; this section grows with each step.
   page), a theme with no publications this week or last drops the "0 Stoa publications" line, and
   a covered row says "2 new" only when there is something new.
 
+**Step 2: the market at a glance.** The old Sectors band (twelve names and a coverage count) is
+replaced by `<SectorGlance>` (`sector-glance.tsx`), the second band after the tape:
+
+- Twelve sector cards, each washed green or red by how its biggest companies moved today
+  (`colour-mix` of `--up` / `--down` into the surface, stronger the further it moved; price
+  direction only). The card's figure is the market-value-weighted day change of its five
+  biggest companies (`sectorChange`, `src/lib/markets/sector-change.ts`, tested), a read on the
+  leaders rather than a sector index, and the copy says so.
+- Along the bottom of each card, a strip of those five companies (`listSectorPeers`, largest
+  first), each box sized by market value and washed by its own move. Only the wide boxes carry a
+  ticker.
+- Pointing at or focusing a card fills the panel beside the grid with the sector: its move, the
+  names moving it most, its Stoa coverage, Open and Follow. Pointing at a company box shows that
+  company: its move, market value, Stoa coverage, Open and Follow.
+- Every card head opens `/markets/sector/[name]` and every box opens `/markets/[symbol]`.
+- The panel shows from `lg` up and sticks under the nav. On a phone there is no panel and a tap
+  opens the page (step 7 adds press-and-hold to pick a company).
+
 ### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
 
 A showcase index built from creators' stances (the one exception to "never aggregate", see

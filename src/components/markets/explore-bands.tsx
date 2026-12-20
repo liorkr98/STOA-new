@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { Band } from "@/components/ui/band";
 import { DayChange } from "@/components/markets/day-change";
-import { FollowSector, FollowTicker } from "@/components/markets/follow-control";
+import { FollowTicker } from "@/components/markets/follow-control";
 import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
 import type {
@@ -10,7 +10,6 @@ import type {
   CoveredRow,
   MarketRow,
   NewlyCoveredRow,
-  SectorTile,
   ThemeCard,
 } from "@/lib/markets/types";
 import { StanceChip, TickerChip } from "@/components/ui/chip";
@@ -146,36 +145,6 @@ export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
             </Link>
             <StanceChip direction={r.direction} />
             <span className="markets-row-meta num">Covered {sinceLabel(r.coveredAt).replace(/^Just now$/, "just now")}</span>
-          </div>
-        ))}
-      </div>
-    </Band>
-  );
-}
-
-/* ------------------------------------------------------------- sectors --- */
-
-export function ExploreSectors({ sectors }: { sectors: SectorTile[] }) {
-  if (sectors.length === 0) return null;
-  return (
-    <Band title="Sectors" note="The whole market, twelve ways." seeAllHref="/explore">
-      <div className="markets-sector-grid">
-        {sectors.map((s) => (
-          <div key={s.name} className="markets-sector">
-            <Link
-              href={`/markets/sector/${encodeURIComponent(s.name)}`}
-              className="focus-ring flex items-baseline justify-between gap-2 rounded-button"
-            >
-              <span className="markets-sector-name">{s.name}</span>
-            </Link>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="markets-row-meta num">
-                {s.publications === 0
-                  ? "No coverage yet"
-                  : `${s.publications} ${s.publications === 1 ? "publication" : "publications"}`}
-              </span>
-              <FollowSector sector={s.name} />
-            </div>
           </div>
         ))}
       </div>

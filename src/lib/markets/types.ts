@@ -38,9 +38,26 @@ export interface NewlyCoveredRow extends MarketRow {
   reportId: string;
 }
 
+/** One of a sector's biggest companies, for the strip on its card. */
+export interface SectorLeader {
+  symbol: string;
+  company: string;
+  marketCap: number | null;
+  changePercent: number | null;
+  /** Live Stoa publications on this name. */
+  publications: number;
+}
+
 export interface SectorTile {
   name: string;
   publications: number;
+  /** Its biggest companies by market value, largest first (up to five). */
+  leaders: SectorLeader[];
+  /**
+   * Day change of those leaders, weighted by market value. A read on the
+   * sector's biggest names, not a sector index; null when none has a change.
+   */
+  changePercent: number | null;
 }
 
 export interface TapeQuote {
