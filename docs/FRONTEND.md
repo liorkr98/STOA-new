@@ -902,24 +902,25 @@ Logged-out visitors land on the **public** daily Dispatch — same editorial des
 
 Stoa's daily page. **Rebuilt on 2026-12-20 as one breathing feed** from Bar's "Substack way"
 mockup (private Design canvas, page "Substack way"): no lead story and no bands, the Stoa ETF
-block on top and then a single masonry of posts that reveal as they scroll in. The Direction B
-page of 2026-09-27 (lead, Worth your next minute, Your desk, More on, Worth reading) is gone. The
-rest of the rebuild lands in steps: suggestion blocks inside the feed, with the rail, the faces
-and market news folded into them (step 2, Bar's decision: no rail on Today); tapping a post opens
-it over Today (step 3); theses and members-only posts in the feed (step 4). Until step 2 ships
-the rail, the faces and the news slot below are unchanged.
+block on top and then a single masonry of posts that reveal as they scroll in, with suggestion
+blocks between the posts. The Direction B page of 2026-09-27 (lead, Worth your next minute, Your
+desk, More on, Worth reading) is gone, and so is the rail (Bar's decision, 2026-12-20: no rail on
+Today; its lists, the faces row and market news became blocks in the feed). Still to come: tapping
+a post opens it over Today (step 3); theses and members-only posts in the feed (step 4).
 
 Files: `<TodayPage>` (`src/components/today/today-page.tsx`); the ETF block in `today-etf.tsx`
 (`<TodayEtfSlot>` streams it, `<TodayEtf>` draws it); the feed in `today-feed.tsx` (client) and
-its cards in `feed-card.tsx`; the packing in `src/lib/today/masonry.ts` (tests beside it); the
-faces row in `today-faces.tsx`; the rail in `today-sidebar.tsx`; the frame in `today-shell.tsx`.
-Data: `buildTodayPage` in `src/lib/today/build-today-page.ts`, payload `TodayPagePayload` in
-`src/lib/today/types.ts` (`feed`, `moves`); the ETF from `getStoaEtf()`. Styles: the `.today-*`
+its cards in `feed-card.tsx`; the suggestion blocks in `today-blocks.tsx` (`<TodayBlock>` is the
+shared card); the faces block in `today-faces.tsx`; the packing in `src/lib/today/masonry.ts`
+(tests beside it); the frame in `today-shell.tsx`. Data: `buildTodayPage` in
+`src/lib/today/build-today-page.ts`, payload `TodayPagePayload` in `src/lib/today/types.ts`
+(`feed`, `moves`, `faces`, `blocks`); the ETF from `getStoaEtf()`; news from
+`<TodayNewsSlot variant="today">`. Styles: the `.today-*`
 rules at the end of `globals.css`. Fixture: `/dev/today` (`?state=empty` signed out,
 `?faces=quiet`).
 
-**The block rule** (Bar, 2026-12-20). Every block on Today (the ETF block now, the suggestion
-blocks in step 2) is a white card (`.today-block`) with a hairline border and a 6px coral top
+**The block rule** (Bar, 2026-12-20). Every block on Today (the ETF block and every suggestion
+block) is a white card (`.today-block`) with a hairline border and a 6px coral top
 edge; its heading is Bricolage with exactly one key word in coral (`text-coral`); every tile in
 it carries exactly one small coral pill (`.today-pill--coral`) for its action or what is new;
 nothing else in the block is coral, and prices stay green and red. This is a deliberate, named
@@ -947,7 +948,30 @@ widening of the one-coral-per-view rule for Today's blocks.
    above (a taller picture, or a little space in a text card). Before the browser measures, the
    server draws plain CSS columns. Each card rises in with the scroll (`.today-reveal`, MOTION.md
    law 11). The feed ends with "You're all caught up".
-3. **The faces** (signed in only): analysts who posted in the last 24 hours, newest first (up to 16), narrowed to
+3. **Suggestion blocks**, each after a set number of posts: Analysts worth following (after 6),
+   Sectors with something new today (14), Who is posting today (20, signed in), What everyone is
+   watching (26), The names everyone is covering (34), What is moving the market (42); a block
+   whose slot the feed does not reach goes at the end. Three columns wide on a desktop with one
+   column of posts running beside it, full width below 1000px. A block with fewer than four
+   tiles is not drawn (Bar: at least four options), and a streamed block that comes back empty
+   takes no place.
+   - **Analysts worth following**: up to 6, trending first then most followed, never one the
+     reader follows or pays. Face, name, beat and Trending or New; coral `Follow` (signed out it
+     sends to sign in); once followed it reads `Following`.
+   - **Sectors with something new today**: up to 6 sectors with publications in the last 24
+     hours, busiest first; the name, a coral `N new` pill and the faces of who wrote them.
+     Picking one narrows the posts to that sector and puts the other blocks away; picking it again
+     or `Show everything` at the end brings the whole feed back. No sector move is shown: Stoa
+     has no sector price series.
+   - **What everyone is watching**: 4 clips with a ready poster, Trending first; ticker on the
+     picture, a coral `Play` pill, title, analyst and duration.
+   - **The names everyone is covering**: the 6 tickers with the most Stoa coverage; ticker, day
+     move (green or red), company and price, the number of pieces, coral `Watch` (the watchlist;
+     `Watching` once added).
+   - **What is moving the market**: up to 6 wire headlines with source and time and a coral
+     `Read` pill that opens the source; the note says "Wire headlines, not Stoa research".
+   - **Who is posting today**: the faces, below.
+4. **The faces** (signed in only, the "Who is posting today" block): analysts who posted in the last 24 hours, newest first (up to 16), narrowed to
    the analysts the reader follows or pays and whoever posted on their tickers and sectors,
    falling back to everyone when none of them has posted. A 72px
    circle with first name and beat beneath (`profile_config.specialty`, else the sector or theme
@@ -959,8 +983,9 @@ widening of the one-coral-per-view rule for Today's blocks.
    this browser first saw Today can ring (`stoa:today:since`, stored once and never moved), so a
    first visit does not ring everyone; a browser from the earlier rule seeds it from its old
    `stoa:today:last-looked` stamp, which is then removed. This device's memory only. On a quiet day with no posts in 24 hours the row
-   shows the most recent posters under **Recently posted** instead of claiming today. The phone's
-   one sideways scroller; on a desktop the faces wrap.
+   shows the most recent posters under **Recently posted** instead of claiming today. The coral
+   ring is the block's one coral mark per tile. Scrolls sideways on a phone; on a desktop the
+   faces wrap.
 
    **A face opens stories, not a profile.** Each face is a button; tapping it opens
    `<FaceStories>` (`face-stories.tsx`) in a portal over Today. Today is never left: nothing
@@ -988,26 +1013,17 @@ widening of the one-coral-per-view rule for Today's blocks.
      face who posted only prose still opens. Signed out, clips arrive gated (poster and Sign in
      to watch), because streaming is account-gated wherever the Feed player runs.
    - Reaching an analyst's last piece is watching them through: their ring clears.
-4. **Market news** (until step 2): wire headlines, source and time, two columns on a desktop (streamed,
-   `<TodayNewsSlot variant="today">`; Markets keeps its band form, `<TodayNews>`).
 
 **Rules.** Every image and card is rounded (`rounded-panel`, `rounded-inner` inside). The only
-mono is the ticker. Coral follows the block rule above, the rail's `+ Follow` and the fresh-post
-ring; green and red only on price moves (with the Interest Cart on, the stance is ink). A post
+mono is the ticker. Coral follows the block rule above; green and red only on price moves (with the Interest Cart on, the stance is ink). A post
 with neither a ticker nor a theme shows no tag, never an empty one. A section with nothing in it
 is not drawn.
 
-**The rail** (`<TodaySidebar>`): trending and popular creators and tickers, memberships,
-following, your tickers. Rows parted by space: a 24px face and the name (creators) or a ticker
-chip and the day change (tickers), Trending or New in muted text, and a quiet coral
-`+ Follow` where the reader does not follow. No solid buttons, no rules, nothing scrolls sideways.
-On a phone it is a drawer behind `Lists`.
-
-**Layout.** On a desktop the rail (248px) and the page are two columns that scroll on their own
-inside the room under the nav (`.today-frame`, `.today-column`, measured by `useFrameHeight`, see
+**Layout.** On a desktop the page is one column that scrolls on its own inside the room under the
+nav (`.today-frame`, `.today-column`, measured by `useFrameHeight`, see
 `src/lib/layout/frame.ts`). On a phone the page is one document scroll inside `<main>`, which
 runs full height behind the floating tab bar and pads its end clear of it. Nothing scrolls
-sideways except the faces row on a phone (the article clips its bleed with `overflow-x: clip`).
+sideways except the faces block on a phone (the article clips its bleed with `overflow-x: clip`).
 
 ---
 
