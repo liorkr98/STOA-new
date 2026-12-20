@@ -2,6 +2,7 @@ import "server-only";
 
 import { listSectorPeers, listTickerRows } from "@/lib/db/tickers";
 import { getProfilesByIds } from "@/lib/db/profiles";
+import { listCoverageOnTickers } from "@/lib/db/reports";
 import { UNIVERSE } from "@/lib/universe";
 import { MARKET_SECTORS, MARKET_THEMES } from "@/lib/markets/themes";
 import { isMacroSymbol } from "@/lib/markets/instruments";
@@ -12,10 +13,12 @@ import { cachedPage } from "@/lib/cache/page";
 import { SECTOR_LEADERS, sectorChange } from "@/lib/markets/sector-change";
 import type { Quote } from "@/lib/engine/market/types";
 import type {
+  CoverNote,
   CoveredRow,
   EtfBandRow,
   ExplorePayload,
   MarketRow,
+  MoverRow,
   NewlyCoveredRow,
   SectorTile,
   TapeQuote,
@@ -342,6 +345,13 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
   });
 
   const tape = tapeFrom(quotes, mostCovered);
+  const movers = await buildMoverPool(quotes, [
+    ...themes.flatMap((t) => t.constituents),
+    ...covered,
+    ...newlyCovered,
+    ...uncovered,
+    ...sectors.flatMap((t) => t.leaders),
+  ]);
 
   // Featured funds are curated; their Stoa activity is read from real data, and
   // the day change comes from `knownQuotes`, which already batches every curated
@@ -355,5 +365,54 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
     .sort((a, b) => b.publications - a.publications)
     .slice(0, ETF_BAND_SIZE);
 
-  return { tape, themes, covered, newlyCovered, sectors, uncovered, etfs };
+  return { tape, themes, covered, newlyCovered, sectors, uncovered, etfs, movers };
+}
+
+/** How far back "covered before the move" looks: the longest period, and a margin. */
+const COVER_LOOKBACK_MS = 400 * 86_400_000;
+
+/**
+ * The names the biggest winners and losers are picked from: every stock the
+ * page lists (the biggest companies of each sector, covered, newly covered,
+ * uncovered and theme names), each with its Stoa publications over the past
+ * year and a bit. The ranking itself happens in the browser, under the time
+ * switch.
+ */
+async function buildMoverPool(
+  quotes: Map<string, Quote>,
+  rows: { symbol: string; company: string }[],
+): Promise<MoverRow[]> {
+  const pool = new Map<string, { symbol: string; company: string }>();
+  for (const r of rows) {
+    const symbol = r.symbol.toUpperCase();
+    if (!pool.has(symbol)) pool.set(symbol, { symbol, company: r.company });
+  }
+  const symbols = [...pool.keys()];
+  const since = new Date(Date.now() - COVER_LOOKBACK_MS).toISOString().slice(0, 10);
+  const reports = await listCoverageOnTickers(symbols, since).catch(() => []);
+  const covers = new Map<string, CoverNote[]>();
+  for (const r of reports) {
+    if (!r.ticker || !r.published_at || !r.author) continue;
+    const list = covers.get(r.ticker.toUpperCase()) ?? [];
+    list.push({
+      reportId: r.id,
+      handle: r.author.handle,
+      name: r.author.display_name,
+      avatarUrl: r.author.avatar_url,
+      stance: r.stance ?? null,
+      type: r.type,
+      publishedAt: r.published_at,
+    });
+    covers.set(r.ticker.toUpperCase(), list);
+  }
+  return [...pool.values()].map((p) => {
+    const q = quotes.get(p.symbol);
+    return {
+      symbol: p.symbol,
+      company: p.company,
+      price: q?.price ?? null,
+      changePercent: q?.changePercent ?? null,
+      covers: covers.get(p.symbol) ?? [],
+    };
+  });
 }

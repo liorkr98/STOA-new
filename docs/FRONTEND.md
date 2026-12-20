@@ -2036,6 +2036,19 @@ name's move from its own start, averaged; prices only, never stances; both teste
 publications this week, up from 1 last week") and the block's one coral pill, Open the theme.
 A theme with no listed names stays off the chips and is reachable from See all.
 
+**Step 5: biggest winners and losers.** `<MarketMovers>` (`market-movers.tsx`), right after the
+glance: the five biggest risers and the five biggest fallers over the page's period, in two
+columns, picked from every stock the page lists (`movers` in the Markets payload, built by
+`buildMoverPool` with each name's Stoa publications over the past 400 days through
+`listCoverageOnTickers` in `src/lib/db/reports.ts`). Each row says how many creators covered the
+name before the move and carries Follow, the row's one coral pill. Pointing at a row fills the
+panel with every creator who published on it before the period began, each once with their
+latest such piece, its type, date and stance (ink chip), and the line "Stoa lists everyone who
+covered it, any stance. It does not mark who was right." This is Bar's neutral choice
+(2026-12-20): nothing is graded, and "before the move" means before the period's start, counted
+back from now (`periodStart`, `coveredBefore` and `rankMovers` in `src/lib/markets/movers.ts`,
+tested). On a phone there is no panel; the row's count line stays.
+
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
 one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled

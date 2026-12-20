@@ -2050,6 +2050,53 @@ body {
 
 /* ---- themes: the hero band, most visual weight ---- */
 
+.markets-movers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+@media (min-width: 768px) {
+  .markets-movers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .markets-movers {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 18rem);
+  }
+}
+.markets-mover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  transition: border-color var(--dur-1) var(--ease-hover);
+}
+.markets-mover + .markets-mover {
+  margin-top: var(--space-2);
+}
+.markets-mover.is-active {
+  border-color: var(--text);
+}
+.markets-mover-main {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  border-radius: var(--r-inner);
+}
+.markets-cover {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
 .markets-spot-chips {
   display: flex;
   flex-wrap: wrap;
