@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TodayPage } from "@/components/today/today-page";
 import { TodayNewsSlot } from "@/components/today/today-news-slot";
+import { StoaEtfTodaySlot } from "@/components/stoa-etf/today-band";
 import { getSessionUserId } from "@/lib/db/auth";
 import { buildTodayPage } from "@/lib/today/build-today-page";
 
@@ -24,6 +25,11 @@ export default async function HomePage() {
     <div className="mx-auto w-full max-w-[var(--w-wide)]">
       <TodayPage
         data={data}
+        etf={
+          <Suspense fallback={null}>
+            <StoaEtfTodaySlot className="today-band" />
+          </Suspense>
+        }
         news={
           <Suspense fallback={null}>
             <TodayNewsSlot variant="today" />

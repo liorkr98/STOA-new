@@ -31,6 +31,7 @@ const ROUTES: { href: string; label: string; note: string }[] = [
   { href: "/dev/compose?shape=video", label: "Compose · video", note: "A new video from its first step: the rung, then the spine." },
   { href: "/dev/compose-refresh", label: "Compose · refresh and crash", note: "The workspace mounted from an async server page under a loading boundary, with buttons that replay a save's router refresh and crash the current step, to prove neither loses the creator's place." },
   { href: "/dev/markets", label: "Markets", note: "Markets bands with fixture coverage." },
+  { href: "/dev/stoa-etf", label: "Stoa ETF", note: "The Today band and the ETF page, fictional data; ?state=showcase has no creators to name." },
   { href: "/dev/dispatch", label: "Dispatch", note: "The public dispatch page with fixture stories." },
   { href: "/dev/editor", label: "Editor", note: "The Tiptap report editor with sample blocks." },
   { href: "/dev/components", label: "Components", note: "Shared primitives: chips, buttons, cards." },

@@ -11,8 +11,8 @@ import type { FeedPublication } from "@/lib/feed/types";
 /**
  * Today (/home), in Direction B.
  *
- * "Today." at display size and a plain dateline; the lead; the faces of the
- * people posting; four clips worth a minute; then the reader's desk, more
+ * "Today." at display size and a plain dateline; the lead; the Stoa ETF's
+ * day; the faces of the people posting; four clips worth a minute; then the reader's desk, more
  * on the lead's theme, the written pieces and the wire. Bands part by space.
  *
  * Signed out, the page is the part everyone shares: no faces and no desk,
@@ -26,10 +26,13 @@ import type { FeedPublication } from "@/lib/feed/types";
 export function TodayPage({
   data,
   news,
+  etf,
   faceFixture,
 }: {
   data: TodayPagePayload;
   news?: ReactNode;
+  /** The Stoa ETF band, streamed in under the lead. */
+  etf?: ReactNode;
   /** Dev only: each face's recent work, so the overlay runs without a database. */
   faceFixture?: Record<string, FeedPublication[]>;
 }) {
@@ -55,6 +58,8 @@ export function TodayPage({
         </header>
 
         {data.lead ? <TodayLead lead={data.lead} className="mt-8 md:mt-10" /> : null}
+
+        {etf}
 
         {data.sidebar.signedIn ? (
           <TodayFaces

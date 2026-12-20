@@ -510,3 +510,44 @@ export async function getReportPreview(id: string): Promise<ReportPreview | null
     return null;
   }
 }
+
+/** A published stance, with only what the Stoa ETF reads. */
+export type PublishedStance = {
+  reportId: string;
+  authorId: string;
+  ticker: string;
+  stance: NonNullable<Report["stance"]>;
+  publishedAt: string;
+  title: string | null;
+};
+
+/**
+ * Every published stance on a ticker since a date, oldest first. The Stoa
+ * ETF counts them; nothing here is shown as a tally.
+ */
+export async function listPublishedStancesSince(sinceIso: string, limit = 5000): Promise<PublishedStance[]> {
+  return cachedPage(`reports:stances:since:${sinceIso.slice(0, 10)}:${limit}`, 300, async () => {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("reports")
+      .select(SELECT)
+      .eq("status", "published")
+      .not("ticker", "is", null)
+      .gte("published_at", sinceIso)
+      .order("published_at", { ascending: true })
+      .limit(limit);
+    const out: PublishedStance[] = [];
+    for (const r of asReportRows(data).map(normalize)) {
+      if (!r.ticker || !r.stance || !r.published_at) continue;
+      out.push({
+        reportId: r.id,
+        authorId: r.author_id,
+        ticker: r.ticker.trim().toUpperCase(),
+        stance: r.stance,
+        publishedAt: r.published_at,
+        title: r.title,
+      });
+    }
+    return out;
+  });
+}
