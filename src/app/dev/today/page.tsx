@@ -185,6 +185,7 @@ export default async function DevTodayPage({
         <TodayPage
           data={data}
           faceFixture={faceFixture}
+          watchFixture={watchFor(feed, signedOut)}
           news={<NewsBlock items={news} />}
           etf={<TodayEtf etf={fixtureStoaEtf({ showcase: false })} dateLabel={todayDateLabel(data.dateISO)} />}
         />
@@ -218,3 +219,35 @@ function storiesFor(people: TodayFace[], signedOut: boolean): Record<string, Fee
   }
   return out;
 }
+
+/**
+ * The publication behind each post with a clip, for the tap overlay: a Feed
+ * fixture's clip under the post's own words and analyst. Signed out, gated.
+ */
+function watchFor(items: TodayItem[], signedOut: boolean): Record<string, FeedPublication> {
+  const clips = fixturePublications().filter((p) => p.clipId);
+  const out: Record<string, FeedPublication> = {};
+  items
+    .filter((it) => it.thumb)
+    .forEach((it, i) => {
+      const base = clips[i % clips.length];
+      const pub: FeedPublication = {
+        ...base,
+        id: it.reportId,
+        headline: it.headline,
+        deck: it.deck,
+        ticker: it.ticker,
+        direction: it.direction,
+        sector: it.sector ?? null,
+        typeLabel: it.type === "research" ? "THESIS" : "VIDEO",
+        analyst: { id: it.author.id, handle: it.author.handle, displayName: it.author.displayName, avatarUrl: null },
+        publishedAt: it.publishedAt ?? base.publishedAt,
+        followingAnalyst: false,
+      };
+      out[it.reportId] = signedOut
+        ? { ...pub, clipId: null, embedUrl: null, playbackUrl: null, captionUrl: null, watchGated: true }
+        : pub;
+    });
+  return out;
+}
+

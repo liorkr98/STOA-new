@@ -17,6 +17,7 @@ export function TodayPage({
   news,
   etf,
   faceFixture,
+  watchFixture,
 }: {
   data: TodayPagePayload;
   news?: ReactNode;
@@ -24,6 +25,8 @@ export function TodayPage({
   etf?: ReactNode;
   /** Dev only: each face's recent work, so the overlay runs without a database. */
   faceFixture?: Record<string, FeedPublication[]>;
+  /** Dev only: the publication behind each post, for the tap overlay. */
+  watchFixture?: Record<string, FeedPublication>;
 }) {
   const faces = data.signedIn ? (
     <TodayFaces people={data.faces.people} today={data.faces.today} signedIn fixture={faceFixture} />
@@ -44,6 +47,7 @@ export function TodayPage({
               signedIn={data.signedIn}
               faces={faces}
               news={news}
+              watchFixture={watchFixture}
             />
           </section>
         ) : (
