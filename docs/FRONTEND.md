@@ -2007,6 +2007,38 @@ replaced by `<SectorGlance>` (`sector-glance.tsx`), the second band after the ta
 - The panel shows from `lg` up and sticks under the nav. On a phone there is no panel and a tap
   opens the page (step 7 adds press-and-hold to pick a company).
 
+**Step 3: one time switch for the page.** Under the heading, beside the date, a Today / Week /
+Month / Year switch (`<MarketPeriodSwitch>`, `market-period.tsx`, styled as the chart's
+`.calls-tf` segments). `<MarketPeriodProvider>` wraps the whole page, and every move on it follows
+the switch: the tape, the glance cards, boxes and panel, and every row's change in the bands below
+(themes, covered, ETFs, not yet covered) through `<PeriodChange>`. Week, Month and Year are
+the past 7 days, month and 12 months (last close over first), not calendar periods, and the copy
+says "over the past week". Today keeps the live quote's day change.
+
+- The moves come from one server action, `loadMarketMoves(period)` (`src/app/actions/markets.ts`),
+  which takes only the period: the symbol list (every name the page lists) comes from
+  the cached Markets payload in `buildMoves` (`src/lib/markets/build-moves.ts`), so the action
+  cannot be used to fetch arbitrary names. Cached 2 minutes for Today and 15 minutes otherwise.
+- Today's lines load once the page is up; another period loads the first time it is picked and is
+  kept. Until it lands, a move shows the grey pending dash.
+- Small lines (`<Spark>`): each tape item carries a 44px line of its closes, and the company panel
+  a full-width one. Green when the period ended up, red when down; never coral. The glance wash
+  scales with the period (3% is full strength for a day, 30% for a year).
+- Helpers in `src/lib/markets/period.ts` (period words, thinning, latest session, line points)
+  are tested by `npm run test:markets`.
+
+**The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
+each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
+one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled
+coral pill per tile for its action or what is new (`coralPill` in `ui/chip.tsx`; `solid` on
+`FollowTicker` / `FollowSector`). Nothing else in a block is coral; prices stay green or red. On
+Markets: glance (Follow on every sector card and in the panel), themes (Open the theme, cards are
+grey wells), covered, newly covered, ETFs and uncovered (Follow on every row), and the news band
+(edge only; its heading belongs to Today's news component). On the ETF page: "Stoa ETF." with
+ETF in coral, and blocks for the level and chart, the movers (See their take on a stock a creator
+holds a stance on), the creators (See their work), the holdings and how it is built. The coral
+session dot stays: it is the live thing on the page.
+
 ### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
 
 A showcase index built from creators' stances (the one exception to "never aggregate", see

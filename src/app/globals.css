@@ -1625,6 +1625,28 @@ body {
   margin-top: var(--space-8);
 }
 
+/* The block rule (Bar, 2026-12-20), shared with Today: a white card, a hairline,
+ * a 6px coral top edge, one coral word in the heading, and one coral pill per
+ * tile for its action or what is new. Nothing else in the block is coral. */
+.band-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--coral);
+  border-radius: var(--r-panel);
+  padding: var(--space-5);
+}
+@media (min-width: 768px) {
+  .band-block {
+    padding: var(--space-6) var(--space-8) var(--space-8);
+  }
+}
+.band-block > .band {
+  margin-top: 0;
+}
+.band-block:empty {
+  display: none;
+}
+
 .band-head {
   display: flex;
   flex-wrap: wrap;
@@ -1998,6 +2020,24 @@ body {
   margin-left: var(--space-3);
   color: var(--text);
 }
+.markets-headline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.markets-headline-row .markets-dateline {
+  margin-top: 0;
+}
+
+.markets-tape-spark {
+  flex: none;
+  align-self: center;
+}
+
 .markets-session-dot {
   width: 7px;
   height: 7px;
@@ -2031,9 +2071,8 @@ body {
   display: flex;
   flex-direction: column;
   padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-panel);
-  background: var(--surface);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
 }
 
 .markets-theme-name {
@@ -2148,6 +2187,10 @@ body {
   gap: 2px;
   padding: var(--space-3) var(--space-4) var(--space-2);
 }
+.markets-glance-follow {
+  align-self: flex-start;
+  margin: 0 var(--space-4) var(--space-3);
+}
 .markets-glance-change {
   font-family: var(--font-display);
   font-weight: 700;
@@ -2205,6 +2248,12 @@ body {
 .markets-glance-mover:hover {
   background: var(--surface-2);
 }
+.markets-glance-spark {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
 .markets-glance-fact {
   display: flex;
   justify-content: space-between;

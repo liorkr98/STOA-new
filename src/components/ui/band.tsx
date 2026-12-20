@@ -14,6 +14,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
  */
 export function Band({
   title,
+  accent,
+  block = false,
   note,
   seeAllHref,
   seeAllLabel = "See all",
@@ -25,6 +27,10 @@ export function Band({
 }: {
   id?: string;
   title: string;
+  /** One word of the title drawn in coral (the block rule). */
+  accent?: string;
+  /** A white card with the coral top edge, as Today's blocks. */
+  block?: boolean;
   note?: string;
   seeAllHref?: string;
   seeAllLabel?: string;
@@ -34,10 +40,10 @@ export function Band({
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("band", className)} aria-label={title}>
+    <section id={id} className={cn("band", block && "band-block", className)} aria-label={title}>
       <SectionHeading
         className="band-head"
-        title={title}
+        title={accent ? <Accented text={title} word={accent} /> : title}
         note={note}
         href={seeAllHref}
         linkLabel={seeAllLabel}
@@ -51,14 +57,21 @@ export function Band({
   );
 }
 
+/** The title with its one coral word; the plain title when the word is not in it. */
+function Accented({ text, word }: { text: string; word: string }) {
+  const at = text.indexOf(word);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="text-coral">{word}</span>
+      {text.slice(at + word.length)}
+    </>
+  );
+}
+
 /** A column heading inside a band, one weight below the band header itself. */
-export function BandColumnHead({
-  title,
-  seeAllHref,
-}: {
-  title: string;
-  seeAllHref?: string;
-}) {
+export function BandColumnHead({ title, seeAllHref }: { title: string; seeAllHref?: string }) {
   return (
     <div className="band-col-head">
       <h3 className="band-col-title">{title}</h3>

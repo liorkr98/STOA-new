@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DayChange } from "@/components/markets/day-change";
+import { Spark, useMarketPeriod } from "@/components/markets/market-period";
 import { price } from "@/lib/format";
 import { macroLevelLabel } from "@/lib/markets/instruments";
+import { periodWords } from "@/lib/markets/period";
 import { TAPE_GLOSSARY } from "@/lib/markets/tape-glossary";
 import type { TapeQuote } from "@/lib/markets/types";
 
@@ -13,6 +15,7 @@ import type { TapeQuote } from "@/lib/markets/types";
  * moves (the track is doubled there so the loop is seamless). With `explain`
  * on, pointing at an index, a commodity or a rate opens one plain sentence on
  * what that number measures, under the tape. A click still opens its page.
+ * On Markets the moves follow the page's time switch, each with a small line.
  */
 export function MarketTape({
   quotes,
@@ -25,7 +28,17 @@ export function MarketTape({
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [fresh, setFresh] = useState(true);
+  const live = useMarketPeriod();
   if (quotes.length === 0) return null;
+
+  const move = (q: TapeQuote) => {
+    if (!live) return { change: q.changePercent, spark: [] as number[] };
+    const m = live.moves?.[q.symbol];
+    return {
+      change: live.period === "1D" ? q.changePercent : (m?.changePercent ?? null),
+      spark: m?.spark ?? [],
+    };
+  };
 
   const show = (symbol: string) => {
     if (!explain || !TAPE_GLOSSARY[symbol]) return;
@@ -34,6 +47,7 @@ export function MarketTape({
   };
 
   const item = (q: TapeQuote, i: number, decorative: boolean) => {
+    const { change, spark } = move(q);
     const body = (
       <>
         <span className="markets-tape-label">{q.label}</span>
@@ -44,7 +58,10 @@ export function MarketTape({
             (macroLevelLabel(q.symbol, q.value) ?? price(q.value))
           )}
         </span>
-        <DayChange percent={q.changePercent} />
+        {spark.length > 1 && (
+          <Spark values={spark} change={change} width={44} height={16} className="markets-tape-spark" />
+        )}
+        <DayChange percent={change} />
       </>
     );
     const cls = "markets-tape-item";
@@ -78,6 +95,8 @@ export function MarketTape({
 
   const note = open ? TAPE_GLOSSARY[open] : null;
   const level = open ? quotes.find((q) => q.symbol === open) : null;
+  const levelChange = level ? move(level).change : null;
+  const words = live ? periodWords(live.period) : "today";
 
   return (
     <div
@@ -90,7 +109,11 @@ export function MarketTape({
       <div
         className={still ? "markets-tape markets-tape-still" : "markets-tape"}
         aria-label="Market tape"
-        style={{ "--tape-duration": `${Math.max(40, quotes.length * 5)}s` } as React.CSSProperties}
+        style={
+          {
+            "--tape-duration": `${Math.max(40, quotes.length * 5)}s`,
+          } as React.CSSProperties
+        }
       >
         <div className="markets-tape-track">
           {quotes.map((q, i) => item(q, i, false))}
@@ -108,9 +131,8 @@ export function MarketTape({
           {level?.value != null && (
             <p className="mt-2 text-ticker text-text-mute">
               Now {macroLevelLabel(level.symbol, level.value) ?? price(level.value)}
-              {level.changePercent != null &&
-                `, ${level.changePercent >= 0 ? "+" : ""}${level.changePercent.toFixed(1)}% today`}
-              . Click it for the full page.
+              {levelChange != null && `, ${levelChange >= 0 ? "+" : ""}${levelChange.toFixed(1)}% ${words}`}. Click it
+              for the full page.
             </p>
           )}
         </div>

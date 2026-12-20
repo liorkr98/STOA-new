@@ -79,4 +79,12 @@ export function ThemeChip({
   return <Pill label={label} href={href} className={cn("border-border text-text-mute", className)} />;
 }
 
+/**
+ * The filled coral pill of the block rule, the size of the Follow pill: a
+ * tile's one action or what is new. Kept in a server-safe module so server
+ * bands can use the class string.
+ */
+export const coralPill =
+  "tap-target focus-ring inline-flex shrink-0 items-center rounded-chip border border-coral bg-coral px-2.5 py-1 text-ticker font-semibold transition-colors duration-[var(--dur-1)] hover:brightness-95";
+
 export { StanceChip } from "@/components/ui/stance-chip";
