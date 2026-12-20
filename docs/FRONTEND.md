@@ -2011,6 +2011,18 @@ says "over the past week". Today keeps the live quote's day change.
 - Helpers in `src/lib/markets/period.ts` (period words, thinning, latest session, line points)
   are tested by `npm run test:markets`.
 
+**The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
+each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
+one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled
+coral pill per tile for its action or what is new (`coralPill` in `ui/chip.tsx`; `solid` on
+`FollowTicker` / `FollowSector`). Nothing else in a block is coral; prices stay green or red. On
+Markets: glance (Follow on every sector card and in the panel), themes (Open the theme, cards are
+grey wells), covered, newly covered, ETFs and uncovered (Follow on every row), and the news band
+(edge only; its heading belongs to Today's news component). On the ETF page: "Stoa ETF." with
+ETF in coral, and blocks for the level and chart, the movers (See their take on a stock a creator
+holds a stance on), the creators (See their work), the holdings and how it is built. The coral
+session dot stays: it is the live thing on the page.
+
 ### 6.11 The Stoa ETF: nav pill, Today band, `/markets/stoa-etf` (2026-12-16)
 
 A showcase index built from creators' stances (the one exception to "never aggregate", see

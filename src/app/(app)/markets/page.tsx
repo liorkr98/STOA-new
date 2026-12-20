@@ -45,7 +45,9 @@ export default async function MarketsPage() {
           <ExploreSlot />
         </Suspense>
         <Suspense fallback={null}>
-          <TodayNewsSlot />
+          <div className="band band-block">
+            <TodayNewsSlot />
+          </div>
         </Suspense>
       </MarketPeriodProvider>
     </article>

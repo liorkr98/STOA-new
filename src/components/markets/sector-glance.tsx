@@ -88,6 +88,8 @@ export function SectorGlance({ sectors: today }: { sectors: SectorTile[] }) {
   return (
     <Band
       title="The market at a glance"
+      accent="glance"
+      block
       note={`Twelve sectors, shaded by how their biggest companies moved ${view.words}. The small boxes are those companies, sized by market value.`}
       seeAllHref="/explore"
     >
@@ -152,6 +154,7 @@ function SectorCard({
             : `${sector.publications} Stoa ${sector.publications === 1 ? "publication" : "publications"}`}
         </span>
       </Link>
+      <FollowSector sector={sector.name} solid className="markets-glance-follow" />
       {sector.leaders.length > 0 && (
         <div className="markets-glance-strip">
           {sector.leaders.map((l) => {
@@ -216,7 +219,7 @@ function SectorPanel({ sector, view }: { sector: SectorTile; view: View }) {
         <Link href={sectorHref(sector.name)} className={buttonClass("ink", "sm")}>
           Open {sector.name} <span aria-hidden>→</span>
         </Link>
-        <FollowSector sector={sector.name} />
+        <FollowSector sector={sector.name} solid />
       </div>
     </>
   );
@@ -250,7 +253,7 @@ function StockPanel({ sector, stock, view }: { sector: SectorTile; stock: Sector
         <Link href={`/markets/${encodeURIComponent(stock.symbol)}`} className={buttonClass("ink", "sm")}>
           Open {stock.symbol} <span aria-hidden>→</span>
         </Link>
-        <FollowTicker ticker={stock.symbol} />
+        <FollowTicker ticker={stock.symbol} solid />
       </div>
     </>
   );

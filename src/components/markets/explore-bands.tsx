@@ -5,14 +5,8 @@ import { PeriodChange } from "@/components/markets/market-period";
 import { FollowTicker } from "@/components/markets/follow-control";
 import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
-import type {
-  EtfBandRow,
-  CoveredRow,
-  MarketRow,
-  NewlyCoveredRow,
-  ThemeCard,
-} from "@/lib/markets/types";
-import { StanceChip, TickerChip } from "@/components/ui/chip";
+import type { EtfBandRow, CoveredRow, MarketRow, NewlyCoveredRow, ThemeCard } from "@/lib/markets/types";
+import { StanceChip, TickerChip, coralPill } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 
 function Px({ value }: { value: number | null }) {
@@ -30,7 +24,13 @@ export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
   const themes = all.filter((t) => t.constituents.length > 0);
   if (themes.length === 0) return null;
   return (
-    <Band title="Themes" note="Ways into the market that are not a ticker you already know." seeAllHref="/explore">
+    <Band
+      title="Themes"
+      accent="Themes"
+      block
+      note="Ways into the market that are not a ticker you already know."
+      seeAllHref="/explore"
+    >
       <div className="markets-theme-grid">
         {themes.map((theme) => (
           <article key={theme.slug} className="markets-theme">
@@ -49,16 +49,12 @@ export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
             </div>
             {(theme.publicationsThisWeek > 0 || theme.publicationsLastWeek > 0) && (
               <p className="markets-theme-foot">
-                {theme.publicationsThisWeek} Stoa{" "}
-                {theme.publicationsThisWeek === 1 ? "publication" : "publications"} this week
+                {theme.publicationsThisWeek} Stoa {theme.publicationsThisWeek === 1 ? "publication" : "publications"}{" "}
+                this week
                 <span aria-hidden> · </span>
                 <span
                   title="This week against last: coverage volume, never a stance"
-                  className={
-                    theme.publicationsThisWeek > theme.publicationsLastWeek
-                      ? "text-text"
-                      : "text-text-mute"
-                  }
+                  className={theme.publicationsThisWeek > theme.publicationsLastWeek ? "text-text" : "text-text-mute"}
                 >
                   {theme.publicationsThisWeek > theme.publicationsLastWeek
                     ? "▲"
@@ -69,8 +65,8 @@ export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
                 </span>
               </p>
             )}
-            <Link href={`/markets/theme/${theme.slug}`} className="band-see-all focus-ring mt-2 inline-block">
-              The theme →
+            <Link href={`/markets/theme/${theme.slug}`} className={`${coralPill} mt-3 self-start`}>
+              Open the theme
             </Link>
           </article>
         ))}
@@ -86,6 +82,8 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
   return (
     <Band
       title="Where analysts are looking"
+      accent="looking"
+      block
       note="The names carrying the most Stoa coverage right now."
       seeAllHref="/explore"
     >
@@ -108,7 +106,7 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
                 ? "No publications"
                 : `${r.stancePublications} ${r.stancePublications === 1 ? "publication" : "publications"}`}
             </span>
-            <FollowTicker ticker={r.symbol} />
+            <FollowTicker ticker={r.symbol} solid />
           </div>
         ))}
       </div>
@@ -123,6 +121,8 @@ export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
   return (
     <Band
       title="Newly covered"
+      accent="Newly"
+      block
       note="Names that just received their first publication on Stoa."
       seeAllHref="/explore"
     >
@@ -139,12 +139,13 @@ export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
               className="focus-ring inline-flex items-center gap-2.5 rounded-button"
             >
               <Avatar src={r.analyst.avatarUrl} name={r.analyst.displayName} size="sm" />
-              <span className="hidden text-ticker font-semibold text-text sm:inline">
-                {r.analyst.displayName}
-              </span>
+              <span className="hidden text-ticker font-semibold text-text sm:inline">{r.analyst.displayName}</span>
             </Link>
             <StanceChip direction={r.direction} />
-            <span className="markets-row-meta num">Covered {sinceLabel(r.coveredAt).replace(/^Just now$/, "just now")}</span>
+            <span className="markets-row-meta num">
+              Covered {sinceLabel(r.coveredAt).replace(/^Just now$/, "just now")}
+            </span>
+            <FollowTicker ticker={r.symbol} solid />
           </div>
         ))}
       </div>
@@ -170,6 +171,8 @@ export function ExploreEtfs({ rows }: { rows: EtfBandRow[] }) {
   return (
     <Band
       title="ETFs"
+      accent="ETFs"
+      block
       note="Funds worth watching, and the Stoa coverage on them."
       seeAllHref="/markets"
     >
@@ -187,13 +190,11 @@ export function ExploreEtfs({ rows }: { rows: EtfBandRow[] }) {
                 {e.publications} {e.publications === 1 ? "publication" : "publications"}
               </span>
             )}
-            <FollowTicker ticker={e.symbol} />
+            <FollowTicker ticker={e.symbol} solid />
           </div>
         ))}
       </div>
-      <p className="markets-gap-note">
-        Featured funds are curated. Any other fund is reachable through search.
-      </p>
+      <p className="markets-gap-note">Featured funds are curated. Any other fund is reachable through search.</p>
     </Band>
   );
 }
@@ -203,7 +204,7 @@ export function ExploreEtfs({ rows }: { rows: EtfBandRow[] }) {
 export function ExploreUncovered({ rows }: { rows: MarketRow[] }) {
   if (rows.length === 0) return null;
   return (
-    <Band title="Uncovered" note="Nobody on Stoa has covered these.">
+    <Band title="Uncovered" accent="Uncovered" block note="Nobody on Stoa has covered these.">
       <div className="mt-2">
         {rows.map((r) => (
           <div key={r.symbol} className="markets-row">
@@ -213,14 +214,10 @@ export function ExploreUncovered({ rows }: { rows: MarketRow[] }) {
             </Link>
             <CartTap ticker={r.symbol} />
             <span className="num tabular-nums text-text-mute">
-              {r.marketCap == null ? (
-                <span className="markets-pending">No market cap</span>
-              ) : (
-                compact(r.marketCap)
-              )}
+              {r.marketCap == null ? <span className="markets-pending">No market cap</span> : compact(r.marketCap)}
             </span>
             <span className="markets-row-meta num">No coverage yet</span>
-            <FollowTicker ticker={r.symbol} />
+            <FollowTicker ticker={r.symbol} solid />
           </div>
         ))}
       </div>
