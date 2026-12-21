@@ -27,14 +27,14 @@ export function OpenCommunityForm({ suggestedName }: { suggestedName: string }) 
     setError(null);
     start(async () => {
       const res = await openCommunityAction({ name, about, tags, joinPolicy: policy, rules });
-      if (res.ok) router.push(`/communities/${res.slug}`);
+      if (res.ok) router.push(`/boardrooms/${res.slug}`);
       else setError(res.error);
     });
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-7">
-      <Field label="Name" hint={slug ? `Its address: /communities/${slug}` : undefined}>
+      <Field label="Name" hint={slug ? `Its address: /boardrooms/${slug}` : undefined}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required className={cn(fieldClass, "h-10")} />
       </Field>
       <Field label="About" hint="What members can expect. Up to 500 characters.">
@@ -59,7 +59,7 @@ export function OpenCommunityForm({ suggestedName }: { suggestedName: string }) 
       </div>
       {error && <p role="alert" className="t-meta text-error">{error}</p>}
       <Button type="submit" variant="coral" size="lg" disabled={pending || name.trim().length < 2} className="self-start">
-        {pending ? "Opening" : "Open my community"}
+        {pending ? "Opening" : "Open my Boardroom"}
       </Button>
     </form>
   );

@@ -11,9 +11,9 @@ import type { CommunityRule } from "@/lib/communities/rules";
 
 const FAILED: Record<Exclude<JoinResult, { ok: true }>["reason"], string> = {
   signed_out: "Sign in to join.",
-  subscribers: "This community is for the creator's subscribers.",
-  removed: "You can't join this community again.",
-  unavailable: "This community can't take new members right now.",
+  subscribers: "This Boardroom is for the creator's subscribers.",
+  removed: "You can't join this Boardroom again.",
+  unavailable: "This Boardroom can't take new members right now.",
 };
 
 /**
@@ -25,11 +25,15 @@ export function JoinButton({
   communityName,
   stoaRules,
   ownRules,
+  variant = "coral",
+  label = "Join",
 }: {
   slug: string;
   communityName: string;
   stoaRules: readonly CommunityRule[];
   ownRules: CommunityRule[];
+  variant?: "coral" | "ink" | "ghost";
+  label?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -53,7 +57,7 @@ export function JoinButton({
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { setOpen(next); if (!next) setError(null); }}>
       <Dialog.Trigger asChild>
-        <Button variant="coral">Join community</Button>
+        <Button variant={variant}>{label}</Button>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-[fade-in_var(--dur-3)_var(--ease-out)] data-[state=closed]:animate-[fade-out_var(--dur-2)_var(--ease-out)]" />

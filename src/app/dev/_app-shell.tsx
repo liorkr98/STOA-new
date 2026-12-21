@@ -12,13 +12,13 @@ import { FIXTURE_PROFILE } from "./_private-shell";
  * show the one thing worth checking: whether the two scrollers agree. Keep
  * this in step with src/app/(app)/layout.tsx.
  */
-export function DevAppShell({ children }: { children: React.ReactNode }) {
+export function DevAppShell({ children, communitiesOn = false }: { children: React.ReactNode; communitiesOn?: boolean }) {
   return (
     <div
       data-app-shell
       className="has-app-tabs flex h-[var(--app-h)] max-h-[var(--app-h)] min-w-0 flex-col overflow-hidden"
     >
-      <TopNav profile={FIXTURE_PROFILE} unreadCount={0} />
+      <TopNav profile={FIXTURE_PROFILE} unreadCount={0} communitiesOn={communitiesOn} />
       <main
         id="main-content"
         tabIndex={-1}
@@ -26,7 +26,7 @@ export function DevAppShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <AppTabs />
+      <AppTabs communitiesOn={communitiesOn} />
     </div>
   );
 }

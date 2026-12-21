@@ -215,13 +215,13 @@ in grey and apart, side by side with a gap, because two grey silhouettes overlap
 shape at nav size. It is absent on Compose.
 
 **Layout from `md` up (2026-12-21).** Three columns: the wordmark on the left with the Stoa ETF
-pill right beside it (from `lg`), the three destinations (Today, Explore or Communities, Markets) centred in the bar, and the right cluster
+pill right beside it (from `lg`), the three destinations (Today, Explore or Boardrooms, Markets) centred in the bar, and the right cluster
 (search, cart mark, Compose, bell, avatar) on the right. The search icon opens leftward over the
 bar, so the centred links never shift.
 
 **Mobile (< 768px):** wordmark on the left, then search, the cart mark, Compose (pencil), Inbox (unread dot)
 and the avatar on the right. **There is no overflow menu.** Today, Create, Explore (or
-Communities) and Markets live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
+Boardrooms) and Markets live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
 the profile area, which the avatar leads to, so a drawer had nothing of its own left to hold.
 Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the three surfaces
 stay in the top row and the right zone keeps its full-width Compose button and bell.
@@ -2175,6 +2175,26 @@ publication's evidence cards, Following, Library, Inbox, Search, Subscriptions, 
 Portfolio and Screener. Fixtures: `/dev/markets` (stock page), `/dev/reader?view=following|library|inbox`.
 
 ---
+
+### 6.14 Boardrooms: `/boardrooms` (2026-12-21, replaces the Communities chat)
+
+Behind `FEATURE_COMMUNITIES`; the nav item reads "Boardrooms" in Explore's place.
+
+- **`/boardrooms`** opens with `<PageHead>`, then two block bands: *Your Boardrooms* (grey-well
+  tiles, one coral "N new" pill each) and *Live right now* (coral "Jump in"), then *Boardrooms
+  worth joining*: a masonry of cards, each showing the Boardroom's latest public post.
+- **`/boardrooms/[slug]`**: header (creator, name, members; Join in ink, Subscribe in coral, or
+  Moderation and Settings for the creator), the creator's post box with members' questions to
+  answer, the Live now card (6px coral edge), filter pills (Everything, Answers, Live nights,
+  Members only), then the scroll: `PostCard` (latest two replies under it), `LockedCard` (title
+  plus blurred lines and Subscribe to read) and live recaps. Rail: Ask (with Me too), Coming up,
+  One subscription, About, Rules.
+- **`/boardrooms/[slug]/p/[id]`**: the post in full and `ReplyThread` with a sticky reply box.
+- **`/boardrooms/[slug]/live/[id]`**: `LiveRoom`, realtime over `community_messages` by `live_id`;
+  read-only once ended.
+- **Profile**: a Boardroom button (coral dot while a public live night is on) and a *From the
+  Boardroom* block between the lead and the archive.
+- Fixtures: `/dev/boardrooms?view=member|owner|visitor|subscriber|post|index`, `/dev/profile?boardroom=live`.
 
 ## PART 7 — IMPLEMENTATION HANDOFF NOTES
 

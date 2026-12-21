@@ -19,6 +19,7 @@ import { FilterPicker } from "@/components/explore/filter-picker";
 import { PlayDisc } from "@/components/today/today-bits";
 import { labelCase } from "@/lib/design/label";
 import { CartTap } from "@/components/interest-cart/cart-tap";
+import { sinceLabel } from "@/lib/today/format";
 
 /** One publication as the storefront renders it: a picture tile or a written tile. */
 export interface ProfilePublication {
@@ -91,6 +92,16 @@ export interface AnalystProfileViewProps {
   /** Per-analyst storefront theming (scoped accent + font pairing vars). */
   storefrontStyle?: CSSProperties;
   texture?: boolean;
+  /** The analyst's Boardroom, when they opened one and Boardrooms are on. */
+  boardroom?: ProfileBoardroom | null;
+}
+
+export interface ProfileBoardroom {
+  slug: string;
+  name: string;
+  memberCount: number;
+  liveTitle: string | null;
+  latest: { title: string | null; body: string; at: string } | null;
 }
 
 const PAGE = 24;
@@ -413,6 +424,40 @@ export function StorefrontHero({
   );
 }
 
+/** The profile's pointer into the analyst's Boardroom: what is on now, or the latest public post. */
+function FromTheBoardroom({ room, firstName }: { room: ProfileBoardroom; firstName: string }) {
+  const href = `/boardrooms/${room.slug}`;
+  return (
+    <Band title="From the Boardroom" accent="Boardroom" block className="band-flush" seeAllHref={href} seeAllLabel="Open the Boardroom">
+      <div className="flex flex-wrap items-start gap-4 rounded-inner bg-surface-2 p-4">
+        <div className="min-w-0 flex-1">
+          {room.liveTitle ? (
+            <>
+              <p className="t-meta">Live now</p>
+              <p className="mt-1 text-body font-semibold">{room.liveTitle}</p>
+            </>
+          ) : room.latest ? (
+            <>
+              <p className="t-meta" suppressHydrationWarning>
+                {firstName}&apos;s latest post · {sinceLabel(room.latest.at)}
+              </p>
+              {room.latest.title ? <p className="mt-1 text-body font-semibold">{room.latest.title}</p> : null}
+              {room.latest.body ? <p className="mt-1 line-clamp-3 text-body text-text-mute">{room.latest.body}</p> : null}
+            </>
+          ) : (
+            <p className="text-body">
+              {firstName} posts, answers questions and runs live nights for {room.memberCount.toLocaleString("en-US")} members.
+            </p>
+          )}
+        </div>
+        <Link href={href} className={coralPill}>
+          {room.liveTitle ? "Jump in" : "Open"}
+        </Link>
+      </div>
+    </Band>
+  );
+}
+
 export function AnalystProfileView(props: AnalystProfileViewProps) {
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -449,6 +494,12 @@ export function AnalystProfileView(props: AnalystProfileViewProps) {
                 className="flex-1 sm:flex-none"
               />
             )}
+            {props.boardroom ? (
+              <Link href={`/boardrooms/${props.boardroom.slug}`} className={buttonClass("ghost", "lg", "flex-1 sm:flex-none")}>
+                {props.boardroom.liveTitle ? <span aria-label="Live now" className="h-2 w-2 rounded-full bg-coral" /> : null}
+                Boardroom
+              </Link>
+            ) : null}
             <ShareMenu
               target={{ url: `/analyst/${props.handle}`, title: `${props.name} on Stoa` }}
               size="lg"
@@ -474,6 +525,7 @@ export function AnalystProfileView(props: AnalystProfileViewProps) {
         ) : (
           <p className="t-meta">Nothing published yet.</p>
         )}
+        {props.boardroom ? <FromTheBoardroom room={props.boardroom} firstName={props.firstName} /> : null}
         <Archive
           publications={props.publications}
           lead={props.lead}

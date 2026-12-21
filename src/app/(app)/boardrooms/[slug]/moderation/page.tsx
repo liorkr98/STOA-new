@@ -51,13 +51,13 @@ export default async function ModerationPage({ params }: { params: Promise<{ slu
 
   return (
     <article className="mx-auto w-full max-w-3xl py-10 sm:py-14">
-      <Link href={`/communities/${community.slug}`} className="t-meta focus-ring rounded-button hover:text-text">
+      <Link href={`/boardrooms/${community.slug}`} className="t-meta focus-ring rounded-button hover:text-text">
         {community.name}
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="t-headline">Moderation</h1>
         {me.role === "owner" && (
-          <Link href={`/communities/${community.slug}/settings`} className={buttonClass("ghost", "sm")}>
+          <Link href={`/boardrooms/${community.slug}/settings`} className={buttonClass("ghost", "sm")}>
             <Settings size={15} aria-hidden />
             Settings
           </Link>
@@ -66,7 +66,7 @@ export default async function ModerationPage({ params }: { params: Promise<{ slu
 
       <section className="mt-10" aria-labelledby="review">
         <h2 id="review" className="t-title">Review</h2>
-        <p className="t-meta mb-4 mt-1">Held by the Guard bot or reported by members. Keep puts a held message into the chat.</p>
+        <p className="t-meta mb-4 mt-1">Held by the Guard bot or reported by members. Keep lets a held message through.</p>
         <ReviewQueue slug={community.slug} items={items} authors={authors} staff={staff} />
       </section>
 

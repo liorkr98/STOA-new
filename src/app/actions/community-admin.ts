@@ -3,51 +3,40 @@
 import { revalidatePath } from "next/cache";
 import { communitiesOnForSession } from "@/lib/communities/access";
 import { cleanTags, RESERVED_SLUGS, SLUG_PATTERN, slugFromName } from "@/lib/communities/slug";
-import { TICKER_PATTERN } from "@/lib/communities/chat";
 import {
-  addChannel,
   getCommunityBySlug,
   moderateMessage,
   muteMember,
   openCommunity,
-  pinMessage,
-  postMessage,
   removeMember,
   reportMessage,
   saveOwnRules,
-  saveToBestOf,
   setMemberRole,
-  updateChannel,
   updateCommunity,
-  type ChannelKind,
-  type CommunityMessage,
   type JoinPolicy,
   type ModerationAction,
 } from "@/lib/db/communities";
-import { createPoll, deletePoll } from "@/lib/db/polls";
 
 type Done = { ok: true } | { ok: false; error: string };
 
 async function gate(): Promise<string | null> {
-  return (await communitiesOnForSession()) ? null : "Communities is not available.";
+  return (await communitiesOnForSession()) ? null : "Boardrooms are not available.";
 }
 
 function friendly(raw: string | undefined): string {
   if (!raw) return "That didn't work. Try again.";
   if (raw.includes("communities_slug_key") || raw.includes("duplicate key value") && raw.includes("slug")) return "That address is taken. Try another.";
-  if (raw.includes("communities_owner_id_key")) return "You already have a community.";
-  if (raw.includes("followers")) return "Opening a community needs 100 followers on Stoa.";
-  if (raw.includes("unlock") || raw.includes("members")) return "Your community hasn't unlocked that yet.";
+  if (raw.includes("communities_owner_id_key")) return "You already have a Boardroom.";
+  if (raw.includes("followers")) return "Opening a Boardroom needs 100 followers on Stoa.";
   if (raw.includes("not allowed")) return "You can't do that here.";
-  if (raw.includes("one_per_kind") || raw.includes("one_per_ticker")) return "That channel already exists.";
   return "That didn't work. Try again.";
 }
 
 function refresh(slug: string) {
-  revalidatePath(`/communities/${slug}`);
-  revalidatePath(`/communities/${slug}/settings`);
-  revalidatePath(`/communities/${slug}/moderation`);
-  revalidatePath("/communities");
+  revalidatePath(`/boardrooms/${slug}`);
+  revalidatePath(`/boardrooms/${slug}/settings`);
+  revalidatePath(`/boardrooms/${slug}/moderation`);
+  revalidatePath("/boardrooms");
 }
 
 // ---------------------------------------------------------------------------
@@ -89,7 +78,7 @@ export async function updateCommunityAction(
   const off = await gate();
   if (off) return { ok: false, error: off };
   const community = await getCommunityBySlug(slug);
-  if (!community) return { ok: false, error: "Community not found." };
+  if (!community) return { ok: false, error: "Boardroom not found." };
   const nextSlug = patch.slug.trim().toLowerCase();
   if (RESERVED_SLUGS.has(nextSlug)) return { ok: false, error: "That address is taken. Try another." };
   if (!SLUG_PATTERN.test(nextSlug)) return { ok: false, error: "The address can use lowercase letters, numbers and hyphens." };
@@ -110,51 +99,11 @@ export async function saveRulesAction(slug: string, rules: { title: string; body
   const off = await gate();
   if (off) return { ok: false, error: off };
   const community = await getCommunityBySlug(slug);
-  if (!community) return { ok: false, error: "Community not found." };
+  if (!community) return { ok: false, error: "Boardroom not found." };
   const clean = rules
     .map((r) => ({ title: r.title.trim().slice(0, 120), body: r.body.trim().slice(0, 400) }))
     .filter((r) => r.title.length >= 2);
   const res = await saveOwnRules(community.id, clean);
-  if (!res.ok) return { ok: false, error: friendly(res.error) };
-  refresh(slug);
-  return { ok: true };
-}
-
-const CHANNEL_NAMES: Partial<Record<ChannelKind, string>> = {
-  announcements: "announcements",
-  lounge: "subscriber lounge",
-  insights: "insights",
-  best_of: "best of",
-  live_events: "live events",
-};
-
-export async function addChannelAction(
-  slug: string,
-  input: { kind: ChannelKind; ticker?: string; name?: string },
-): Promise<Done> {
-  const off = await gate();
-  if (off) return { ok: false, error: off };
-  const community = await getCommunityBySlug(slug);
-  if (!community) return { ok: false, error: "Community not found." };
-  let name = CHANNEL_NAMES[input.kind] ?? input.name?.trim() ?? "";
-  let ticker: string | null = null;
-  if (input.kind === "ticker") {
-    ticker = (input.ticker ?? "").trim().replace(/^\$/, "").toUpperCase();
-    if (!TICKER_PATTERN.test(ticker)) return { ok: false, error: "Enter a ticker, like NVDA." };
-    name = ticker;
-  }
-  if (input.kind === "custom") name = (input.name ?? "").trim().toLowerCase().slice(0, 40);
-  if (name.length < 2) return { ok: false, error: "Give the channel a name." };
-  const res = await addChannel(community.id, { kind: input.kind, name, ticker, position: 10 });
-  if (!res.channel) return { ok: false, error: friendly(res.error) };
-  refresh(slug);
-  return { ok: true };
-}
-
-export async function setChannelEnabledAction(slug: string, channelId: string, enabled: boolean): Promise<Done> {
-  const off = await gate();
-  if (off) return { ok: false, error: off };
-  const res = await updateChannel(channelId, { enabled });
   if (!res.ok) return { ok: false, error: friendly(res.error) };
   refresh(slug);
   return { ok: true };
@@ -168,24 +117,6 @@ export async function moderateAction(slug: string, messageId: string, action: Mo
   const off = await gate();
   if (off) return { ok: false, error: off };
   const res = await moderateMessage(messageId, action);
-  if (!res.ok) return { ok: false, error: friendly(res.error) };
-  refresh(slug);
-  return { ok: true };
-}
-
-export async function pinAction(slug: string, messageId: string, on: boolean): Promise<Done> {
-  const off = await gate();
-  if (off) return { ok: false, error: off };
-  const res = await pinMessage(messageId, on);
-  if (!res.ok) return { ok: false, error: friendly(res.error) };
-  refresh(slug);
-  return { ok: true };
-}
-
-export async function bestOfAction(slug: string, messageId: string, on: boolean, topic?: string): Promise<Done> {
-  const off = await gate();
-  if (off) return { ok: false, error: off };
-  const res = await saveToBestOf(messageId, on, topic?.trim() || null);
   if (!res.ok) return { ok: false, error: friendly(res.error) };
   refresh(slug);
   return { ok: true };
@@ -233,30 +164,4 @@ export async function reportAction(input: {
     return { ok: false, error: friendly(res.error) };
   }
   return { ok: true };
-}
-
-/** The creator or a moderator, from 500 members: a poll, posted to the channel. */
-export async function postPollAction(input: {
-  communityId: string;
-  channelId: string;
-  question: string;
-  options: string[];
-}): Promise<{ ok: true; message: CommunityMessage } | { ok: false; error: string }> {
-  const off = await gate();
-  if (off) return { ok: false, error: off };
-  const question = input.question.trim().slice(0, 200);
-  const options = input.options.map((o) => o.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
-  if (!question) return { ok: false, error: "Ask a question." };
-  if (options.length < 2) return { ok: false, error: "Give at least two options." };
-  const pollId = await createPoll({ question, kind: "choice", options });
-  if (!pollId) return { ok: false, error: "The poll didn't save. Try again." };
-  const res = await postMessage({
-    communityId: input.communityId,
-    channelId: input.channelId,
-    body: "",
-    attach: { kind: "poll", pollId },
-  });
-  if (!res.message) await deletePoll(pollId);
-  if (!res.message) return { ok: false, error: res.error?.includes("polls") ? "Polls open at 500 members, for the creator and moderators." : friendly(res.error) };
-  return { ok: true, message: res.message };
 }

@@ -24,7 +24,7 @@ export function CommunityCard({
   const ownerName = owner?.display_name ?? "Creator";
   return (
     <Link
-      href={`/communities/${community.slug}`}
+      href={`/boardrooms/${community.slug}`}
       className={cn(cardClass, "focus-ring flex flex-col gap-3 p-5 transition-colors hover:border-border-strong")}
     >
       <div className="flex items-center gap-3">
