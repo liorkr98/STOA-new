@@ -5,13 +5,15 @@ import { cachedPage } from "@/lib/cache/page";
 import type { Profile } from "@/lib/types";
 
 export const getProfileByHandle = cache(async (handle: string): Promise<Profile | null> => {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("handle", handle)
-    .maybeSingle();
-  return (data as Profile) ?? null;
+  return cachedPage(`profile:handle:${handle}`, 60, async () => {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("handle", handle)
+      .maybeSingle();
+    return (data as Profile) ?? null;
+  });
 });
 
 export async function getProfileById(id: string): Promise<Profile | null> {

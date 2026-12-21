@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { getSessionProfile, getSessionUserId } from "@/lib/db/auth";
 import { listDismissedReportIds } from "@/lib/db/feed-dismissals";
 import { listInstrumentFollowsByKind } from "@/lib/db/follows-instruments";
@@ -16,7 +17,7 @@ export function emptyViewerContext(now = Date.now()): ViewerContext {
   };
 }
 
-export async function loadViewerContext(): Promise<ViewerContext> {
+export const loadViewerContext = cache(async (): Promise<ViewerContext> => {
   const userId = await getSessionUserId();
   if (!userId) return emptyViewerContext();
 
@@ -43,4 +44,4 @@ export async function loadViewerContext(): Promise<ViewerContext> {
     dismissedReportIds: new Set(dismissed),
     now: Date.now(),
   };
-}
+});

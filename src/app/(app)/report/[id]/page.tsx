@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ReportSchema } from "@/components/seo/ReportSchema";
-import { getReport } from "@/lib/db/reports";
+import { getPublicReport, getReport } from "@/lib/db/reports";
 import { gatedReadMinutes } from "@/lib/db/report-length";
 import { getLiveClipForReport } from "@/lib/video/clip-for-report";
 import { getPendingClipForReport } from "@/lib/db/video-clips";
@@ -32,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const report = await getReport(id);
+  const report = await getPublicReport(id);
   // The link-preview image is a generated card (title, analyst, ticker): the
   // report's own images are private and expire, and a preview is fetched
   // later by someone who is not signed in.
@@ -50,11 +50,12 @@ export async function generateMetadata({
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [report, userId, edits] = await Promise.all([
-    getReport(id),
+  const [userId, edits, publicReport] = await Promise.all([
     getSessionUserId(),
     listReportEdits(id),
+    getPublicReport(id),
   ]);
+  const report = userId ? await getReport(id) : publicReport;
   if (!report) notFound();
   const author = report.author;
   const isAuthor = userId === report.author_id;

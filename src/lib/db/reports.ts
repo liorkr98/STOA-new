@@ -148,9 +148,11 @@ export async function listFeedFromAnalysts(
   ).slice(0, limit);
 }
 
-export const getReport = cache(async (id: string): Promise<Report | null> => {
+async function loadReport(
+  id: string,
+  supabase: Awaited<ReturnType<typeof createClient>> | ReturnType<typeof createPublicClient>,
+): Promise<Report | null> {
   try {
-    const supabase = await createClient();
     const [reportRes, bodyRes] = await Promise.all([
       supabase.from("reports").select(SELECT).eq("id", id).maybeSingle(),
       supabase.from("report_bodies").select("body").eq("report_id", id).maybeSingle(),
@@ -162,7 +164,16 @@ export const getReport = cache(async (id: string): Promise<Report | null> => {
   } catch {
     return null;
   }
+}
+
+export const getReport = cache(async (id: string): Promise<Report | null> => {
+  return loadReport(id, await createClient());
 });
+
+/** Signed-out publication read. Cached: public client, no cookies, RLS still hides paid bodies. */
+export async function getPublicReport(id: string): Promise<Report | null> {
+  return cachedPage(`report-public:${id}`, 20, () => loadReport(id, createPublicClient()));
+}
 
 /** Load a draft for the compose editor. Returns null if missing or not a draft. */
 export async function getDraftForAuthor(
@@ -254,6 +265,21 @@ export async function listByAuthor(
   if (opts.status) q = q.eq("status", opts.status);
   const { data } = await q.order("created_at", { ascending: false }).limit(opts.limit ?? 50);
   return asReportRows(data).map(normalize);
+}
+
+/** Published work for a public storefront. Safe inside the page cache. */
+export async function listPublishedByAuthor(authorId: string, limit = 500): Promise<Report[]> {
+  return cachedPage(`reports:author:${authorId}:${limit}`, 20, async () => {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("reports")
+      .select(SELECT)
+      .eq("author_id", authorId)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    return asReportRows(data).map(normalize);
+  });
 }
 
 /** Drafts and published work the author can attach as a companion piece. */

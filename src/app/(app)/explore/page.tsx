@@ -2,20 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ExploreWall } from "@/components/explore/explore-wall";
 import { postFeedComment } from "@/app/actions/feed";
-import { listVideoClipCards } from "@/lib/db/video-clips";
 import { getSessionUserId } from "@/lib/db/auth";
-import { recordRankingImpressions } from "@/lib/db/ranking";
-import { clipsToPublications, attachViewerSocial } from "@/lib/feed/build-publications";
-import {
-  EXPLORE,
-  filterOptions,
-  filterTiles,
-  sizeTilesByRank,
-} from "@/lib/explore/wall";
-import { publicationAttention } from "@/lib/lifecycle/stages";
+import { attachViewerSocial } from "@/lib/feed/build-publications";
+import { filterTiles } from "@/lib/explore/wall";
 import { formatDispatchDateline, getCycleWindow } from "@/lib/dispatch/cycle";
 import { loadViewerContext } from "@/lib/ranking/context";
-import { rankClips } from "@/lib/ranking/rank";
+import { loadExploreWall, recordExploreImpressions } from "@/lib/explore/assemble-explore";
 
 export const metadata: Metadata = {
   title: "Explore",
@@ -33,65 +25,30 @@ export default async function ExplorePage({
 }: {
   searchParams: Promise<{ ticker?: string; sector?: string; watch?: string }>;
 }) {
-  const [{ ticker, sector }, userId, clips, viewer] = await Promise.all([
-    searchParams,
-    getSessionUserId(),
-    listVideoClipCards(EXPLORE.CANDIDATE_POOL),
-    loadViewerContext(),
-  ]);
+  const [{ ticker, sector }, userId] = await Promise.all([searchParams, getSessionUserId()]);
   const sessionId = crypto.randomUUID();
-  const { ranked, sectors } = await rankClips(clips, viewer, "explore");
+  const assembled = await loadExploreWall(userId);
+  const viewer = userId ? await loadViewerContext() : null;
   const pubs = await attachViewerSocial(
-    await clipsToPublications(ranked.map((r) => r.item), sectors),
+    assembled.tiles.map((tile) => tile.pub),
     userId,
-    [...viewer.followedAnalystIds],
+    viewer ? [...viewer.followedAnalystIds] : undefined,
   );
-  const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
-  for (const pub of pubs) pub.rankReasons = reasonsByReport.get(pub.id);
-
-  const attention = new Map(
-    ranked
-      .filter((r) => r.item.report)
-      .map((r) => [
-        r.item.report!.id,
-        publicationAttention({
-          views: r.item.report!.views ?? 0,
-          likes: r.item.report!.likes ?? 0,
-          comments: r.item.report!.comment_count ?? 0,
-        }),
-      ]),
-  );
-  const tiles = sizeTilesByRank(pubs, (p) => ({
-    since: p.publishedAt,
-    total: attention.get(p.id) ?? 0,
-  })).slice(0, EXPLORE.TARGET_TILES);
-  const options = filterOptions(tiles);
+  const tiles = assembled.tiles.map((tile, i) => ({ ...tile, pub: pubs[i] ?? tile.pub }));
   const shown = filterTiles(tiles, {
     ticker: ticker ?? null,
     sector: sector ?? null,
   });
 
-  void recordRankingImpressions({
-    sessionId,
-    userId,
-    surface: "explore",
-    rows: ranked.slice(0, EXPLORE.TARGET_TILES).map((r, i) => ({
-      videoId: r.videoId,
-      reportId: r.reportId,
-      analystId: r.analystId,
-      position: i,
-      score: r.score,
-      reasons: r.reasons,
-    })),
-  });
+  recordExploreImpressions(sessionId, userId, assembled);
 
   return (
     <Suspense>
       <div className="mx-auto w-full max-w-[var(--w-wide)]">
         <ExploreWall
           tiles={shown}
-          tickers={options.tickers}
-          sectors={options.sectors}
+          tickers={assembled.tickers}
+          sectors={assembled.sectors}
           ticker={ticker?.toUpperCase() ?? null}
           sector={sector ?? null}
           dateline={formatDispatchDateline(getCycleWindow().dateIso)}

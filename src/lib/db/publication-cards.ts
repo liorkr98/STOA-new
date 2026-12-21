@@ -88,11 +88,12 @@ export function toFeedCard(row: PublicationCardRow, { entitled = false }: { enti
 /** Cards for many publications in one query, never one query per card. */
 export async function listCardsForReports(
   reportIds: string[],
+  { sessionless = false }: { sessionless?: boolean } = {},
 ): Promise<Map<string, FeedCard[]>> {
   const out = new Map<string, FeedCard[]>();
   if (reportIds.length === 0) return out;
 
-  const supabase = await createClient();
+  const supabase = sessionless ? createPublicClient() : await createClient();
   const { data, error } = await supabase
     .from("publication_cards")
     .select(CARD_COLUMNS)

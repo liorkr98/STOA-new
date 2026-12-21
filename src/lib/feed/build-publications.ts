@@ -104,11 +104,13 @@ export async function clipsToPublications(
   clips: VideoClipCard[],
   knownSectors?: ReadonlyMap<string, string | null>,
   now = Date.now(),
+  sessionless = false,
 ): Promise<FeedPublication[]> {
   return buildPublications(
     clips.filter((c) => c.report && c.report.author).map((c) => ({ report: c.report!, clip: c })),
     now,
     knownSectors,
+    sessionless,
   );
 }
 
@@ -132,6 +134,7 @@ async function buildPublications(
   usable: { report: Report; clip: VideoClip | null }[],
   now: number,
   knownSectors?: ReadonlyMap<string, string | null>,
+  sessionless = false,
 ): Promise<FeedPublication[]> {
   const symbols = [
     ...new Set(usable.map((c) => c.report.ticker?.toUpperCase()).filter((s): s is string => Boolean(s))),
@@ -142,7 +145,7 @@ async function buildPublications(
 
   // One query for every publication's stack. RLS drops locked cards the reader
   // is not entitled to, and the mapper strips any locked payload that remains.
-  const cardsByReport = await listCardsForReports(usable.map((c) => c.report.id));
+  const cardsByReport = await listCardsForReports(usable.map((c) => c.report.id), { sessionless });
 
   const samples = new Map<string, AttentionSample>();
   for (const { report: r } of usable) {
