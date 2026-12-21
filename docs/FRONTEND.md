@@ -1504,13 +1504,16 @@ has to walk past. No screen carries explanatory copy: a heading, the work, one b
 sentences are refusals naming what is missing and the few rules a creator would otherwise get
 wrong.
 
-**The type picker is the first screen.** Three types described by purpose (Video: reach people
-who don't know you; Brief: stay present between big pieces; Thesis: prove you are worth paying
-for), each saying who sees it. Three cards on a desktop (`≥ md`); on a phone three compact rows
-that all fit above the fold, each a link that starts its type in one tap. Under the cards, **my
-drafts**: type, headline, `PLAB · SPINE 1 OF 2 · EDITED 2 DAYS AGO`, a hairline progress bar and
-Resume; compact rows on a phone with an `ALL` pill to Studio. `<ComposePicker>`
-(`src/components/compose/type-picker.tsx`). The Verdict type is retired with grading.
+**The type picker is the first screen**, in the Today and Markets line (2026-12-21): a display
+heading with one coral word ("What are you publishing today?"), then one block per type (the coral
+top edge, the type's name, how long it can be, a sketch of how it sits on Today, and one coral
+Start pill). Every type can be free or premium and none is limited to an audience by its type
+(reach comes from Boost and the Feed), so nothing on the picker says who sees what. On a phone
+the three are compact rows with the same parts, all above the fold. Under them, **Pick up where
+you left off**: a block of grey-well tiles, each with type, ticker, when it was edited, the
+headline, a hairline progress bar, what is left ("No tags") and one coral Resume beside a quiet
+Delete. `<ComposePicker>` (`src/components/compose/type-picker.tsx`). The Verdict type is retired
+with grading.
 
 **The spine is two steps on every type:**
 
@@ -1520,12 +1523,14 @@ Resume; compact rows on a phone with an `ALL` pill to Studio. `<ComposePicker>`
 | Brief | The headline, then the take (a textarea, 300 characters) | Tags |
 | Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) | Tags |
 
-Then the **publish screen**. The tracker (`<StepNav>`) is two numbered marks joined by a
-hairline: the current one filled ink, a done one an ink tick (`--ok`), an unreached one dimmed and
-not clickable. Off the spine (the publish screen, a feature editor) no mark is current and the
-heading says where you are. Each screen has an eyebrow (`STEP 1 OF 2`, `ADD TO THIS THESIS ·
-OPTIONAL`, `READY WHEN YOU ARE`) and a display heading (`<StepFrame>`); no line under it, except
-on a live publication's read-only clip, where the rule has to be stated.
+Then the **publish screen**. The tracker (`<StepNav>`) sits in the middle of the Compose bar:
+the spine's steps then Publish, as pills joined by a hairline. The current pill is filled ink, a
+done step carries an ink tick, an unreached one is dimmed and not clickable; on a phone only the
+current pill keeps its label. The content step reads Write on a brief and a thesis. Publish is the
+current pill on the publish screen and in every feature editor. Each screen has a heading with one
+coral word (`<StepFrame>`: "Add your video", "Where it shows up", "Ready to publish", "Your
+stance"); on the brief and thesis writing screens the headline field leads and the heading is for
+screen readers only. There are no eyebrows ("Step 1 of 2" is gone with the uppercase labels).
 
 **The headline** is a growing textarea in the display face, with the dek under it (not on a
 brief, whose text is the take). It sits on the content screen: above the take and the report,
@@ -1559,11 +1564,11 @@ Choose primary or Change; typing narrows to one flat row of chips, prefix matche
 move, Enter picks, Escape closes; "Nothing matches. Tags are a fixed list" when it does not. A
 stance fills the primary from its ticker's sector, marked `AUTO`.
 
-**The header** (`<ComposeHeader>`) is the same on the picker and the workspace: `← STUDIO`,
-the STOA wordmark, `COMPOSE · THESIS`, and on the right the draft's save state (`DRAFT ·
-SAVED JUST NOW`) at `≥ md`; on a phone the status sits beside the forward button instead. On a
-live publication the right holds Preview and Save changes. There is no Publish button in the
-header: the spine leads to the publish screen.
+**The header** (`<ComposeHeader>`) is the same on the picker and the workspace: the way back,
+named for the type being made ("Thesis"; an arrow alone on a phone), the tracker in the middle, and
+on the right the draft's save state at `≥ md` (on a phone the status sits beside the forward button
+instead). On a live publication the right holds Preview and Save changes. There is no Publish button
+in the header: the spine leads to the publish screen.
 
 **A reopened draft starts at the first spine step it has not finished**, derived from what is
 stored (`spineProgress` in `src/lib/compose/drafts.ts`), and every step up to it is unlocked. A

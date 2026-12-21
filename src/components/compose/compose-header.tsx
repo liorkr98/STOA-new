@@ -4,11 +4,12 @@ import { cn } from "@/lib/design/cn";
 import { ComposeBackLink } from "@/components/compose/compose-back-link";
 
 /**
- * The bar across the top of Compose, on the picker and in the workspace:
- * the way back, the wordmark, and where you are. What sits on the
- * right is the caller's (the draft's save state, in the workspace).
+ * The bar across the top of Compose, on the picker and in the workspace: the
+ * way back (named for the type being made), the steps in the middle, and on
+ * the right whatever the caller puts there (the draft's save state, or
+ * Preview and Save changes on a live piece).
  *
- * Back pops the in-app stack (Feed, Studio, the type picker) the way
+ * Back pops the in-app stack (Today, Studio, the type picker) the way
  * Instagram and CapCut do; it only falls through to Studio when Compose
  * was the first page.
  *
@@ -17,28 +18,29 @@ import { ComposeBackLink } from "@/components/compose/compose-back-link";
  */
 export function ComposeHeader({
   crumb,
+  steps,
   children,
   className,
 }: {
-  /** After COMPOSE, e.g. "Thesis". */
+  /** The type being made, e.g. "Thesis": the label of the way back. */
   crumb?: string | null;
+  /** The step tracker, set in the middle of the bar. */
+  steps?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 border-b border-border bg-paper px-3 py-2.5 md:gap-4 md:px-6",
+        "flex min-h-[3.5rem] items-center gap-3 border-b border-border bg-surface px-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4 md:px-6",
         className,
       )}
     >
-      <ComposeBackLink />
-      <span aria-hidden className="h-4 w-px bg-border" />
-      <span className="font-display text-body font-extrabold tracking-[-0.04em] text-text">stoa</span>
-      <span className="num min-w-0 truncate text-ticker text-text-mute">
-        Compose{crumb ? ` · ${crumb}` : ""}
-      </span>
-      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-3">{children}</div>
+      <ComposeBackLink>
+        <span className={cn(steps ? "sr-only md:not-sr-only" : undefined)}>{crumb ?? "Back"}</span>
+      </ComposeBackLink>
+      <div className="flex min-w-0 flex-1 justify-center">{steps}</div>
+      <div className="flex min-w-0 shrink-0 items-center justify-end gap-3">{children}</div>
     </div>
   );
 }

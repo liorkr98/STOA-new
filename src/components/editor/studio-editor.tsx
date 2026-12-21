@@ -1360,15 +1360,29 @@ export function StudioEditor({
     </>
   );
 
-  /** The heading over the screen, by what kind of screen it is. */
-  const eyebrow =
-    role === "spine"
-      ? `Step ${spineIndex + 1} of ${spine.length}`
-      : role === "feature"
-        ? `Add to this ${typeDef.key} · optional`
-        : stepFacts.readyToPublish
-          ? "Ready when you are"
-          : "Almost there";
+  /** The heading over the screen, with its one coral word. */
+  const heading: { title: string; accent: string } = (() => {
+    switch (stepKey) {
+      case "video":
+        return { title: "Add your video", accent: "video" };
+      case "brief":
+        return { title: "Write your take", accent: "take" };
+      case "thesis":
+        return role === "feature"
+          ? { title: "Add a thesis", accent: "thesis" }
+          : { title: "Write your report", accent: "report" };
+      case "tags":
+        return { title: "Where it shows up", accent: "shows up" };
+      case "stance":
+        return { title: "Your stance", accent: "stance" };
+      case "cards":
+        return { title: "Your cards", accent: "cards" };
+      case "publish":
+        return stepFacts.readyToPublish
+          ? { title: "Ready to publish", accent: "publish" }
+          : { title: "Almost ready to publish", accent: "publish" };
+    }
+  })();
 
   const back =
     role === "spine"
@@ -1451,10 +1465,22 @@ export function StudioEditor({
       data-compose-root
       className="flex h-[calc(var(--app-h)-var(--nav-h))] min-h-0 flex-col overflow-hidden"
     >
-      {/* The header is one block in the flow: the bar, then the tracker.
-          Nothing sticks. The columns under it scroll, so it never has to. */}
+      {/* The header is one block in the flow, with the tracker in the middle
+          of the bar. Nothing sticks. The columns under it scroll, so it never has to. */}
       <div className="shrink-0 bg-paper">
-        <ComposeHeader crumb={typeDef.label}>
+        <ComposeHeader
+          crumb={typeDef.label}
+          steps={
+            <StepNav
+              steps={spine}
+              current={role === "spine" ? stepKey : null}
+              stateOf={(k) => stepState(k, stepFacts)}
+              reachable={(k) => firstPassDone || visited.has(k)}
+              onGo={goStep}
+              publish={{ reachable: firstPassDone || visited.has("publish"), onGo: () => goStep("publish") }}
+            />
+          }
+        >
           {captureStatus ? (
             <span className="t-meta max-w-[16rem] truncate text-ticker text-text" aria-live="polite">
               {captureStatus}
@@ -1487,9 +1513,6 @@ export function StudioEditor({
             // The draft's state, where the design puts it. On a phone it
             // sits beside the forward button instead, where there is room.
             <span className="hidden md:inline">
-              <span className="num mr-2 text-ticker text-text-mute">
-                Draft ·
-              </span>
               <span className="inline-block align-middle">
                 <SaveStatus
                   dirty={dirty}
@@ -1502,13 +1525,6 @@ export function StudioEditor({
           )}
         </ComposeHeader>
 
-        <StepNav
-          steps={spine}
-          current={role === "spine" ? stepKey : null}
-          stateOf={(k) => stepState(k, stepFacts)}
-          reachable={(k) => firstPassDone || visited.has(k)}
-          onGo={goStep}
-        />
       </div>
 
       {/* LEFT is what you build with; the spine is what you publish as. */}
@@ -1554,8 +1570,9 @@ export function StudioEditor({
             ) : null}
 
             <StepFrame
-              eyebrow={eyebrow}
-              title={current.label}
+              title={heading.title}
+              accent={heading.accent}
+              hideTitle={role === "spine" && (stepKey === "brief" || stepKey === "thesis")}
               blurb={
                 editingPublished && stepKey === "video"
                   ? videoReplaceable

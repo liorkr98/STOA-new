@@ -6,14 +6,16 @@ how an analyst actually publishes.
 
 ## The three types
 
-Compose opens by asking what the analyst is trying to do. Three types,
-described by purpose rather than format, each saying who sees it:
+Compose opens by asking what the analyst is publishing. Three types, each
+named with how long it can be. Every type can be free or premium, and none
+is limited to an audience by its type: reach comes from Boost and from the
+Feed (Bar, 2026-12-21).
 
-| Type | Purpose | Seen by | Stored as |
-| --- | --- | --- | --- |
-| **Video** | Reach people who don't know you. The only type on the Feed and in Explore. | Everyone, including strangers | `content_type = video` |
-| **Brief** | Stay present between big pieces. A short written take, at most 300 characters. | Your followers | `short_post` |
-| **Thesis** | Prove you are worth paying for. A full written report, the strongest route onto Today. | Buyers and subscribers | `research` |
+| Type | Size | Stored as |
+| --- | --- | --- |
+| **Video** | Up to 90 seconds | `content_type = video` |
+| **Brief** | Up to 300 characters | `short_post` |
+| **Thesis** | A full report | `research` |
 
 The type is chosen on the picker and stored with the draft. It does not
 change afterwards: a brief that grows into a thesis is a new thesis. The
@@ -25,8 +27,9 @@ fourth value, `call`, was the Verdict type, retired with grading on
 2026-09-24: migration 0067 relabels those rows as theses or briefs and
 refuses the value, and until then they read as theses.
 
-**The picker.** Three cards on a desktop; on a phone three compact rows, all
-above the fold, each one tap to start. Under the cards, every draft: type,
+**The picker.** Three blocks on a desktop (name, size, a sketch of the post
+on Today, a coral Start); on a phone three compact rows, all above the
+fold, each one tap to start. Under the cards, every draft: type,
 headline, when it was last touched, and how far along its spine it is
 (`src/lib/compose/drafts.ts` derives this from what is stored, never from a
 recorded step). A draft opens at the first step it has not finished. The

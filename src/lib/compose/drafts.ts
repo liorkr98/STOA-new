@@ -113,6 +113,8 @@ export interface DraftSummary {
   ticker: string | null;
   /** One mono line: where it is along the spine, in the creator's terms. */
   where: string;
+  /** What is left, in the creator's terms ("No tags", "Ready to publish"). */
+  next: string;
   done: number;
   total: number;
   /** 0 to 100. */
@@ -145,6 +147,7 @@ export function summarizeDraft(row: DraftRow): DraftSummary {
     untitled: !title,
     ticker: row.ticker?.trim() ? row.ticker.trim().toUpperCase() : null,
     where: `Spine ${Math.min(p.resumeAt + 1, p.total)} of ${p.total} · ${whereLine(facts.type, facts)}`,
+    next: whereLine(facts.type, facts),
     done: p.done,
     total: p.total,
     percent: Math.round((p.done / p.total) * 100),
