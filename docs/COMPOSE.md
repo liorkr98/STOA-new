@@ -36,23 +36,23 @@ recorded step). A draft opens at the first step it has not finished. The
 route is `/studio/compose` with nothing after it; `?type=video` starts a
 type, `?id=` reopens a draft.
 
-## The spine: two steps, on every type
+## The spine: Write, then Publish
 
-Every type walks the same short mandatory spine, then reaches the publish
-screen:
+Every type has one mandatory step, then reaches the publish screen:
 
-| Type | Step 1 | Step 2 |
-| --- | --- | --- |
-| Video | the video, with its headline under the clip | tags |
-| Brief | the headline, then the take (short text) | tags |
-| Thesis | the headline, then the report (the full writer) | tags |
+| Type | The step |
+| --- | --- |
+| Video | the video, with its headline under the clip |
+| Brief | the headline, then the take (short text) |
+| Thesis | the headline, then the report (the full writer) |
 
-The headline and the tags are mandatory on every type, and the headline
+The headline and the tags are mandatory on every type. The headline
 lives on the content screen: above the words on the written types, under
 the clip on a video. Continue asks for it once the content
 is in. On a brief and a thesis the headline field has focus on arrival and
-Enter moves into the text. The tags step opens its list on arrival when
-nothing is chosen, so the primary tag is one tap.
+Enter moves into the text. The tags sit at the top of the publish screen
+("Where it shows up"), with their list open on arrival when nothing is
+chosen, so the primary tag is one tap; Publish refuses without one.
 
 No screen carries explanatory copy: a heading, the work, one button. The
 only sentences are refusals naming what is missing, and the one rule a
@@ -81,12 +81,12 @@ screen (`featuresFor` in `steps.ts`):
 
 | Type | Can add |
 | --- | --- |
-| Video | a stance, cards, a full thesis |
-| Brief | a stance, cards |
-| Thesis | a stance, cards |
+| Video | a stance, cards, a boost, a full thesis |
+| Brief | a stance, cards, a boost |
+| Thesis | a stance, cards, a boost |
 
-Each row says what the feature is and whether it has been added (`NVDA ·
-long`, `4 cards`, `1,840 words`, `0:58`). Opening one goes into that
+Each tile says what the feature is and whether it has been added (`NVDA ·
+Long`, `4 cards`, `On`, `1,840 words`). Opening one goes into that
 feature's editor and Done brings you back to the menu. A feature opened and
 left half done says so on its row in the same words the publish button
 refuses with. Nothing here is a step in a sequence.

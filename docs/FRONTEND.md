@@ -1499,7 +1499,7 @@ The other highest-scrutiny screen in the product. The full model is `docs/COMPOS
 section is the screens.
 
 **Compose is a short mandatory spine and a menu of options, not a wizard.** Instagram's
-structure: everyone walks two steps, and what a publication may add on top is a menu nobody
+structure: everyone walks one step, then Publish, and what a publication may add on top is a menu nobody
 has to walk past. No screen carries explanatory copy: a heading, the work, one button. The only
 sentences are refusals naming what is missing and the few rules a creator would otherwise get
 wrong.
@@ -1515,15 +1515,15 @@ headline, a hairline progress bar, what is left ("No tags") and one coral Resume
 Delete. `<ComposePicker>` (`src/components/compose/type-picker.tsx`). The Verdict type is retired
 with grading.
 
-**The spine is two steps on every type:**
+**The spine is one step on every type, then Publish:**
 
-| Type | 1 | 2 |
-|---|---|---|
-| Video | Video (record or upload; the rung with its timeline) and, under the clip, the headline | Tags |
-| Brief | The headline, then the take (a textarea, 300 characters) | Tags |
-| Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) | Tags |
+| Type | The one step |
+|---|---|
+| Video | Video (record or upload; the rung with its timeline) and, under the clip, the headline |
+| Brief | The headline, then the take (a textarea, 300 characters) |
+| Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) |
 
-Then the **publish screen**. The tracker (`<StepNav>`) sits in the middle of the Compose bar:
+Then the **publish screen**, where the tags now live. The tracker (`<StepNav>`) sits in the middle of the Compose bar:
 the spine's steps then Publish, as pills joined by a hairline. The current pill is filled ink, a
 done step carries an ink tick, an unreached one is dimmed and not clickable; on a phone only the
 current pill keeps its label. The content step reads Write on a brief and a thesis. Publish is the
@@ -1551,18 +1551,24 @@ feature editor it reads **Skip** when nothing has been added, **Done** when the 
 complete, and Done that refuses and names what is missing when it is half done. Partial
 information never passes. Back on a feature editor reads **Back to publish**.
 
-**The features menu** (`<FeaturesMenu>`, `src/components/compose/features-menu.tsx`) sits on
-the publish screen above Access: one row per feature the type may add (video: Stance, Cards,
-Thesis; brief and thesis: Stance, Cards), each its icon, its name and its state at the right:
-`NVDA · LONG`, `3 CARDS`, `NOT ADDED` faint, or `HALF DONE` in `--error` with the reason under it.
-Nothing describes what a feature is. Opening a row goes into that feature's editor; Done or Skip
-returns to the menu. On a live publication the stance and the clip cannot change: their rows
+**The features menu** (`<FeaturesMenu>`, `src/components/compose/features-menu.tsx`) is a block on
+the publish screen, "Add to this thesis": one grey-well tile per feature the type may add (video:
+Stance, Cards, Boost, Thesis; brief and thesis: Stance, Cards, Boost), each its name, its state
+(`NVDA · Long`, `3 cards`, `On`, `Not added` faint, or `Half done` in `--error` with the reason
+under it) and one coral pill, Add or Edit. Nothing describes what a feature is. Opening a tile
+goes into that feature's editor; Done or Skip returns to the publish screen. On a live publication the stance and the clip cannot change: their rows
 open to be read, and a live piece with no stance cannot gain one.
 
-**The stance screen** (`<StancePanel>` in `src/components/editor/publish-panel.tsx`) is a
-ticker field, looked up as it is typed (a name that does not resolve is refused; the macro
+**The stance screen** (`<StancePanel>` in `src/components/editor/publish-panel.tsx`) is a block,
+"Your stance": a big ticker field, looked up as it is typed (a name that does not resolve is refused; the macro
 instruments in §6.10 count), and a direction: long, short or hold. One stance per publication.
 There is no entry price, no target, no horizon and no eligibility cap, because nothing is graded.
+The direction is three pills (ink when chosen) and one line under them: "Can't change after you
+publish."
+
+**The Boost screen** (`<PromotePanel>`, `src/components/compose/promote-panel.tsx`) is a block,
+"Boost it": one switch tile, the price options when a model exists, and "Boosted posts always show
+Promoted". The same block opens from a published item in Studio.
 
 **Tags are one tap, then typed.** The primary list (`<TagSearch>`) is open on arrival when
 nothing is chosen: `MOST USED` (from published work) then every group as chips, over a mono
@@ -1806,12 +1812,21 @@ added is a quiet `+ Add video` / `+ Add research` row, never a fork.
 Both modules **stay mounted once added**. Removing a module and adding it back keeps the clip,
 its trim, its overlays, and every word.
 
-#### The publish screen, top to bottom
+#### The publish screen
 
-1. **Preview**, then the fact-check offer when there is a writer with words in it.
-2. **The features menu** (above), then the connected piece.
-3. **Access** — free / subscribers / paid unlock with its price.
-4. **Promote** — a "Boost on publish" switch. **The cost model is pluggable and deliberately
+Two columns at `≥ lg` (one below). On the left, top to bottom:
+
+1. **Where it shows up**, a block holding the tags (`<TagPicker>`, which has no frame of its own).
+2. **Add to this {type}**, the features menu (above).
+3. **Who can read it** (`<PublishPanel>`): Free or Premium as two radio tiles (Premium is the
+   creator's subscription; a piece already set to one-time unlock keeps that third tile), then the
+   disclosures in a grey well inside the same block.
+4. The fact-check offer when there is a writer with words in it, then the connected piece.
+
+On the right, sticky: the live Today preview, "Open the full preview", and the one big coral
+button, **Publish {type}** (`<PublishButton>`), with what still blocks it under it.
+
+**Boost** is a feature tile that opens its own screen (above). **The cost model is pluggable and deliberately
    unset.** Pricing arrives as a `PromoteModel` (`src/lib/compose/promote.ts`) and the panel
    renders whatever it is handed, including nothing; while there is none it says so plainly and
    offers nothing selectable, so nothing can be sold at a price nobody has agreed. The old fixed
@@ -1819,8 +1834,8 @@ its trim, its overlays, and every word.
    stated: **promoted content is always labelled as promoted, wherever it appears.** Promotion
    belongs to the publication rather than to composing it, so the same panel is reachable after
    publish from the item in Studio.
-5. **Disclosures**, as a gate.
-6. **Publish** — one press, labelled **Publish**. No confirmation modal and no ceremony.
+Disclosures gate the button, and so does the primary tag. Publish is one press, with no
+confirmation modal and no ceremony.
 
 **Pre-publish fact-check panel:** a "Run fact-check" button; while running, a calm inline loading
 state; once complete, the claim-by-claim breakdown with an inline "Add source" input on each

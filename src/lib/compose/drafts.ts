@@ -61,7 +61,10 @@ export function spineProgress(f: SpineFacts): {
 } {
   const first = f.hasContent && f.hasTitle;
   const done = Number(first) + Number(f.hasTags);
-  const resumeAt = !first ? 0 : !f.hasTags ? 1 : 2;
+  // The spine is the content alone; the tags are chosen on the publish
+  // screen, so a draft with its content in resumes there. Progress still
+  // counts the tags, the one other thing publish needs.
+  const resumeAt = first ? 1 : 0;
   return { done, total: 2, resumeAt };
 }
 
@@ -126,8 +129,7 @@ export interface DraftSummary {
 
 function whereLine(type: PublicationType, f: SpineFacts): string {
   const p = spineProgress(f);
-  if (p.resumeAt === p.total) return "Ready to publish";
-  if (p.resumeAt === 1) return "No tags";
+  if (p.resumeAt === 1) return f.hasTags ? "Ready to publish" : "No tags";
   if (type === "video") return "Needs the clip again";
   if (f.hasContent) return "No headline";
   if (type === "thesis") return "Report not started";

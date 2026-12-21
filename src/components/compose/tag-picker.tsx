@@ -250,8 +250,7 @@ export function TagPicker({
   };
 
   return (
-    <Card as="section" className="p-4" aria-label="Tags">
-      <p className="t-meta mb-3">Tags</p>
+    <div aria-label="Tags">
 
       <div className="num mb-1.5 text-ticker text-text-mute">Primary</div>
       <div className="flex flex-wrap items-center gap-2">
@@ -337,6 +336,6 @@ export function TagPicker({
           onClose={() => setOpen(null)}
         />
       ) : null}
-    </Card>
+    </div>
   );
 }

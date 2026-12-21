@@ -32,6 +32,7 @@ import { TiptapEditor } from "@/components/editor/tiptap/tiptap-editor";
 import { captureChartScreenshots } from "@/lib/editor/tiptap/nodes/chart-capture";
 import {
   PublishPanel,
+  PublishButton,
   StancePanel,
   disclosuresAnswered,
   type DisclosureState,
@@ -71,6 +72,7 @@ import {
 } from "@/components/compose/compose-rail";
 import { ComposeHeader } from "@/components/compose/compose-header";
 import { TodayPreview, type PreviewAuthor } from "@/components/compose/today-preview";
+import { Band } from "@/components/ui/band";
 import { FeaturesMenu, type FeatureRow } from "@/components/compose/features-menu";
 import { PromotePanel } from "@/components/compose/promote-panel";
 import { railFor } from "@/lib/compose/rail";
@@ -1020,6 +1022,7 @@ export function StudioEditor({
           !o.source.imageUrl,
       ).length ?? 0,
     primaryTag: tags.primary,
+    boosted: promote.boostOnPublish,
   };
 
   /**
@@ -1037,6 +1040,7 @@ export function StudioEditor({
       .find(Boolean) ?? null;
   const detailsBlockedBy: string | null = (() => {
     if (featureBlockedBy) return featureBlockedBy;
+    if (!tags.primary) return "Choose a primary tag.";
     // The fact-check is offered on this screen and encouraged, never required:
     // a creator publishes without it, and its result travels with the piece
     // when they do run it.
@@ -1063,6 +1067,7 @@ export function StudioEditor({
     cardCount: cards.length,
     hasTitle: title.trim().length > 0,
     hasTags: Boolean(tags.primary),
+    boosted: promote.boostOnPublish,
     readyToPublish: publishBlockedBy === null,
   };
 
@@ -1083,6 +1088,9 @@ export function StudioEditor({
         break;
       case "cards":
         added = cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "card" : "cards"}` : null;
+        break;
+      case "boost":
+        added = promote.boostOnPublish ? "On" : null;
         break;
       case "thesis": {
         const n = plainText.trim() ? plainText.trim().split(/\s+/).length : 0;
@@ -1384,6 +1392,8 @@ export function StudioEditor({
         return { title: "Your stance", accent: "stance" };
       case "cards":
         return { title: "Your cards", accent: "cards" };
+      case "boost":
+        return { title: "Boost it", accent: "Boost" };
       case "publish":
         return stepFacts.readyToPublish
           ? { title: "Ready to publish", accent: "publish" }
@@ -1584,7 +1594,11 @@ export function StudioEditor({
             <StepFrame
               title={heading.title}
               accent={heading.accent}
-              hideTitle={role === "spine" && (stepKey === "brief" || stepKey === "thesis")}
+              hideTitle={
+                (role === "spine" && (stepKey === "brief" || stepKey === "thesis")) ||
+                stepKey === "stance" ||
+                stepKey === "boost"
+              }
               blurb={
                 editingPublished && stepKey === "video"
                   ? videoReplaceable
@@ -1697,6 +1711,7 @@ export function StudioEditor({
               {stepKey === "stance" ? (
                 <StepErrorBoundary label="The stance">
                 <DevCrash step="stance" />
+                <div className="max-w-[48rem]">
                 <StancePanel
                   ticker={ticker}
                   onTicker={dirtying(setTicker)}
@@ -1706,6 +1721,7 @@ export function StudioEditor({
                   direction={direction}
                   onDirection={dirtying(setDirection)}
                 />
+                </div>
                 {stanceDraftNote ? (
                   <p className="mt-3 text-ticker leading-snug text-text-mute" role="status">
                     {stanceDraftNote}
@@ -1815,23 +1831,11 @@ export function StudioEditor({
                 </StepErrorBoundary>
               ) : null}
 
-              {/* TAGS. */}
-              {stepKey === "tags" ? (
-                <StepErrorBoundary label="Tags">
-                <DevCrash step="tags" />
-                <div className="flex max-w-[60rem] flex-col gap-4">
-                  <TagPicker
-                    value={tags}
-                    onChange={dirtying(setTags)}
-                    popular={popularTags}
-                    hasStance={hasStance}
-                    stanceSector={
-                      hasStance
-                        ? (UNIVERSE.find((u) => u.ticker === ticker.trim().toUpperCase())?.sector ??
-                          null)
-                        : null
-                    }
-                  />
+              {/* BOOST. */}
+              {stepKey === "boost" ? (
+                <StepErrorBoundary label="Boost">
+                <div className="max-w-[48rem]">
+                  <PromotePanel state={promote} onChange={dirtying(setPromote)} />
                 </div>
                 </StepErrorBoundary>
               ) : null}
@@ -1840,53 +1844,85 @@ export function StudioEditor({
               {stepKey === "publish" ? (
                 <StepErrorBoundary label="Publish">
                 <DevCrash step="publish" />
-                <div className="flex flex-col gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewOpen(true)}
-                    className="focus-ring w-full rounded-inner border border-border bg-surface px-3 py-2 text-left text-ticker text-text hover:border-[var(--ink)]"
-                  >
-                    Preview publication
-                  </button>
-                  {hasWriter && plainText.trim() ? (
-                    <FactCheckerPanel
-                      text={plainText}
-                      credits={credits}
-                      initialResult={factCheck}
-                      onCreditsChange={setCredits}
-                      onResult={setFactCheck}
+                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+                  <div className="flex min-w-0 flex-col gap-5">
+                    <Band block className="band-flush" title="Where it shows up" accent="shows up">
+                      <TagPicker
+                        value={tags}
+                        onChange={dirtying(setTags)}
+                        popular={popularTags}
+                        hasStance={hasStance}
+                        stanceSector={
+                          hasStance
+                            ? (UNIVERSE.find((u) => u.ticker === ticker.trim().toUpperCase())?.sector ??
+                              null)
+                            : null
+                        }
+                      />
+                    </Band>
+                    <FeaturesMenu typeNoun={typeDef.key} rows={featureRows} onOpen={goStep} />
+                    <PublishPanel
+                      ticker={ticker}
+                      access={access}
+                      onAccess={dirtying(setAccess)}
+                      price={price}
+                      onPrice={dirtying(setPrice)}
+                      membersIncluded={membersIncluded}
+                      onMembersIncluded={dirtying(setMembersIncluded)}
+                      minPlanRank={minPlanRank}
+                      onMinPlanRank={dirtying(setMinPlanRank)}
+                      requiredPerks={requiredPerks}
+                      onRequiredPerks={dirtying(setRequiredPerks)}
+                      plans={plans}
+                      disclosure={disclosure}
+                      onDisclosure={setDisclosure}
                     />
-                  ) : null}
-                  <FeaturesMenu typeNoun={typeDef.key} rows={featureRows} onOpen={goStep} />
-                  <CompanionPicker
-                    currentId={draftId}
-                    type={pubType}
-                    value={linkedReportId}
-                    onChange={setLinkedReportId}
-                  />
-                  <PublishPanel
-                    ticker={ticker}
-                    access={access}
-                    onAccess={dirtying(setAccess)}
-                    price={price}
-                    onPrice={dirtying(setPrice)}
-                    membersIncluded={membersIncluded}
-                    onMembersIncluded={dirtying(setMembersIncluded)}
-                    minPlanRank={minPlanRank}
-                    onMinPlanRank={dirtying(setMinPlanRank)}
-                    requiredPerks={requiredPerks}
-                    onRequiredPerks={dirtying(setRequiredPerks)}
-                    plans={plans}
-                    disclosure={disclosure}
-                    onDisclosure={setDisclosure}
-                    publishLabel="Publish"
-                    publishDisabledReason={publishBlockedBy}
-                    onPublish={onPublishClick}
-                    pending={pending}
-                    busyLabel={captureStatus}
-                    error={error}
-                    promote={<PromotePanel state={promote} onChange={setPromote} />}
-                  />
+                    {hasWriter && plainText.trim() ? (
+                      <FactCheckerPanel
+                        text={plainText}
+                        credits={credits}
+                        initialResult={factCheck}
+                        onCreditsChange={setCredits}
+                        onResult={setFactCheck}
+                      />
+                    ) : null}
+                    <CompanionPicker
+                      currentId={draftId}
+                      type={pubType}
+                      value={linkedReportId}
+                      onChange={setLinkedReportId}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-3 lg:sticky lg:top-20">
+                    {author ? (
+                      <TodayPreview
+                        author={author}
+                        type={contentTypeFor(pubType)}
+                        headline={title}
+                        deck={summary}
+                        excerpt={isBrief ? null : plainText.slice(0, 600)}
+                        ticker={hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null}
+                        direction={hasStance ? direction : null}
+                        access={access}
+                        readMinutes={isBrief ? null : readMinutesFor(plainText)}
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setPreviewOpen(true)}
+                      className="focus-ring w-full rounded-inner border border-border bg-surface px-3 py-2 text-center text-ticker text-text hover:border-[var(--ink)]"
+                    >
+                      Open the full preview
+                    </button>
+                    <PublishButton
+                      label={`Publish ${typeDef.key}`}
+                      disabledReason={publishBlockedBy}
+                      onPublish={onPublishClick}
+                      pending={pending}
+                      busyLabel={captureStatus}
+                      error={error}
+                    />
+                  </div>
                 </div>
                 </StepErrorBoundary>
               ) : null}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Megaphone } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import {
   PROMOTED_LABEL,
@@ -8,15 +7,15 @@ import {
   type PromoteModel,
   type PromoteState,
 } from "@/lib/compose/promote";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
 
 /**
- * Promote, on the publish side of the screen because it is a setting applied
- * to the publication rather than something the publication is built from.
+ * Boost: a setting applied to the publication, reached from the Boost tile on
+ * the publish screen, or from the published item later.
  *
  * The cost model is injected, so this renders whatever pricing is decided
  * later without being rewritten, and renders honestly while there is none.
- * The one thing it always states is the standing rule: promoted content is
+ * The one thing it always states is the standing rule: boosted content is
  * labelled as promoted, wherever it appears.
  */
 export function PromotePanel({
@@ -33,36 +32,47 @@ export function PromotePanel({
 }) {
   const on = state.boostOnPublish;
 
+  function toggle(next: boolean) {
+    onChange({
+      ...state,
+      boostOnPublish: next,
+      modelId: next ? model.id : null,
+      optionId: next ? state.optionId : null,
+    });
+  }
+
   return (
-    <Card as="section" className="p-4" aria-label="Promote">
-      <p className="t-meta mb-2.5">Promote</p>
-
-      <label className="flex cursor-pointer items-start gap-2.5">
-        <input
-          type="checkbox"
-          checked={on}
-          onChange={(e) =>
-            onChange({
-              ...state,
-              boostOnPublish: e.target.checked,
-              modelId: e.target.checked ? model.id : null,
-              optionId: e.target.checked ? state.optionId : null,
-            })
-          }
-          className="mt-0.5 accent-[var(--ink)]"
-        />
-        <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-body font-medium text-text">
-            <Megaphone size={14} className="text-text-mute" aria-hidden />
-            {published ? "Promote this publication" : "Boost on publish"}
+    <Band block className="band-flush" title={published ? "Boost this" : "Boost it"} accent="Boost">
+      <div className="flex flex-col gap-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          onClick={() => toggle(!on)}
+          className="focus-ring flex w-full items-center justify-between gap-3 rounded-inner bg-surface-2 p-3.5 text-left"
+        >
+          <span className="text-body font-semibold text-text">
+            {published ? "Boost this publication" : "Boost when it goes live"}
           </span>
-        </span>
-      </label>
+          <span
+            aria-hidden
+            className={cn(
+              "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+              on ? "bg-[var(--ink)]" : "bg-border-strong",
+            )}
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 size-4 rounded-full bg-surface transition-transform",
+                on ? "translate-x-[1.125rem]" : "translate-x-0.5",
+              )}
+            />
+          </span>
+        </button>
 
-      {on ? (
-        <div className="mt-3">
-          {model.options.length > 0 ? (
-            <div role="radiogroup" aria-label="Promotion" className="space-y-1.5">
+        {on ? (
+          model.options.length > 0 ? (
+            <div role="radiogroup" aria-label="How long" className="grid gap-3 sm:grid-cols-3">
               {model.options.map((o) => (
                 <button
                   key={o.id}
@@ -71,31 +81,28 @@ export function PromotePanel({
                   aria-checked={state.optionId === o.id}
                   onClick={() => onChange({ ...state, optionId: o.id, modelId: model.id })}
                   className={cn(
-                    "focus-ring flex w-full items-baseline justify-between gap-3 rounded-inner border px-2.5 py-2 text-left",
-                    state.optionId === o.id ? "border-[var(--ink)] bg-surface-2" : "border-border hover:border-border-strong",
+                    "focus-ring flex flex-col gap-1 rounded-inner border p-3.5 text-left",
+                    state.optionId === o.id
+                      ? "border-[var(--ink)] bg-surface-2"
+                      : "border-transparent bg-surface-2 hover:border-border-strong",
                   )}
                 >
-                  <span className="min-w-0">
-                    <span className="block text-ticker text-text">{o.label}</span>
-                    {o.detail ? (
-                      <span className="block text-ticker leading-snug text-text-mute">{o.detail}</span>
-                    ) : null}
-                  </span>
-                  <span className="num shrink-0 text-ticker text-text">{o.costLabel}</span>
+                  <span className="text-body font-semibold text-text">{o.label}</span>
+                  <span className="num text-ticker text-text-mute">{o.costLabel}</span>
                 </button>
               ))}
             </div>
           ) : (
-            <p className="rounded-inner border border-dashed border-border p-2.5 text-ticker leading-snug text-text-mute">
+            <p className="rounded-inner border border-dashed border-border p-3 text-ticker leading-snug text-text-mute">
               {model.placeholder}
             </p>
-          )}
-        </div>
-      ) : null}
+          )
+        ) : null}
 
-      <p className="num mt-3 border-t border-border pt-2.5 text-ticker leading-relaxed text-text-mute">
-        {PROMOTED_LABEL} content is always labelled as {PROMOTED_LABEL.toLowerCase()}, wherever it appears
-      </p>
-    </Card>
+        <p className="text-ticker text-text-mute">
+          Boosted posts always show &ldquo;{PROMOTED_LABEL}&rdquo;.
+        </p>
+      </div>
+    </Band>
   );
 }

@@ -1,10 +1,10 @@
 /**
  * The spine and the features menu.
  *
- * Every publication walks the same two-step spine: the content (a clip, a
- * take or a report, by type) with the headline on the same screen, then the
- * tags. After the spine comes the publish screen, and on it a menu of
- * optional features (a stance, cards, a thesis) that nobody has to
+ * Every publication walks the same short spine: the content (a clip, a take
+ * or a report, by type) with the headline on the same screen. Then the
+ * publish screen, which holds the tags (one tap, mandatory) and a menu of
+ * optional features (a stance, cards, a thesis, a boost) that nobody has to
  * walk past: opening one goes into that feature's editor and Done brings you
  * back to the menu. Instagram's structure, not a wizard.
  *
@@ -23,9 +23,9 @@
 import type { PublicationType } from "@/lib/compose/modes";
 import type { Direction } from "@/lib/types";
 
-export type StepKey = "video" | "brief" | "thesis" | "stance" | "cards" | "tags" | "publish";
+export type StepKey = "video" | "brief" | "thesis" | "stance" | "cards" | "boost" | "tags" | "publish";
 
-export type FeatureKey = "stance" | "cards" | "thesis";
+export type FeatureKey = "stance" | "cards" | "thesis" | "boost";
 
 export interface StepDef {
   key: StepKey;
@@ -37,7 +37,7 @@ export interface StepDef {
   blurb?: string;
 }
 
-const SPINE_STEPS: Record<Exclude<StepKey, "stance" | "cards" | "publish">, StepDef> = {
+const SPINE_STEPS: Record<Exclude<StepKey, "stance" | "cards" | "boost" | "publish">, StepDef> = {
   video: { key: "video", label: "Video" },
   brief: { key: "brief", label: "The take" },
   thesis: { key: "thesis", label: "The report" },
@@ -59,12 +59,12 @@ export function contentStepFor(type: PublicationType): StepKey {
 }
 
 /**
- * The mandatory steps, in order: the content, which carries the headline on
- * the same screen, then the tags. Two for every type. Never more.
+ * The mandatory step: the content, which carries the headline on the same
+ * screen. The tags are chosen on the publish screen (Bar, 2026-12-21: Write,
+ * then Publish). One for every type. Never more.
  */
 export function spineFor(type: PublicationType): StepDef[] {
-  const content = SPINE_STEPS[contentStepFor(type) as keyof typeof SPINE_STEPS];
-  return [content, SPINE_STEPS.tags];
+  return [SPINE_STEPS[contentStepFor(type) as keyof typeof SPINE_STEPS]];
 }
 
 export interface FeatureDef {
@@ -77,17 +77,18 @@ const FEATURES: Record<FeatureKey, FeatureDef> = {
   stance: { key: "stance", label: "Stance" },
   cards: { key: "cards", label: "Cards" },
   thesis: { key: "thesis", label: "Thesis" },
+  boost: { key: "boost", label: "Boost" },
 };
 
 /** What each type may add, in the order the menu lists them. */
 export function featuresFor(type: PublicationType): FeatureDef[] {
   switch (type) {
     case "video":
-      return [FEATURES.stance, FEATURES.cards, FEATURES.thesis];
+      return [FEATURES.stance, FEATURES.cards, FEATURES.thesis, FEATURES.boost];
     case "brief":
-      return [FEATURES.stance, FEATURES.cards];
+      return [FEATURES.stance, FEATURES.cards, FEATURES.boost];
     case "thesis":
-      return [FEATURES.stance, FEATURES.cards];
+      return [FEATURES.stance, FEATURES.cards, FEATURES.boost];
   }
 }
 
@@ -124,6 +125,8 @@ export interface StepFacts {
   cardCount: number;
   hasTitle: boolean;
   hasTags: boolean;
+  /** Boost is switched on for this publication. */
+  boosted: boolean;
   readyToPublish: boolean;
 }
 
@@ -145,6 +148,8 @@ export function stepState(key: StepKey, f: StepFacts, role: StepRole = "spine"):
       return f.hasStance ? "done" : "empty";
     case "cards":
       return f.cardCount > 0 ? "done" : "empty";
+    case "boost":
+      return f.boosted ? "done" : "empty";
     case "tags":
       return f.hasTags ? "done" : "empty";
     case "publish":
@@ -189,6 +194,8 @@ export interface AdvanceInput {
   /** Visualize overlays with neither a prompt nor a picture. */
   blankVisuals: number;
   primaryTag: string | null;
+  /** Boost is switched on. */
+  boosted?: boolean;
 }
 
 function videoBlockers(s: AdvanceInput): string | null {
@@ -265,6 +272,8 @@ export function advanceFor(type: PublicationType, key: StepKey, s: AdvanceInput)
       if (blank) return done(`The ${blank.name} card has nothing on it yet. Write it, or delete it.`);
       return done();
     }
+    case "boost":
+      return s.boosted ? done() : skip;
     case "tags":
       return s.primaryTag ? go() : go("Choose a primary tag.");
     case "publish":

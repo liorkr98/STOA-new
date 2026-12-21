@@ -18,18 +18,18 @@ const empty: AdvanceInput = {
 };
 
 describe("spineFor", () => {
-  it("is the content, carrying the headline, then the tags, on every type", () => {
-    assert.deepEqual(spineFor("video").map((s) => s.key), ["video", "tags"]);
-    assert.deepEqual(spineFor("brief").map((s) => s.key), ["brief", "tags"]);
-    assert.deepEqual(spineFor("thesis").map((s) => s.key), ["thesis", "tags"]);
+  it("is the content, carrying the headline, on every type; the tags are on the publish screen", () => {
+    assert.deepEqual(spineFor("video").map((s) => s.key), ["video"]);
+    assert.deepEqual(spineFor("brief").map((s) => s.key), ["brief"]);
+    assert.deepEqual(spineFor("thesis").map((s) => s.key), ["thesis"]);
   });
 });
 
 describe("featuresFor", () => {
   it("offers each type what it may add, as a menu and never as steps", () => {
-    assert.deepEqual(featuresFor("video").map((f) => f.key), ["stance", "cards", "thesis"]);
-    assert.deepEqual(featuresFor("brief").map((f) => f.key), ["stance", "cards"]);
-    assert.deepEqual(featuresFor("thesis").map((f) => f.key), ["stance", "cards"]);
+    assert.deepEqual(featuresFor("video").map((f) => f.key), ["stance", "cards", "thesis", "boost"]);
+    assert.deepEqual(featuresFor("brief").map((f) => f.key), ["stance", "cards", "boost"]);
+    assert.deepEqual(featuresFor("thesis").map((f) => f.key), ["stance", "cards", "boost"]);
   });
 
   it("knows the stance is a feature on every type, and a thesis is a video's feature", () => {

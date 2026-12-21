@@ -15,17 +15,17 @@ const base: DraftRow = {
 };
 
 describe("spineProgress", () => {
-  it("resumes at the first unfinished step", () => {
+  it("resumes at the content, else on the publish screen", () => {
     assert.equal(spineProgress({ hasContent: false, hasTitle: true, hasTags: true }).resumeAt, 0);
     assert.equal(spineProgress({ hasContent: true, hasTitle: false, hasTags: true }).resumeAt, 0);
     assert.equal(spineProgress({ hasContent: true, hasTitle: true, hasTags: false }).resumeAt, 1);
-    assert.equal(spineProgress({ hasContent: true, hasTitle: true, hasTags: true }).resumeAt, 2);
+    assert.equal(spineProgress({ hasContent: true, hasTitle: true, hasTags: true }).resumeAt, 1);
   });
 
-  it("counts the headline inside the first step, so the spine is two", () => {
+  it("counts progress in two parts: the content with its headline, and the tags", () => {
     assert.deepEqual(spineProgress({ hasContent: true, hasTitle: false, hasTags: true }), { done: 1, total: 2, resumeAt: 0 });
     assert.deepEqual(spineProgress({ hasContent: true, hasTitle: true, hasTags: false }), { done: 1, total: 2, resumeAt: 1 });
-    assert.deepEqual(spineProgress({ hasContent: true, hasTitle: true, hasTags: true }), { done: 2, total: 2, resumeAt: 2 });
+    assert.deepEqual(spineProgress({ hasContent: true, hasTitle: true, hasTags: true }), { done: 2, total: 2, resumeAt: 1 });
   });
 });
 
