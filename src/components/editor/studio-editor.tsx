@@ -70,6 +70,7 @@ import {
   RailOpenButton,
 } from "@/components/compose/compose-rail";
 import { ComposeHeader } from "@/components/compose/compose-header";
+import { TodayPreview, type PreviewAuthor } from "@/components/compose/today-preview";
 import { FeaturesMenu, type FeatureRow } from "@/components/compose/features-menu";
 import { PromotePanel } from "@/components/compose/promote-panel";
 import { railFor } from "@/lib/compose/rail";
@@ -201,8 +202,11 @@ export function StudioEditor({
   plans = [],
   editingPublished = false,
   popularTags = [],
+  author = null,
 }: {
   analystReportPrice: number | null;
+  /** Who is writing, for the Today preview beside the words. */
+  author?: PreviewAuthor | null;
   initialDraft?: Report | null;
   /** The type chosen on the picker, for a publication that has no row yet. */
   initialType?: PublicationType;
@@ -1360,6 +1364,9 @@ export function StudioEditor({
     </>
   );
 
+  /** The writing screens carry a live picture of the post as it will sit on Today. */
+  const showPreview = Boolean(author) && role === "spine" && (stepKey === "brief" || stepKey === "thesis");
+
   /** The heading over the screen, with its one coral word. */
   const heading: { title: string; accent: string } = (() => {
     switch (stepKey) {
@@ -1543,9 +1550,14 @@ export function StudioEditor({
           <div
             className={cn(
               "mx-auto w-full px-4 py-6 md:px-8 md:py-10",
-              stepKey === "thesis" ? "max-w-[60rem]" : "max-w-[var(--w-standard)]",
+              showPreview
+                ? "grid max-w-[var(--w-standard)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+                : stepKey === "thesis"
+                  ? "max-w-[60rem]"
+                  : "max-w-[var(--w-standard)]",
             )}
           >
+            <div className="min-w-0">
             {/* Editing something already published is a different act from
                 writing a draft, and the creator should know what it costs
                 before they type. Brass, not rust: correcting yourself in the
@@ -1610,7 +1622,12 @@ export function StudioEditor({
                   onReset={() => setEditorSeed(latestChangeRef.current.json)}
                 >
                   <DevCrash step="thesis" />
-                  <div className={cn(stepKey !== "thesis" && "hidden")}>
+                  <div
+                    className={cn(
+                      stepKey !== "thesis" && "hidden",
+                      pubType === "thesis" && "rounded-panel border border-border bg-surface px-4 py-5 md:px-10 md:py-9",
+                    )}
+                  >
                     {/* The headline leads the report. Only on a thesis: on
                         the other types the writer is a feature and the
                         headline lives on their own content screen. */}
@@ -1651,7 +1668,7 @@ export function StudioEditor({
               {stepKey === "brief" ? (
                 <StepErrorBoundary label="The take">
                   <DevCrash step="brief" />
-                  <div className="max-w-[60rem]">
+                  <div className="max-w-[60rem] rounded-panel border border-border bg-surface px-4 py-5 md:px-8 md:py-7">
                     {headlineFields}
                     <label htmlFor="brief-text" className="sr-only">
                       The take
@@ -1667,7 +1684,7 @@ export function StudioEditor({
                       placeholder="Say the one thing."
                       rows={6}
                       dir="auto"
-                      className="user-copy w-full resize-none rounded-panel border border-border bg-surface p-4 text-title leading-relaxed text-text placeholder:text-text-mute focus:outline-none focus-visible:border-[var(--ink)]"
+                      className="user-copy w-full resize-none rounded-inner border border-transparent bg-surface-2 p-4 text-title leading-relaxed text-text placeholder:text-text-mute focus:outline-none focus-visible:border-[var(--ink)]"
                     />
                     <p className="num mt-2 text-ticker text-text-mute">
                       {summary.trim().length} / {BRIEF_MAX_CHARS}
@@ -1874,6 +1891,20 @@ export function StudioEditor({
                 </StepErrorBoundary>
               ) : null}
             </StepFrame>
+            </div>
+            {showPreview && author ? (
+              <TodayPreview
+                author={author}
+                type={contentTypeFor(pubType)}
+                headline={title}
+                deck={summary}
+                excerpt={isBrief ? null : plainText.slice(0, 600)}
+                ticker={ticker.trim() ? ticker.trim().toUpperCase() : null}
+                direction={direction}
+                access={access}
+                readMinutes={isBrief ? null : readMinutesFor(plainText)}
+              />
+            ) : null}
           </div>
         </div>
       </div>
@@ -1966,4 +1997,9 @@ export function StudioEditor({
       />
     </div>
   );
+}
+
+function readMinutesFor(text: string): number | null {
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  return words > 0 ? Math.max(1, Math.round(words / 230)) : null;
 }

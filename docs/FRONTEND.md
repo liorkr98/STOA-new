@@ -1537,6 +1537,13 @@ brief, whose text is the take). It sits on the content screen: above the take an
 where it has focus on arrival and Enter moves into the text; under the clip, with a one-line
 eyebrow, so the clip stays the focus. Continue asks for it once the content is in.
 
+**The writing screens carry a live Today preview** (`<TodayPreview>`,
+`src/components/compose/today-preview.tsx`): a block, "How it looks on Today", holding Today's own
+`<FeedCard>` built from the draft as it is typed (headline, take or dek, the thesis's opening,
+ticker and stance, read time), inert so nothing in it can be pressed. Beside the words at `≥ xl`,
+under them below that. The take and the report sit on a white card (`rounded-panel`, hairline);
+the take's field is a grey well.
+
 **One button per screen, and its label is what pressing it will do.** On the spine it reads
 **Continue**; when it cannot advance the reason sits beside it in `--error`, in the creator's terms
 (`advanceFor` in `src/lib/compose/steps.ts`), and clears the moment it stops being true. In a

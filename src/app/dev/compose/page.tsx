@@ -305,6 +305,7 @@ function DevComposeInner() {
           <StudioEditor
             key={shape}
             analystReportPrice={null}
+            author={{ id: "dev-analyst", handle: "dev", displayName: "Dev Analyst", avatarUrl: null }}
             initialType={shape === "published" ? "video" : shape === "stance" ? "thesis" : shape}
             initialDraft={draftFor(shape)}
             initialCards={shape === "thesis" || shape === "published" ? CARDS : []}

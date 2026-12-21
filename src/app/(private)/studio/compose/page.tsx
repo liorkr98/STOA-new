@@ -104,6 +104,12 @@ export default async function ComposePage({
       )}
       <StudioEditor
         analystReportPrice={profile.report_price}
+        author={{
+          id: profile.id,
+          handle: profile.handle,
+          displayName: profile.display_name,
+          avatarUrl: profile.avatar_url,
+        }}
         initialType={isPublicationType(rawType) ? rawType : "thesis"}
         initialDraft={draft ?? published ?? seeded}
         editingPublished={editingPublished}
