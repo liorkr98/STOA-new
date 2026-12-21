@@ -58,7 +58,7 @@ export function Band({
 }
 
 /** The title with its one coral word; the plain title when the word is not in it. */
-function Accented({ text, word }: { text: string; word: string }) {
+export function Accented({ text, word }: { text: string; word: string }) {
   const at = text.indexOf(word);
   if (at < 0) return <>{text}</>;
   return (

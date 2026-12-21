@@ -6,14 +6,16 @@ how an analyst actually publishes.
 
 ## The three types
 
-Compose opens by asking what the analyst is trying to do. Three types,
-described by purpose rather than format, each saying who sees it:
+Compose opens by asking what the analyst is publishing. Three types, each
+named with how long it can be. Every type can be free or premium, and none
+is limited to an audience by its type: reach comes from Boost and from the
+Feed (Bar, 2026-12-21).
 
-| Type | Purpose | Seen by | Stored as |
-| --- | --- | --- | --- |
-| **Video** | Reach people who don't know you. The only type on the Feed and in Explore. | Everyone, including strangers | `content_type = video` |
-| **Brief** | Stay present between big pieces. A short written take, at most 300 characters. | Your followers | `short_post` |
-| **Thesis** | Prove you are worth paying for. A full written report, the strongest route onto Today. | Buyers and subscribers | `research` |
+| Type | Size | Stored as |
+| --- | --- | --- |
+| **Video** | Up to 90 seconds | `content_type = video` |
+| **Brief** | Up to 300 characters | `short_post` |
+| **Thesis** | A full report | `research` |
 
 The type is chosen on the picker and stored with the draft. It does not
 change afterwards: a brief that grows into a thesis is a new thesis. The
@@ -25,31 +27,32 @@ fourth value, `call`, was the Verdict type, retired with grading on
 2026-09-24: migration 0067 relabels those rows as theses or briefs and
 refuses the value, and until then they read as theses.
 
-**The picker.** Three cards on a desktop; on a phone three compact rows, all
-above the fold, each one tap to start. Under the cards, every draft: type,
+**The picker.** Three blocks on a desktop (name, size, a sketch of the post
+on Today, a coral Start); on a phone three compact rows, all above the
+fold, each one tap to start. Under the cards, every draft: type,
 headline, when it was last touched, and how far along its spine it is
 (`src/lib/compose/drafts.ts` derives this from what is stored, never from a
 recorded step). A draft opens at the first step it has not finished. The
 route is `/studio/compose` with nothing after it; `?type=video` starts a
 type, `?id=` reopens a draft.
 
-## The spine: two steps, on every type
+## The spine: Write, then Publish
 
-Every type walks the same short mandatory spine, then reaches the publish
-screen:
+Every type has one mandatory step, then reaches the publish screen:
 
-| Type | Step 1 | Step 2 |
-| --- | --- | --- |
-| Video | the video, with its headline under the clip | tags |
-| Brief | the headline, then the take (short text) | tags |
-| Thesis | the headline, then the report (the full writer) | tags |
+| Type | The step |
+| --- | --- |
+| Video | the video, with its headline under the clip |
+| Brief | the headline, then the take (short text) |
+| Thesis | the headline, then the report (the full writer) |
 
-The headline and the tags are mandatory on every type, and the headline
+The headline and the tags are mandatory on every type. The headline
 lives on the content screen: above the words on the written types, under
 the clip on a video. Continue asks for it once the content
 is in. On a brief and a thesis the headline field has focus on arrival and
-Enter moves into the text. The tags step opens its list on arrival when
-nothing is chosen, so the primary tag is one tap.
+Enter moves into the text. The tags sit at the top of the publish screen
+("Where it shows up"), with their list open on arrival when nothing is
+chosen, so the primary tag is one tap; Publish refuses without one.
 
 No screen carries explanatory copy: a heading, the work, one button. The
 only sentences are refusals naming what is missing, and the one rule a
@@ -78,12 +81,12 @@ screen (`featuresFor` in `steps.ts`):
 
 | Type | Can add |
 | --- | --- |
-| Video | a stance, cards, a full thesis |
-| Brief | a stance, cards |
-| Thesis | a stance, cards |
+| Video | a stance, cards, a boost, a full thesis |
+| Brief | a stance, cards, a boost |
+| Thesis | a stance, cards, a boost |
 
-Each row says what the feature is and whether it has been added (`NVDA ·
-long`, `4 cards`, `1,840 words`, `0:58`). Opening one goes into that
+Each tile says what the feature is and whether it has been added (`NVDA ·
+Long`, `4 cards`, `On`, `1,840 words`). Opening one goes into that
 feature's editor and Done brings you back to the menu. A feature opened and
 left half done says so on its row in the same words the publish button
 refuses with. Nothing here is a step in a sequence.
@@ -222,12 +225,13 @@ missing). Overlays are stored
 with the publication (`reports.video_edit`) and drawn by Stoa's player over
 the clip, from the same renderer as "Preview as it will publish". They are
 not composited into the video file: a clip shared or downloaded elsewhere
-plays without them, and the editor says so under the timeline.
+plays without them. "Add overlay" is a coral pill, and the selected
+overlay's settings and the Cover sit in grey wells.
 
 On a live publication the video screen opens to be read (`frozen` on
 `VideoRung`): the picture plays as it publishes, and there is no Record,
-Replace or Remove, no trim, no toolbar and no inspector. A line under the
-picture says the clip and what is placed on it are the record. Saving an edit
+Replace or Remove, no trim, no toolbar and no inspector; the heading reads
+"Your video" and one line says the clip can't change. Saving an edit
 to a live piece never sends the video edit, so offering those controls would
 have been a lie.
 
@@ -237,10 +241,17 @@ There is no Save draft button. The draft saves itself: every thirty seconds
 while there are unsaved changes, on every screen change, when the tab goes
 to the background, when a card's editor closes with Done, and before leaving
 through the dialog below. The true state sits in the header on a desktop
-(`DRAFT · SAVED JUST NOW`) and beside the forward button on a phone, and it
+("Saved just now") and beside the forward button on a phone, and it
 never goes quiet: "Unsaved changes", "Saving…", "Saved just now" (then
 "Saved 3 min ago"), or "Not saved: <reason>" in rust when the server refused.
 Any change counts, not only words.
+
+**After Publish** the workspace gives way to the "It's live" screen
+(`<ItsLive>`, `src/components/compose/its-live.tsx`): the piece as it now
+sits on Today ("On Today now"), a coral Share (the share sheet, or the link
+copied), Open it, and Write another. A video still processing says so in one
+line. Publish therefore no longer redirects to the report page; it only does
+when there is no author to draw the preview with.
 
 Leaving with unsaved work is never silent. A reload, a closed tab or a typed
 address gets the browser's own prompt. One of the app's own links opens a
@@ -249,7 +260,11 @@ Publishing navigates on purpose and is never interrupted.
 
 Editing a live publication is the one place a button stays: **Save changes**
 in the header, because an edit files a public EDITED marker and must be
-meant. The stance is frozen with the ticker and cannot change; its row on
+meant. Every screen opens with one grey-well line: a coral Live chip, "Edits
+show an edited mark", and what is locked (the stance, the type, the access).
+The publish screen becomes "Edit what's live": tags, the features menu and
+the preview, with Save changes as its one coral button; who can read it and
+the disclosures are not shown, because neither can change. The stance is frozen with the ticker and cannot change; its row on
 the features menu opens to be read, and a live piece with no stance cannot
 gain one. A live clip cannot change either, unless the piece has none that
 plays.

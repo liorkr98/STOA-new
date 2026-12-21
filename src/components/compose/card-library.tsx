@@ -7,6 +7,7 @@ import { CARD_INTENTS, LIBRARY_KINDS, sampleCard, type CardKindSpec } from "@/li
 import type { CardKind } from "@/lib/feed/card-schema";
 import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { buttonClass } from "@/components/ui/button";
+import { Accented } from "@/components/ui/band";
 
 function KindButton({
   spec,
@@ -21,14 +22,14 @@ function KindButton({
     <button
       type="button"
       onClick={() => onPick(spec.kind)}
-      className="focus-ring flex w-full flex-col items-start rounded-inner border border-border bg-bg p-3 text-left transition-colors hover:border-[var(--ink)]"
+      className="focus-ring flex w-full flex-col items-start rounded-inner border border-transparent bg-surface-2 p-3 text-left transition-colors hover:border-[var(--ink)]"
     >
       <span className="font-display text-body font-semibold tracking-tight text-text">
         {showShape ? spec.shape : spec.label}
       </span>
-      <span className="mt-0.5 text-ticker leading-snug text-text-mute">
-        {showShape ? spec.label : spec.blurb}
-      </span>
+      {showShape ? (
+        <span className="mt-0.5 text-ticker leading-snug text-text-mute">{spec.label}</span>
+      ) : null}
     </button>
   );
 }
@@ -68,18 +69,20 @@ export function CardLibrary({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--ink)_45%,transparent)]" />
-        <Dialog.Content className="scroll-area fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel border border-border bg-surface p-5 shadow-[var(--shadow-card)] md:p-6">
+        <Dialog.Content className="scroll-area fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel border border-border border-t-[6px] border-t-[var(--coral)] bg-surface p-5 shadow-[var(--shadow-card)] md:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <Dialog.Title className="font-display text-title font-semibold tracking-tight">
-                {previewSpec ? previewSpec.label : byShape ? "Pick a format" : "Add a card"}
+              <Dialog.Title className="font-display text-headline font-semibold tracking-tight">
+                {previewSpec ? (
+                  previewSpec.label
+                ) : byShape ? (
+                  <Accented text="Pick a format" word="format" />
+                ) : (
+                  <Accented text="Add a card" word="card" />
+                )}
               </Dialog.Title>
-              <Dialog.Description className="mt-1 text-ticker text-text-mute">
-                {previewSpec
-                  ? "This is how the card reads. You can fill it after you add it."
-                  : byShape
-                    ? "The same cards, listed by the shape they take."
-                    : "Cards belong to the publication. Preview one before you add it."}
+              <Dialog.Description className="sr-only">
+                Pick a card, see how it reads, then add it.
               </Dialog.Description>
             </div>
             <Dialog.Close
@@ -149,7 +152,7 @@ export function CardLibrary({
                 <span>
                   <span className="block font-display text-body font-semibold tracking-tight">Custom</span>
                   <span className="mt-0.5 block text-ticker leading-snug text-text-mute">
-                    Pick a format instead: statement, two columns, steps, timeline, image.
+                    Pick by format
                   </span>
                 </span>
               </button>

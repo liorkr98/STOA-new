@@ -1499,38 +1499,50 @@ The other highest-scrutiny screen in the product. The full model is `docs/COMPOS
 section is the screens.
 
 **Compose is a short mandatory spine and a menu of options, not a wizard.** Instagram's
-structure: everyone walks two steps, and what a publication may add on top is a menu nobody
+structure: everyone walks one step, then Publish, and what a publication may add on top is a menu nobody
 has to walk past. No screen carries explanatory copy: a heading, the work, one button. The only
 sentences are refusals naming what is missing and the few rules a creator would otherwise get
 wrong.
 
-**The type picker is the first screen.** Three types described by purpose (Video: reach people
-who don't know you; Brief: stay present between big pieces; Thesis: prove you are worth paying
-for), each saying who sees it. Three cards on a desktop (`≥ md`); on a phone three compact rows
-that all fit above the fold, each a link that starts its type in one tap. Under the cards, **my
-drafts**: type, headline, `PLAB · SPINE 1 OF 2 · EDITED 2 DAYS AGO`, a hairline progress bar and
-Resume; compact rows on a phone with an `ALL` pill to Studio. `<ComposePicker>`
-(`src/components/compose/type-picker.tsx`). The Verdict type is retired with grading.
+**The type picker is the first screen**, in the Today and Markets line (2026-12-21): a display
+heading with one coral word ("What are you publishing today?"), then one block per type (the coral
+top edge, the type's name, how long it can be, a sketch of how it sits on Today, and one coral
+Start pill). Every type can be free or premium and none is limited to an audience by its type
+(reach comes from Boost and the Feed), so nothing on the picker says who sees what. On a phone
+the three are compact rows with the same parts, all above the fold. Under them, **Pick up where
+you left off**: a block of grey-well tiles, each with type, ticker, when it was edited, the
+headline, a hairline progress bar, what is left ("No tags") and one coral Resume beside a quiet
+Delete. `<ComposePicker>` (`src/components/compose/type-picker.tsx`). The Verdict type is retired
+with grading.
 
-**The spine is two steps on every type:**
+**The spine is one step on every type, then Publish:**
 
-| Type | 1 | 2 |
-|---|---|---|
-| Video | Video (record or upload; the rung with its timeline) and, under the clip, the headline | Tags |
-| Brief | The headline, then the take (a textarea, 300 characters) | Tags |
-| Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) | Tags |
+| Type | The one step |
+|---|---|
+| Video | Video (record or upload; the rung with its timeline) and, under the clip, the headline |
+| Brief | The headline, then the take (a textarea, 300 characters) |
+| Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) |
 
-Then the **publish screen**. The tracker (`<StepNav>`) is two numbered marks joined by a
-hairline: the current one filled ink, a done one an ink tick (`--ok`), an unreached one dimmed and
-not clickable. Off the spine (the publish screen, a feature editor) no mark is current and the
-heading says where you are. Each screen has an eyebrow (`STEP 1 OF 2`, `ADD TO THIS THESIS ·
-OPTIONAL`, `READY WHEN YOU ARE`) and a display heading (`<StepFrame>`); no line under it, except
-on a live publication's read-only clip, where the rule has to be stated.
+Then the **publish screen**, where the tags now live. The tracker (`<StepNav>`) sits in the middle of the Compose bar:
+the spine's steps then Publish, as pills joined by a hairline. The current pill is filled ink, a
+done step carries an ink tick, an unreached one is dimmed and not clickable; on a phone only the
+current pill keeps its label. The content step reads Write on a brief and a thesis. Publish is the
+current pill on the publish screen and in every feature editor. Each screen has a heading with one
+coral word (`<StepFrame>`: "Add your video", "Where it shows up", "Ready to publish", "Your
+stance"); on the brief and thesis writing screens the headline field leads and the heading is for
+screen readers only. There are no eyebrows ("Step 1 of 2" is gone with the uppercase labels).
 
 **The headline** is a growing textarea in the display face, with the dek under it (not on a
 brief, whose text is the take). It sits on the content screen: above the take and the report,
 where it has focus on arrival and Enter moves into the text; under the clip, with a one-line
 eyebrow, so the clip stays the focus. Continue asks for it once the content is in.
+
+**The writing screens carry a live Today preview** (`<TodayPreview>`,
+`src/components/compose/today-preview.tsx`): a block, "How it looks on Today", holding Today's own
+`<FeedCard>` built from the draft as it is typed (headline, take or dek, the thesis's opening,
+ticker and stance, read time), inert so nothing in it can be pressed. Beside the words at `≥ xl`,
+under them below that. The take and the report sit on a white card (`rounded-panel`, hairline);
+the take's field is a grey well.
 
 **One button per screen, and its label is what pressing it will do.** On the spine it reads
 **Continue**; when it cannot advance the reason sits beside it in `--error`, in the creator's terms
@@ -1539,18 +1551,24 @@ feature editor it reads **Skip** when nothing has been added, **Done** when the 
 complete, and Done that refuses and names what is missing when it is half done. Partial
 information never passes. Back on a feature editor reads **Back to publish**.
 
-**The features menu** (`<FeaturesMenu>`, `src/components/compose/features-menu.tsx`) sits on
-the publish screen above Access: one row per feature the type may add (video: Stance, Cards,
-Thesis; brief and thesis: Stance, Cards), each its icon, its name and its state at the right:
-`NVDA · LONG`, `3 CARDS`, `NOT ADDED` faint, or `HALF DONE` in `--error` with the reason under it.
-Nothing describes what a feature is. Opening a row goes into that feature's editor; Done or Skip
-returns to the menu. On a live publication the stance and the clip cannot change: their rows
+**The features menu** (`<FeaturesMenu>`, `src/components/compose/features-menu.tsx`) is a block on
+the publish screen, "Add to this thesis": one grey-well tile per feature the type may add (video:
+Stance, Cards, Boost, Thesis; brief and thesis: Stance, Cards, Boost), each its name, its state
+(`NVDA · Long`, `3 cards`, `On`, `Not added` faint, or `Half done` in `--error` with the reason
+under it) and one coral pill, Add or Edit. Nothing describes what a feature is. Opening a tile
+goes into that feature's editor; Done or Skip returns to the publish screen. On a live publication the stance and the clip cannot change: their rows
 open to be read, and a live piece with no stance cannot gain one.
 
-**The stance screen** (`<StancePanel>` in `src/components/editor/publish-panel.tsx`) is a
-ticker field, looked up as it is typed (a name that does not resolve is refused; the macro
+**The stance screen** (`<StancePanel>` in `src/components/editor/publish-panel.tsx`) is a block,
+"Your stance": a big ticker field, looked up as it is typed (a name that does not resolve is refused; the macro
 instruments in §6.10 count), and a direction: long, short or hold. One stance per publication.
 There is no entry price, no target, no horizon and no eligibility cap, because nothing is graded.
+The direction is three pills (ink when chosen) and one line under them: "Can't change after you
+publish."
+
+**The Boost screen** (`<PromotePanel>`, `src/components/compose/promote-panel.tsx`) is a block,
+"Boost it": one switch tile, the price options when a model exists, and "Boosted posts always show
+Promoted". The same block opens from a published item in Studio.
 
 **Tags are one tap, then typed.** The primary list (`<TagSearch>`) is open on arrival when
 nothing is chosen: `MOST USED` (from published work) then every group as chips, over a mono
@@ -1559,11 +1577,11 @@ Choose primary or Change; typing narrows to one flat row of chips, prefix matche
 move, Enter picks, Escape closes; "Nothing matches. Tags are a fixed list" when it does not. A
 stance fills the primary from its ticker's sector, marked `AUTO`.
 
-**The header** (`<ComposeHeader>`) is the same on the picker and the workspace: `← STUDIO`,
-the STOA wordmark, `COMPOSE · THESIS`, and on the right the draft's save state (`DRAFT ·
-SAVED JUST NOW`) at `≥ md`; on a phone the status sits beside the forward button instead. On a
-live publication the right holds Preview and Save changes. There is no Publish button in the
-header: the spine leads to the publish screen.
+**The header** (`<ComposeHeader>`) is the same on the picker and the workspace: the way back,
+named for the type being made ("Thesis"; an arrow alone on a phone), the tracker in the middle, and
+on the right the draft's save state at `≥ md` (on a phone the status sits beside the forward button
+instead). On a live publication the right holds Preview and Save changes. There is no Publish button
+in the header: the spine leads to the publish screen.
 
 **A reopened draft starts at the first spine step it has not finished**, derived from what is
 stored (`spineProgress` in `src/lib/compose/drafts.ts`), and every step up to it is unlocked. A
@@ -1585,7 +1603,8 @@ editor in one, mounted once for every type that may carry a clip and hidden off-
 loaded clip survives), and `<PublishPanel>` for the publish settings, beside `<StancePanel>`
 for the stance. The writer (Tiptap) stays mounted and hidden on every other
 screen so the charts the publish path screenshots are never lost. With `stage="all"` the rung
-shows its chooser (Record with your camera, the upload drop zone) while no clip is loaded and
+shows its chooser (two blocks side by side, Record with one coral Open camera and Upload, a
+dashed drop well with one coral Choose a file) while no clip is loaded and
 the editor once one is; the chooser is gated on "not the edit-only stage", never on a
 "choose" stage the combined screen does not send (that gate is what lost the two ways in after
 the four-types restructure). `frozen` makes the rung read-only for a live publication: no
@@ -1666,7 +1685,14 @@ summary carrying its provenance tag. Name, summary and tag are **derived from th
 stored, so they cannot drift from the words on the card. A count sits in the section header.
 
 Every row states where the card is currently used: `VIDEO`, `RESEARCH`, both, or `NOT PLACED`. A
-card **stays in the tray after it is placed**, because the same card can be in both.
+card **stays in the tray after it is placed**, because the same card can be in both. Rows are grey
+wells; the tray's heading is "Your cards" with "cards" in coral.
+
+**The Cards screen** (`<CardsScreen>`, `src/components/compose/cards-screen.tsx`) is two blocks.
+"In this thesis" lists the deck as grey-well rows (number and name, where it is placed, a small
+picture, up and down arrows for order, one coral Edit), with "Draft cards from my text" in the
+block head when there is writing. "Add a card" is every kind as a grey-well tile (its intent, its
+name, one coral Add); Add makes the card and opens its editor.
 
 `+ Add a card` opens the library, organised by intent, because "show the risk" is a question a
 creator can answer about their own publication and "kill switch" is not:
@@ -1691,10 +1717,11 @@ price target, and targets went with grading. It is never offered new, by intent 
 already published keeps it exactly as the analyst wrote it, in the Feed, on the report page and in
 Compose, where it still opens and edits (`RETIRED_KINDS` in `src/lib/compose/cards.ts`).
 
-**Editing a card ends with Done.** The editor is a dialog; its footer carries a quiet Delete on
-the left and, on the right, one line saying what happens ("Saved with the draft. Reopen it from
-the toolbox or the Cards step any time"; on a live publication, "Press Save changes above to
-record the edit") beside a solid-ink **Done**. Every keystroke has already landed on the card, so
+**Editing a card ends with Done.** The editor is a dialog with the coral top edge and the card's
+name as its heading (last word in coral); its footer carries a quiet Delete on the left and, on
+the right, one line saying what happens ("Saved with the draft."; on a live publication, "Kept.
+Press Save changes to record the edit.") beside a solid-ink **Done**. The library dialog has the
+same edge and lists each kind by name alone. Every keystroke has already landed on the card, so
 Done closes and, on a draft, runs the same save the header button runs. Done means finished for
 now, never locked.
 
@@ -1794,12 +1821,21 @@ added is a quiet `+ Add video` / `+ Add research` row, never a fork.
 Both modules **stay mounted once added**. Removing a module and adding it back keeps the clip,
 its trim, its overlays, and every word.
 
-#### The publish screen, top to bottom
+#### The publish screen
 
-1. **Preview**, then the fact-check offer when there is a writer with words in it.
-2. **The features menu** (above), then the connected piece.
-3. **Access** — free / subscribers / paid unlock with its price.
-4. **Promote** — a "Boost on publish" switch. **The cost model is pluggable and deliberately
+Two columns at `≥ lg` (one below). On the left, top to bottom:
+
+1. **Where it shows up**, a block holding the tags (`<TagPicker>`, which has no frame of its own).
+2. **Add to this {type}**, the features menu (above).
+3. **Who can read it** (`<PublishPanel>`): Free or Premium as two radio tiles (Premium is the
+   creator's subscription; a piece already set to one-time unlock keeps that third tile), then the
+   disclosures in a grey well inside the same block.
+4. The fact-check offer when there is a writer with words in it, then the connected piece.
+
+On the right, sticky: the live Today preview, "Open the full preview", and the one big coral
+button, **Publish {type}** (`<PublishButton>`), with what still blocks it under it.
+
+**Boost** is a feature tile that opens its own screen (above). **The cost model is pluggable and deliberately
    unset.** Pricing arrives as a `PromoteModel` (`src/lib/compose/promote.ts`) and the panel
    renders whatever it is handed, including nothing; while there is none it says so plainly and
    offers nothing selectable, so nothing can be sold at a price nobody has agreed. The old fixed
@@ -1807,8 +1843,11 @@ its trim, its overlays, and every word.
    stated: **promoted content is always labelled as promoted, wherever it appears.** Promotion
    belongs to the publication rather than to composing it, so the same panel is reachable after
    publish from the item in Studio.
-5. **Disclosures**, as a gate.
-6. **Publish** — one press, labelled **Publish**. No confirmation modal and no ceremony.
+Disclosures gate the button, and so does the primary tag. Publish is one press, with no
+confirmation modal and no ceremony. It lands on the **"It's live" screen** (`<ItsLive>`): "It's
+live" with one coral word, the piece in an "On Today now" block, a coral Share, Open it and Write
+another. On a live piece the screen is "Edit what's live": no access, no disclosures, and Save
+changes in place of Publish (docs/COMPOSE.md, Saving).
 
 **Pre-publish fact-check panel:** a "Run fact-check" button; while running, a calm inline loading
 state; once complete, the claim-by-claim breakdown with an inline "Add source" input on each

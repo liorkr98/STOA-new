@@ -1,5 +1,6 @@
 "use client";
 
+import { Accented } from "@/components/ui/band";
 import { useCallback, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Plus, Trash2, Lock, LockOpen, X } from "lucide-react";
@@ -466,7 +467,7 @@ export function CardEditor({
               className={inputClass}
             />
           </Field>
-          <div className="rounded-panel border border-border bg-paper p-3">
+          <div className="rounded-inner bg-surface-2 p-3">
             <p className="num mb-2 text-ticker text-text-mute">Preview</p>
             <CardPreview card={card} compact />
           </div>
@@ -560,10 +561,10 @@ export function CardEditorDialog({
     <Dialog.Root open={Boolean(card)} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--ink)_45%,transparent)]" />
-        <Dialog.Content className="scroll-area fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(94vw,620px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel border border-border bg-surface p-5 shadow-[var(--shadow-card)] md:p-6">
+        <Dialog.Content className="scroll-area fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[min(94vw,620px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel border border-border border-t-[6px] border-t-[var(--coral)] bg-surface p-5 shadow-[var(--shadow-card)] md:p-6">
           <div className="flex items-start justify-between gap-3">
-            <Dialog.Title className="font-display text-title font-semibold tracking-tight">
-              {card ? cardName(card) : "Card"}
+            <Dialog.Title className="font-display text-headline font-semibold tracking-tight">
+              {card ? <Accented text={cardName(card)} word={lastWord(cardName(card))} /> : "Card"}
             </Dialog.Title>
             <Dialog.Close aria-label="Close" className="focus-ring rounded-[4px] p-1 text-text-mute hover:text-text">
               <X size={18} />
@@ -589,4 +590,9 @@ export function CardEditorDialog({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+function lastWord(text: string): string {
+  const words = text.trim().split(/\s+/);
+  return words[words.length - 1] ?? text;
 }

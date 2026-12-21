@@ -1,26 +1,20 @@
 "use client";
 
-import { ChevronRight, FileText, Layers, Target } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import type { FeatureDef, FeatureKey } from "@/lib/compose/steps";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { coralPill } from "@/components/ui/chip";
 
 /**
  * The features menu, on the publish screen and nowhere else.
  *
- * What a publication may add on top of its spine is a menu nobody has to
- * walk past: each row is the feature's name and its state ("NVDA · Long",
- * "3 cards", "Not added"), nothing more; opening one goes into that
- * feature's editor, and Done brings the creator back here. Never a step in
- * a sequence. The one sentence a row may carry is a refusal: a feature
- * opened and left half done says what is missing, in rust.
+ * What a publication may add on top of its spine is a block of grey-well
+ * tiles nobody has to walk past: each tile is the feature's name, its state
+ * ("NVDA · Long", "3 cards", "Not added") and one coral pill (Add or Edit)
+ * that goes into the feature's editor; Done brings the creator back here.
+ * The one sentence a tile may carry is a refusal: a feature opened and left
+ * half done says what is missing, in the error colour.
  */
-
-const ICONS: Record<FeatureKey, React.ReactNode> = {
-  stance: <Target size={16} strokeWidth={1.6} aria-hidden />,
-  cards: <Layers size={16} strokeWidth={1.6} aria-hidden />,
-  thesis: <FileText size={16} strokeWidth={1.6} aria-hidden />,
-};
 
 export interface FeatureRow {
   def: FeatureDef;
@@ -31,7 +25,7 @@ export interface FeatureRow {
   added: string | null;
   /** The feature was opened and left half done; the reason, in words. */
   halfDone: string | null;
-  /** The row cannot be opened (no stance on a live publication). */
+  /** The tile cannot be opened (no stance on a live publication). */
   locked?: boolean;
 }
 
@@ -46,62 +40,35 @@ export function FeaturesMenu({
   onOpen: (key: FeatureKey) => void;
 }) {
   return (
-    <Card as="section"
-      aria-label={`Add to this ${typeNoun}`}
-      className=""
-    >
-      <div className="border-b border-border px-4 py-3">
-        <p className="t-meta">Add to this {typeNoun}</p>
-      </div>
-      <ul className="divide-y divide-border">
-        {rows.map((row) => {
-          const state = row.halfDone
-            ? { label: "Half done", tone: "bad" as const }
-            : row.added
-              ? { label: row.added, tone: "on" as const }
-              : { label: "Not added", tone: "off" as const };
-          return (
-            <li key={row.def.key}>
+    <Band block className="band-flush" title={`Add to this ${typeNoun}`} accent={typeNoun}>
+      <ul className={cn("grid grid-cols-2 gap-3", rows.length >= 3 && "lg:grid-cols-3", rows.length >= 4 && "xl:grid-cols-4")}>
+        {rows.map((row) => (
+          <li key={row.def.key} className="flex flex-col gap-2 rounded-inner bg-surface-2 p-3.5">
+            <span className="text-ticker text-text-mute">{row.def.label}</span>
+            <span
+              className={cn(
+                "num text-body font-semibold",
+                row.halfDone ? "text-[var(--error)]" : row.added ? "text-text" : "text-text-mute",
+              )}
+            >
+              {row.halfDone ? "Half done" : (row.added ?? "Not added")}
+            </span>
+            {row.halfDone ? (
+              <span className="text-ticker leading-snug text-[var(--error)]">{row.halfDone}</span>
+            ) : null}
+            {row.locked ? null : (
               <button
                 type="button"
-                onClick={() => !row.locked && onOpen(row.def.key)}
-                disabled={row.locked}
-                className={cn(
-                  "focus-ring flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
-                  row.locked ? "cursor-default" : "hover:bg-surface-2",
-                )}
+                onClick={() => onOpen(row.def.key)}
+                className={cn(coralPill, "mt-auto self-start")}
+                aria-label={`${row.added || row.halfDone ? "Edit" : "Add"} ${row.def.label.toLowerCase()}`}
               >
-                <span className="shrink-0 text-text-mute">{ICONS[row.def.key]}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className="text-body font-medium text-text">{row.def.label}</span>
-                    <span
-                      className={cn(
-                        "num text-ticker",
-                        state.tone === "on"
-                          ? "text-[var(--ok)]"
-                          : state.tone === "bad"
-                            ? "text-[var(--error)]"
-                            : "text-text-mute",
-                      )}
-                    >
-                      {state.label}
-                    </span>
-                  </span>
-                  {row.halfDone ? (
-                    <span className="mt-0.5 block text-ticker leading-snug text-[var(--error)]">
-                      {row.halfDone}
-                    </span>
-                  ) : null}
-                </span>
-                {row.locked ? null : (
-                  <ChevronRight size={16} strokeWidth={1.6} aria-hidden className="shrink-0 text-text-mute" />
-                )}
+                {row.added || row.halfDone ? "Edit" : "Add"}
               </button>
-            </li>
-          );
-        })}
+            )}
+          </li>
+        ))}
       </ul>
-    </Card>
+    </Band>
   );
 }

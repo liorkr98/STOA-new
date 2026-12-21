@@ -43,7 +43,7 @@ export function LeaveDialog({
             {nothingToKeep
               ? "Nothing here is filed as a draft yet. A draft is kept once it holds a headline, words, a ticker, a tag, a card or an overlay. A chosen clip cannot be kept between sessions, so it would need choosing again."
               : published
-                ? "Your latest edits to this publication have not been saved. Saving files an EDITED marker on it, as any edit does."
+                ? "Your latest edits to this publication have not been saved. Saving adds an edited mark to it, as any edit does."
                 : "Your latest changes have not been saved to the draft yet."}
           </Dialog.Description>
           <div className="mt-5 flex flex-wrap justify-end gap-2">

@@ -509,7 +509,7 @@ export function RecordClip({
             <RotateCcw size={16} strokeWidth={1.6} /> Record again
           </Button>
           <Button variant="ink" size="md" onClick={keep}>
-            Use this clip
+            Use it
           </Button>
         </div>
       ) : null}

@@ -16,39 +16,19 @@ export type PublicationType = "video" | "brief" | "thesis";
 export interface PublicationTypeDef {
   key: PublicationType;
   label: string;
-  /** The headline on the picker: what the type is for, in the analyst's terms. */
-  purpose: string;
-  /** Two sentences under it. */
-  detail: string;
-  /** Who sees it, as a mono line. */
-  seenBy: string;
+  /** The one line under the name on the picker: how long it can be. */
+  limit: string;
 }
 
+/**
+ * Every type can be free or premium, and none is limited to an audience by
+ * its type: reach comes from Boost and from the Feed (Bar, 2026-12-21). So
+ * the picker names each type and its size, and says nothing about who sees it.
+ */
 export const PUBLICATION_TYPES: PublicationTypeDef[] = [
-  {
-    key: "video",
-    label: "Video",
-    purpose: "Reach people who don't know you",
-    detail:
-      "The only type that lands on the Feed and in Explore. This is how an audience finds you in the first place.",
-    seenBy: "Everyone, including strangers",
-  },
-  {
-    key: "brief",
-    label: "Brief",
-    purpose: "Stay present between big pieces",
-    detail:
-      "A short written take. Keeps the followers and subscribers you already have reading week to week.",
-    seenBy: "Your followers",
-  },
-  {
-    key: "thesis",
-    label: "Thesis",
-    purpose: "Prove you are worth paying for",
-    detail:
-      "A full written report. Depth is what converts a reader into a subscriber, and the strongest route onto Today.",
-    seenBy: "Buyers and subscribers",
-  },
+  { key: "video", label: "Video", limit: "Up to 90 seconds" },
+  { key: "brief", label: "Brief", limit: "Up to 300 characters" },
+  { key: "thesis", label: "Thesis", limit: "A full report" },
 ];
 
 export function publicationTypeDef(key: PublicationType): PublicationTypeDef {

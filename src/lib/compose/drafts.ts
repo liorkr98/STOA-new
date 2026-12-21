@@ -61,7 +61,10 @@ export function spineProgress(f: SpineFacts): {
 } {
   const first = f.hasContent && f.hasTitle;
   const done = Number(first) + Number(f.hasTags);
-  const resumeAt = !first ? 0 : !f.hasTags ? 1 : 2;
+  // The spine is the content alone; the tags are chosen on the publish
+  // screen, so a draft with its content in resumes there. Progress still
+  // counts the tags, the one other thing publish needs.
+  const resumeAt = first ? 1 : 0;
   return { done, total: 2, resumeAt };
 }
 
@@ -113,6 +116,8 @@ export interface DraftSummary {
   ticker: string | null;
   /** One mono line: where it is along the spine, in the creator's terms. */
   where: string;
+  /** What is left, in the creator's terms ("No tags", "Ready to publish"). */
+  next: string;
   done: number;
   total: number;
   /** 0 to 100. */
@@ -124,8 +129,7 @@ export interface DraftSummary {
 
 function whereLine(type: PublicationType, f: SpineFacts): string {
   const p = spineProgress(f);
-  if (p.resumeAt === p.total) return "Ready to publish";
-  if (p.resumeAt === 1) return "No tags";
+  if (p.resumeAt === 1) return f.hasTags ? "Ready to publish" : "No tags";
   if (type === "video") return "Needs the clip again";
   if (f.hasContent) return "No headline";
   if (type === "thesis") return "Report not started";
@@ -145,6 +149,7 @@ export function summarizeDraft(row: DraftRow): DraftSummary {
     untitled: !title,
     ticker: row.ticker?.trim() ? row.ticker.trim().toUpperCase() : null,
     where: `Spine ${Math.min(p.resumeAt + 1, p.total)} of ${p.total} · ${whereLine(facts.type, facts)}`,
+    next: whereLine(facts.type, facts),
     done: p.done,
     total: p.total,
     percent: Math.round((p.done / p.total) * 100),

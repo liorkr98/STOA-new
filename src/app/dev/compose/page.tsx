@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { StudioEditor } from "@/components/editor/studio-editor";
 import { ProcessingState } from "@/components/compose/processing-state";
+import { ItsLive } from "@/components/compose/its-live";
 import { ComposePicker, type PickerDraft } from "@/components/compose/type-picker";
 import { summarizeDraft } from "@/lib/compose/drafts";
 import { PublicationsView, type Publication } from "@/components/studio/publications-view";
@@ -305,6 +306,7 @@ function DevComposeInner() {
           <StudioEditor
             key={shape}
             analystReportPrice={null}
+            author={{ id: "dev-analyst", handle: "dev", displayName: "Dev Analyst", avatarUrl: null }}
             initialType={shape === "published" ? "video" : shape === "stance" ? "thesis" : shape}
             initialDraft={draftFor(shape)}
             initialCards={shape === "thesis" || shape === "published" ? CARDS : []}
@@ -369,13 +371,30 @@ function DevComposeInner() {
 
       <div className="mx-auto w-full max-w-6xl px-5">
         <h2 className="t-meta mt-12">After publish</h2>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
+        <div id="its-live" className="mt-3 rounded-panel border border-border bg-bg">
+          <ItsLive
+            reportId="p1"
+            videoProcessing
+            preview={{
+              author: { id: "dev-analyst", handle: "dev", displayName: "Dev Analyst", avatarUrl: null },
+              type: "research",
+              headline: "Nvidia: packaging, not wafers, is gating the next leg",
+              deck: null,
+              excerpt: "The supply ceiling everyone is modelling was set before the packaging capacity came online.",
+              ticker: "NVDA",
+              direction: "long",
+              access: "free",
+              readMinutes: 6,
+            }}
+          />
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           <ProcessingState status="processing" startedAt={PROCESSING_STARTED_AT} reportHref="/report/p1" hasOverlays />
           <ProcessingState status="ready" startedAt={READY_STARTED_AT} reportHref="/report/p2" hasOverlays={false} />
         </div>
 
         <h2 className="t-meta mt-12">In the Publications list</h2>
-        <p className="mt-1 text-body text-text-mute">Promote is reachable here, on a publication that is already out.</p>
+        <p className="mt-1 text-body text-text-mute">Boost is reachable here, on a publication that is already out.</p>
         <div className="mt-3">
           <PublicationsView pubs={PUBS} />
         </div>

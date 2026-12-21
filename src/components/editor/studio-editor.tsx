@@ -16,7 +16,7 @@ import type { JSONContent } from "@tiptap/core";
 import { FloppyDisk, SquaresFour } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/design/cn";
-import { Button, buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { publishReport, saveDraft, updatePublishedReport } from "@/app/actions/reports";
 import { uploadComposeClip } from "@/lib/video/upload-clip";
 import { documentPlainText, parseDocument } from "@/lib/editor/document";
@@ -32,6 +32,7 @@ import { TiptapEditor } from "@/components/editor/tiptap/tiptap-editor";
 import { captureChartScreenshots } from "@/lib/editor/tiptap/nodes/chart-capture";
 import {
   PublishPanel,
+  PublishButton,
   StancePanel,
   disclosuresAnswered,
   type DisclosureState,
@@ -58,6 +59,8 @@ import { TagPicker, EMPTY_TAGS, type TagSelection } from "@/components/compose/t
 import { UNIVERSE } from "@/lib/universe";
 import { CardTray } from "@/components/compose/card-tray";
 import { CardLibrary } from "@/components/compose/card-library";
+import { CardsScreen } from "@/components/compose/cards-screen";
+import { ItsLive } from "@/components/compose/its-live";
 import { CardEditorDialog } from "@/components/compose/card-editor";
 import {
   AiAssistant,
@@ -70,6 +73,8 @@ import {
   RailOpenButton,
 } from "@/components/compose/compose-rail";
 import { ComposeHeader } from "@/components/compose/compose-header";
+import { TodayPreview, type PreviewAuthor } from "@/components/compose/today-preview";
+import { Band } from "@/components/ui/band";
 import { FeaturesMenu, type FeatureRow } from "@/components/compose/features-menu";
 import { PromotePanel } from "@/components/compose/promote-panel";
 import { railFor } from "@/lib/compose/rail";
@@ -99,7 +104,6 @@ import type { PromoteState } from "@/lib/compose/promote";
 import { EMPTY_PROMOTE } from "@/lib/compose/promote";
 import { CompanionPicker } from "@/components/compose/companion-picker";
 import { PublishPreviewDialog } from "@/components/compose/publish-preview";
-import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { FactCheckerPanel } from "@/components/editor/fact-checker-panel";
 import {
   advanceFor,
@@ -201,8 +205,11 @@ export function StudioEditor({
   plans = [],
   editingPublished = false,
   popularTags = [],
+  author = null,
 }: {
   analystReportPrice: number | null;
+  /** Who is writing, for the Today preview beside the words. */
+  author?: PreviewAuthor | null;
   initialDraft?: Report | null;
   /** The type chosen on the picker, for a publication that has no row yet. */
   initialType?: PublicationType;
@@ -406,6 +413,8 @@ export function StudioEditor({
   // this, a tick landing mid-publish can write status:"draft" and a stale body
   // over a row publishReport just (or is concurrently) flipping to "published".
   const isPublishingRef = useRef(false);
+  /** Set once the piece is out: the workspace gives way to the "It's live" screen. */
+  const [live, setLive] = useState<{ id: string; videoProcessing: boolean } | null>(null);
 
   const hasCard = true;
   const bodyJson = useMemo(() => JSON.stringify(docJson), [docJson]);
@@ -798,7 +807,7 @@ export function StudioEditor({
         pendingVideo
           ? "Saved. The video is processing and appears when it is ready."
           : (res.sections?.length ?? 0) > 0
-            ? "Saved. The publication now shows an EDITED marker."
+            ? "Saved. The publication now shows an edited mark."
             : "Nothing had changed, so nothing was recorded.",
       );
     } catch (e) {
@@ -1016,6 +1025,7 @@ export function StudioEditor({
           !o.source.imageUrl,
       ).length ?? 0,
     primaryTag: tags.primary,
+    boosted: promote.boostOnPublish,
   };
 
   /**
@@ -1033,6 +1043,7 @@ export function StudioEditor({
       .find(Boolean) ?? null;
   const detailsBlockedBy: string | null = (() => {
     if (featureBlockedBy) return featureBlockedBy;
+    if (!tags.primary) return "Choose a primary tag.";
     // The fact-check is offered on this screen and encouraged, never required:
     // a creator publishes without it, and its result travels with the piece
     // when they do run it.
@@ -1059,6 +1070,7 @@ export function StudioEditor({
     cardCount: cards.length,
     hasTitle: title.trim().length > 0,
     hasTags: Boolean(tags.primary),
+    boosted: promote.boostOnPublish,
     readyToPublish: publishBlockedBy === null,
   };
 
@@ -1080,6 +1092,9 @@ export function StudioEditor({
       case "cards":
         added = cards.length > 0 ? `${cards.length} ${cards.length === 1 ? "card" : "cards"}` : null;
         break;
+      case "boost":
+        added = promote.boostOnPublish ? "On" : null;
+        break;
       case "thesis": {
         const n = plainText.trim() ? plainText.trim().split(/\s+/).length : 0;
         added = n > 0 ? `${n.toLocaleString("en-US")} words` : null;
@@ -1092,7 +1107,8 @@ export function StudioEditor({
       halfDone: blocker,
       // A live publication's stance is frozen with its ticker: it opens to
       // be read, never to be changed, and cannot be added after the fact.
-      locked: editingPublished && def.key === "stance" && !added,
+      // Boosting a live piece is done from the piece in Studio, not by an edit.
+      locked: editingPublished && ((def.key === "stance" && !added) || def.key === "boost"),
     };
   });
 
@@ -1208,7 +1224,7 @@ export function StudioEditor({
               views_certified: disclosure.viewsCertified,
             }
           : {}),
-      }, !pendingVideo);
+      }, !author && !pendingVideo);
 
       if (!published || "error" in published) {
         const reason = published && "error" in published ? published.error : "Could not publish.";
@@ -1230,8 +1246,12 @@ export function StudioEditor({
             onProgress: (pct) => setCaptureStatus(`Uploading video... ${Math.round(pct)}%`),
           });
           videoFileRef.current = null;
-          toast.success("Published. The video is processing and appears when it is ready.");
-          window.location.href = `/report/${published.id}`;
+          if (author) {
+            setCaptureStatus(null);
+            setLive({ id: published.id, videoProcessing: true });
+          } else {
+            window.location.href = `/report/${published.id}`;
+          }
         } catch (err) {
           // The report is already locked, so this must not read as a failed
           // publish: the clip can be attached again from the publication. Hold
@@ -1244,6 +1264,9 @@ export function StudioEditor({
           toast.error(reason);
           isPublishingRef.current = false;
         }
+      } else if (published.id) {
+        setCaptureStatus(null);
+        setLive({ id: published.id, videoProcessing: false });
       }
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) {
@@ -1254,6 +1277,7 @@ export function StudioEditor({
       }
     }
   }, [
+    author,
     draftId,
     type,
     title,
@@ -1360,15 +1384,35 @@ export function StudioEditor({
     </>
   );
 
-  /** The heading over the screen, by what kind of screen it is. */
-  const eyebrow =
-    role === "spine"
-      ? `Step ${spineIndex + 1} of ${spine.length}`
-      : role === "feature"
-        ? `Add to this ${typeDef.key} · optional`
-        : stepFacts.readyToPublish
-          ? "Ready when you are"
-          : "Almost there";
+  /** The writing screens carry a live picture of the post as it will sit on Today. */
+  const showPreview = Boolean(author) && role === "spine" && (stepKey === "brief" || stepKey === "thesis");
+
+  /** The heading over the screen, with its one coral word. */
+  const heading: { title: string; accent: string } = (() => {
+    switch (stepKey) {
+      case "video":
+        return videoChosen || editingPublished
+          ? { title: "Your video", accent: "video" }
+          : { title: "Add your video", accent: "video" };
+      case "brief":
+        return { title: "Write your take", accent: "take" };
+      case "thesis":
+        return role === "feature"
+          ? { title: "Add a thesis", accent: "thesis" }
+          : { title: "Write your report", accent: "report" };
+      case "stance":
+        return { title: "Your stance", accent: "stance" };
+      case "cards":
+        return { title: "Your cards", accent: "cards" };
+      case "boost":
+        return { title: "Boost it", accent: "Boost" };
+      case "publish":
+        if (editingPublished) return { title: "Edit what's live", accent: "live" };
+        return stepFacts.readyToPublish
+          ? { title: "Ready to publish", accent: "publish" }
+          : { title: "Almost ready to publish", accent: "publish" };
+    }
+  })();
 
   const back =
     role === "spine"
@@ -1443,6 +1487,26 @@ export function StudioEditor({
     </>
   );
 
+  if (live && author) {
+    return (
+      <ItsLive
+        reportId={live.id}
+        videoProcessing={live.videoProcessing}
+        preview={{
+          author,
+          type: contentTypeFor(pubType),
+          headline: title,
+          deck: summary,
+          excerpt: isBrief ? null : plainText.slice(0, 600),
+          ticker: hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null,
+          direction: hasStance ? direction : null,
+          access,
+          readMinutes: isBrief ? null : readMinutesFor(plainText),
+        }}
+      />
+    );
+  }
+
   return (
     // The class height is only the guess for the server-rendered paint; the
     // effect above measures the real room and overrides it before first paint.
@@ -1451,10 +1515,22 @@ export function StudioEditor({
       data-compose-root
       className="flex h-[calc(var(--app-h)-var(--nav-h))] min-h-0 flex-col overflow-hidden"
     >
-      {/* The header is one block in the flow: the bar, then the tracker.
-          Nothing sticks. The columns under it scroll, so it never has to. */}
+      {/* The header is one block in the flow, with the tracker in the middle
+          of the bar. Nothing sticks. The columns under it scroll, so it never has to. */}
       <div className="shrink-0 bg-paper">
-        <ComposeHeader crumb={typeDef.label}>
+        <ComposeHeader
+          crumb={typeDef.label}
+          steps={
+            <StepNav
+              steps={spine}
+              current={role === "spine" ? stepKey : null}
+              stateOf={(k) => stepState(k, stepFacts)}
+              reachable={(k) => firstPassDone || visited.has(k)}
+              onGo={goStep}
+              publish={{ reachable: firstPassDone || visited.has("publish"), onGo: () => goStep("publish") }}
+            />
+          }
+        >
           {captureStatus ? (
             <span className="t-meta max-w-[16rem] truncate text-ticker text-text" aria-live="polite">
               {captureStatus}
@@ -1487,9 +1563,6 @@ export function StudioEditor({
             // The draft's state, where the design puts it. On a phone it
             // sits beside the forward button instead, where there is room.
             <span className="hidden md:inline">
-              <span className="num mr-2 text-ticker text-text-mute">
-                Draft ·
-              </span>
               <span className="inline-block align-middle">
                 <SaveStatus
                   dirty={dirty}
@@ -1502,13 +1575,6 @@ export function StudioEditor({
           )}
         </ComposeHeader>
 
-        <StepNav
-          steps={spine}
-          current={role === "spine" ? stepKey : null}
-          stateOf={(k) => stepState(k, stepFacts)}
-          reachable={(k) => firstPassDone || visited.has(k)}
-          onGo={goStep}
-        />
       </div>
 
       {/* LEFT is what you build with; the spine is what you publish as. */}
@@ -1527,40 +1593,55 @@ export function StudioEditor({
           <div
             className={cn(
               "mx-auto w-full px-4 py-6 md:px-8 md:py-10",
-              stepKey === "thesis" ? "max-w-[60rem]" : "max-w-[var(--w-standard)]",
+              showPreview
+                ? "grid max-w-[var(--w-standard)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+                : stepKey === "thesis"
+                  ? "max-w-[60rem]"
+                  : "max-w-[var(--w-standard)]",
             )}
           >
+            <div className="min-w-0">
             {/* Editing something already published is a different act from
                 writing a draft, and the creator should know what it costs
                 before they type. Brass, not rust: correcting yourself in the
                 open is the right thing to do. */}
             {editingPublished ? (
-              <div className="mb-6 rounded-panel border border-[var(--notice-edge)] bg-[var(--notice-soft)] p-3.5">
-                <p className="num text-ticker text-text-mute">
-                  This publication is live
-                </p>
-                <p className="mt-1.5 text-ticker leading-relaxed text-text">
-                  You can change the headline, the standfirst, the text, the cards and
-                  the tags. Saving records an EDITED marker on the publication showing what
-                  changed and when, which readers can open.
-                </p>
-                <p className="mt-1.5 text-ticker leading-relaxed text-text-mute">
-                  The type, the stance, the pricing and the access setting cannot change.
-                  {videoReplaceable
-                    ? " There is no playable clip yet. Attach one on the video step, then save."
-                    : null}
-                </p>
+              <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-inner bg-surface-2 px-3.5 py-2.5 text-ticker">
+                <span className="rounded-chip bg-coral px-2.5 py-0.5 font-semibold">Live</span>
+                <span className="text-text">Edits show an edited mark</span>
+                <span className="num text-text-mute">
+                  Locked:{" "}
+                  {[
+                    hasStance && ticker.trim()
+                      ? `${ticker.trim().toUpperCase()}${direction ? ` ${direction[0]!.toUpperCase()}${direction.slice(1)}` : ""}`
+                      : null,
+                    typeDef.label,
+                    access === "free" ? "Free" : access === "paid" ? "One-time unlock" : "Premium",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                {videoReplaceable ? (
+                  <span className="w-full text-text-mute">
+                    No playable clip yet. Attach one on the video step, then save.
+                  </span>
+                ) : null}
               </div>
             ) : null}
 
             <StepFrame
-              eyebrow={eyebrow}
-              title={current.label}
+              title={heading.title}
+              accent={heading.accent}
+              hideTitle={
+                (role === "spine" && (stepKey === "brief" || stepKey === "thesis")) ||
+                stepKey === "stance" ||
+                stepKey === "boost"
+              }
               blurb={
                 editingPublished && stepKey === "video"
                   ? videoReplaceable
                     ? "There is no playable clip on this publication yet. Choose one here, then save."
-                    : "The clip and what is placed on it are the record. They open here to be read."
+                    : "The clip and what is on it can't change."
                   : current.blurb
               }
               back={back}
@@ -1593,7 +1674,12 @@ export function StudioEditor({
                   onReset={() => setEditorSeed(latestChangeRef.current.json)}
                 >
                   <DevCrash step="thesis" />
-                  <div className={cn(stepKey !== "thesis" && "hidden")}>
+                  <div
+                    className={cn(
+                      stepKey !== "thesis" && "hidden",
+                      pubType === "thesis" && "rounded-panel border border-border bg-surface px-4 py-5 md:px-10 md:py-9",
+                    )}
+                  >
                     {/* The headline leads the report. Only on a thesis: on
                         the other types the writer is a feature and the
                         headline lives on their own content screen. */}
@@ -1634,7 +1720,7 @@ export function StudioEditor({
               {stepKey === "brief" ? (
                 <StepErrorBoundary label="The take">
                   <DevCrash step="brief" />
-                  <div className="max-w-[60rem]">
+                  <div className="max-w-[60rem] rounded-panel border border-border bg-surface px-4 py-5 md:px-8 md:py-7">
                     {headlineFields}
                     <label htmlFor="brief-text" className="sr-only">
                       The take
@@ -1650,7 +1736,7 @@ export function StudioEditor({
                       placeholder="Say the one thing."
                       rows={6}
                       dir="auto"
-                      className="user-copy w-full resize-none rounded-panel border border-border bg-surface p-4 text-title leading-relaxed text-text placeholder:text-text-mute focus:outline-none focus-visible:border-[var(--ink)]"
+                      className="user-copy w-full resize-none rounded-inner border border-transparent bg-surface-2 p-4 text-title leading-relaxed text-text placeholder:text-text-mute focus:outline-none focus-visible:border-[var(--ink)]"
                     />
                     <p className="num mt-2 text-ticker text-text-mute">
                       {summary.trim().length} / {BRIEF_MAX_CHARS}
@@ -1663,6 +1749,7 @@ export function StudioEditor({
               {stepKey === "stance" ? (
                 <StepErrorBoundary label="The stance">
                 <DevCrash step="stance" />
+                <div className="max-w-[48rem]">
                 <StancePanel
                   ticker={ticker}
                   onTicker={dirtying(setTicker)}
@@ -1672,6 +1759,7 @@ export function StudioEditor({
                   direction={direction}
                   onDirection={dirtying(setDirection)}
                 />
+                </div>
                 {stanceDraftNote ? (
                   <p className="mt-3 text-ticker leading-snug text-text-mute" role="status">
                     {stanceDraftNote}
@@ -1685,54 +1773,15 @@ export function StudioEditor({
               {stepKey === "cards" ? (
                 <StepErrorBoundary label="Cards">
                 <DevCrash step="cards" />
-                <div>
-                  {cards.length === 0 ? (
-                    <div className="rounded-panel border border-dashed border-border-strong bg-surface p-5">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setLibraryOpen(true)}
-                          className={buttonClass("ink", "sm")}
-                        >
-                          Make the first card
-                        </button>
-                        {hasWriter ? (
-                          <button
-                            type="button"
-                            onClick={() => runAssistant(ASSISTANT_ACTIONS[0]!)}
-                            className="focus-ring rounded-button border border-border px-4 py-2 text-ticker text-text-mute transition-colors hover:border-[var(--ink)] hover:text-text"
-                          >
-                            Draft them from what I have written
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="flex flex-wrap gap-3">
-                        {cards.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => setSelectedCardId(c.id)}
-                            className="focus-ring w-[220px] shrink-0 rounded-panel text-left"
-                          >
-                            <CardPreview card={c} compact />
-                          </button>
-                        ))}
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setLibraryOpen(true)}
-                          className="focus-ring rounded-button border border-border px-4 py-2 text-ticker text-text-mute transition-colors hover:border-[var(--ink)] hover:text-text"
-                        >
-                          Add another card
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <CardsScreen
+                  typeNoun={typeDef.key}
+                  cards={cards}
+                  usage={usage}
+                  onEdit={setSelectedCardId}
+                  onAdd={addCard}
+                  onMove={reorderCards}
+                  onDraftFromText={hasWriter ? () => runAssistant(ASSISTANT_ACTIONS[0]!) : undefined}
+                />
                 </StepErrorBoundary>
               ) : null}
 
@@ -1781,23 +1830,11 @@ export function StudioEditor({
                 </StepErrorBoundary>
               ) : null}
 
-              {/* TAGS. */}
-              {stepKey === "tags" ? (
-                <StepErrorBoundary label="Tags">
-                <DevCrash step="tags" />
-                <div className="flex max-w-[60rem] flex-col gap-4">
-                  <TagPicker
-                    value={tags}
-                    onChange={dirtying(setTags)}
-                    popular={popularTags}
-                    hasStance={hasStance}
-                    stanceSector={
-                      hasStance
-                        ? (UNIVERSE.find((u) => u.ticker === ticker.trim().toUpperCase())?.sector ??
-                          null)
-                        : null
-                    }
-                  />
+              {/* BOOST. */}
+              {stepKey === "boost" ? (
+                <StepErrorBoundary label="Boost">
+                <div className="max-w-[48rem]">
+                  <PromotePanel state={promote} onChange={dirtying(setPromote)} />
                 </div>
                 </StepErrorBoundary>
               ) : null}
@@ -1806,57 +1843,116 @@ export function StudioEditor({
               {stepKey === "publish" ? (
                 <StepErrorBoundary label="Publish">
                 <DevCrash step="publish" />
-                <div className="flex flex-col gap-4">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewOpen(true)}
-                    className="focus-ring w-full rounded-inner border border-border bg-surface px-3 py-2 text-left text-ticker text-text hover:border-[var(--ink)]"
-                  >
-                    Preview publication
-                  </button>
-                  {hasWriter && plainText.trim() ? (
-                    <FactCheckerPanel
-                      text={plainText}
-                      credits={credits}
-                      initialResult={factCheck}
-                      onCreditsChange={setCredits}
-                      onResult={setFactCheck}
+                <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+                  <div className="flex min-w-0 flex-col gap-5">
+                    <Band block className="band-flush" title="Where it shows up" accent="shows up">
+                      <TagPicker
+                        value={tags}
+                        onChange={dirtying(setTags)}
+                        popular={popularTags}
+                        hasStance={hasStance}
+                        stanceSector={
+                          hasStance
+                            ? (UNIVERSE.find((u) => u.ticker === ticker.trim().toUpperCase())?.sector ??
+                              null)
+                            : null
+                        }
+                      />
+                    </Band>
+                    <FeaturesMenu typeNoun={typeDef.key} rows={featureRows} onOpen={goStep} />
+                    {editingPublished ? null : (
+                    <PublishPanel
+                      ticker={ticker}
+                      access={access}
+                      onAccess={dirtying(setAccess)}
+                      price={price}
+                      onPrice={dirtying(setPrice)}
+                      membersIncluded={membersIncluded}
+                      onMembersIncluded={dirtying(setMembersIncluded)}
+                      minPlanRank={minPlanRank}
+                      onMinPlanRank={dirtying(setMinPlanRank)}
+                      requiredPerks={requiredPerks}
+                      onRequiredPerks={dirtying(setRequiredPerks)}
+                      plans={plans}
+                      disclosure={disclosure}
+                      onDisclosure={setDisclosure}
                     />
-                  ) : null}
-                  <FeaturesMenu typeNoun={typeDef.key} rows={featureRows} onOpen={goStep} />
-                  <CompanionPicker
-                    currentId={draftId}
-                    type={pubType}
-                    value={linkedReportId}
-                    onChange={setLinkedReportId}
-                  />
-                  <PublishPanel
-                    ticker={ticker}
-                    access={access}
-                    onAccess={dirtying(setAccess)}
-                    price={price}
-                    onPrice={dirtying(setPrice)}
-                    membersIncluded={membersIncluded}
-                    onMembersIncluded={dirtying(setMembersIncluded)}
-                    minPlanRank={minPlanRank}
-                    onMinPlanRank={dirtying(setMinPlanRank)}
-                    requiredPerks={requiredPerks}
-                    onRequiredPerks={dirtying(setRequiredPerks)}
-                    plans={plans}
-                    disclosure={disclosure}
-                    onDisclosure={setDisclosure}
-                    publishLabel="Publish"
-                    publishDisabledReason={publishBlockedBy}
-                    onPublish={onPublishClick}
-                    pending={pending}
-                    busyLabel={captureStatus}
-                    error={error}
-                    promote={<PromotePanel state={promote} onChange={setPromote} />}
-                  />
+                    )}
+                    {hasWriter && plainText.trim() ? (
+                      <FactCheckerPanel
+                        text={plainText}
+                        credits={credits}
+                        initialResult={factCheck}
+                        onCreditsChange={setCredits}
+                        onResult={setFactCheck}
+                      />
+                    ) : null}
+                    <CompanionPicker
+                      currentId={draftId}
+                      type={pubType}
+                      value={linkedReportId}
+                      onChange={setLinkedReportId}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-3 lg:sticky lg:top-20">
+                    {author ? (
+                      <TodayPreview
+                        author={author}
+                        type={contentTypeFor(pubType)}
+                        headline={title}
+                        deck={summary}
+                        excerpt={isBrief ? null : plainText.slice(0, 600)}
+                        ticker={hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null}
+                        direction={hasStance ? direction : null}
+                        access={access}
+                        readMinutes={isBrief ? null : readMinutesFor(plainText)}
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setPreviewOpen(true)}
+                      className="focus-ring w-full rounded-inner border border-border bg-surface px-3 py-2 text-center text-ticker text-text hover:border-[var(--ink)]"
+                    >
+                      Open the full preview
+                    </button>
+                    {editingPublished ? (
+                      <PublishButton
+                        label="Save changes"
+                        disabledReason={tags.primary ? null : "Choose a primary tag."}
+                        onPublish={() => startDraft(() => persistEdit())}
+                        pending={savingDraft}
+                        busyLabel="Saving..."
+                        error={error}
+                      />
+                    ) : (
+                      <PublishButton
+                        label={`Publish ${typeDef.key}`}
+                        disabledReason={publishBlockedBy}
+                        onPublish={onPublishClick}
+                        pending={pending}
+                        busyLabel={captureStatus}
+                        error={error}
+                      />
+                    )}
+                  </div>
                 </div>
                 </StepErrorBoundary>
               ) : null}
             </StepFrame>
+            </div>
+            {showPreview && author ? (
+              <TodayPreview
+                author={author}
+                type={contentTypeFor(pubType)}
+                headline={title}
+                deck={summary}
+                excerpt={isBrief ? null : plainText.slice(0, 600)}
+                ticker={ticker.trim() ? ticker.trim().toUpperCase() : null}
+                direction={direction}
+                access={access}
+                readMinutes={isBrief ? null : readMinutesFor(plainText)}
+              />
+            ) : null}
           </div>
         </div>
       </div>
@@ -1884,8 +1980,8 @@ export function StudioEditor({
         }}
         doneNote={
           editingPublished
-            ? "Kept, and still editable. Press Save changes above to record the edit."
-            : "Saved with the draft. Reopen it from the toolbox or the Cards screen any time."
+            ? "Kept. Press Save changes to record the edit."
+            : "Saved with the draft."
         }
       />
 
@@ -1949,4 +2045,9 @@ export function StudioEditor({
       />
     </div>
   );
+}
+
+function readMinutesFor(text: string): number | null {
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  return words > 0 ? Math.max(1, Math.round(words / 230)) : null;
 }
