@@ -16,7 +16,7 @@ export const TERMS_CONTENT: LegalSectionContent[] = [
   {
     title: "Platform Description & Not-Advice Disclaimer",
     paragraphs: [
-      "Stoa is a two-sided marketplace where independent financial analysts publish research, lock a price target (ticker, direction, target price, horizon date) at publication, and may be paid via subscription or per-report purchase. Locked calls are enforced immutable at the database level — they cannot be edited or deleted after publication, including by Stoa itself.",
+      "Stoa is a two-sided marketplace where independent financial analysts publish research, mostly as short videos, and may be paid via subscription or per-report purchase. A publication may declare a stance: one ticker and a direction (long, short or hold). The stance is fixed once the publication is out. Stoa does not grade, score or rank analysts, and no publication carries a price target or a time horizon.",
       "Stoa is a research marketplace, not a broker or registered investment adviser. Nothing on the platform is investment, tax, or legal advice. See our Not Investment Advice page for how the product is designed.",
     ],
   },
@@ -31,7 +31,7 @@ export const TERMS_CONTENT: LegalSectionContent[] = [
     paragraphs: [
       "Research on Stoa reflects the independent views of individual analysts, not Stoa. Content is published once to all subscribers and purchasers simultaneously — there is no mechanism for analysts to tailor research to an individual investor's circumstances.",
       "There is no direct messaging between an analyst and a subscriber. The only conversational surface is a public debate thread scoped to a single claim on a published report, visible to all readers — not a private advice channel.",
-      "Every published report includes a mandatory disclosure block (not removable or customizable by the analyst) covering position disclosure, compensation tied to the call, and certification that views are the analyst's own.",
+      "Every published report includes a mandatory disclosure block (not removable or customizable by the analyst) covering position disclosure, compensation tied to the publication, and certification that views are the analyst's own.",
     ],
   },
   {
@@ -85,8 +85,8 @@ export const CREATOR_TERMS_CONTENT: LegalSectionContent[] = [
   {
     title: "Content Standards & Fact-Checking",
     paragraphs: [
-      "Before publication is allowed, an AI-assisted fact-checker classifies factual claims in your report (fact, unproven, opinion, or contradicted). The fact-checker does not write or edit your thesis or price target — those remain your own views.",
-      "You must complete the mandatory disclosure block on every report: position in the security, compensation tied to the call, and certification that views are your own.",
+      "Before publication is allowed, an AI-assisted fact-checker classifies factual claims in your report (fact, unproven, opinion, or contradicted). The fact-checker does not write or edit your thesis or your stance; those remain your own views.",
+      "You must complete the mandatory disclosure block on every report: position in the security, compensation tied to the publication, and certification that views are your own.",
     ],
   },
   {
@@ -96,10 +96,11 @@ export const CREATOR_TERMS_CONTENT: LegalSectionContent[] = [
     ],
   },
   {
-    title: "Track Record & Immutability",
+    title: "Stance, Edits & Archiving",
     paragraphs: [
-      "When you lock a call at publication, the record (ticker, direction, target price, horizon date, and linked report) becomes permanently immutable at the database level. This supports public accountability and MOAT score grading (Hit/Miss against real market prices on the horizon date).",
-      "You may not edit or delete locked calls after publication, including through Stoa support.",
+      "When you publish, the stance (ticker and direction), the type, the access level and the price are fixed and cannot be changed afterwards. Stoa does not grade your stance against the market, and keeps no track record or score.",
+      "You may edit a published piece's headline, summary, thesis, cards and tags. Every edit adds a public EDITED marker and an entry to the publication's edit log, so readers can see that the words changed.",
+      "A draft can be deleted. A published piece that carries a stance, or that anyone has bought, can be archived (hidden from the public) but not deleted, so subscribers and buyers keep access to what they paid for.",
     ],
   },
   {
@@ -111,7 +112,7 @@ export const CREATOR_TERMS_CONTENT: LegalSectionContent[] = [
   {
     title: "Termination",
     paragraphs: [
-      "Stoa may suspend or terminate creator accounts for violations of these Terms or the Acceptable Use Policy. Published locked calls remain on the public record; account pseudonymization may apply to deletion requests per our Privacy Policy and counsel-approved GDPR process.",
+      "Stoa may suspend or terminate creator accounts for violations of these Terms or the Acceptable Use Policy. Archived publications are kept so buyers and subscribers keep their access; account pseudonymization may apply to deletion requests per our Privacy Policy and counsel-approved GDPR process.",
     ],
   },
   {
@@ -133,7 +134,7 @@ export const PRIVACY_CONTENT: LegalSectionContent[] = [
       "Account data: email, display name, profile information at signup",
       "Marketing preference: whether you asked to receive product and research emails (off unless you opt in)",
       "Identity and payout data: PayPal onboarding signals (payments receivable, email confirmation)",
-      "Content: published reports, locked calls, debate threads, and related metadata",
+      "Content: publications (videos, briefs and theses), their stances and edit logs, debate threads, and related metadata",
       "Usage data: session tokens, preferences, subscription and purchase history",
       "Technical data: IP address and request logs at the infrastructure layer (Vercel)",
     ],
@@ -141,7 +142,7 @@ export const PRIVACY_CONTENT: LegalSectionContent[] = [
   {
     title: "How We Use Information",
     paragraphs: [
-      "We use personal data to operate the marketplace, authenticate users, process payments, grade locked calls, display public track records, enforce fact-checking and disclosure requirements, and comply with legal obligations.",
+      "We use personal data to operate the marketplace, authenticate users, process payments, show publications and their edit history, enforce fact-checking and disclosure requirements, and comply with legal obligations.",
       "We send product and research emails only if you opt in at sign-up, sign-in, or in Settings. You can withdraw that consent at any time. Transactional mail (sign-in, receipts, required notices) is separate and is not marketing.",
     ],
   },
@@ -173,7 +174,7 @@ export const PRIVACY_CONTENT: LegalSectionContent[] = [
   {
     title: "Retention",
     paragraphs: [
-      "Locked calls and published research are retained permanently as part of the public accountability record. Identity verification data retention periods are subject to counsel sign-off.",
+      "Published research, its stance and its edit log are retained so that readers who paid keep access and so that edits stay disclosed. Identity verification data retention periods are subject to counsel sign-off.",
     ],
   },
   {
@@ -181,12 +182,12 @@ export const PRIVACY_CONTENT: LegalSectionContent[] = [
     paragraphs: [
       "Depending on your jurisdiction, you may have rights to access, correct, export, or delete personal data. You can export your account data from Settings.",
       "You can withdraw marketing-email consent at any time in Settings. That withdrawal does not affect the required Terms of Service or Privacy Policy acceptance.",
-      "Erasure vs. immutable ledger: GDPR Article 17 gives EU individuals a right to erasure. Stoa's core product promise is that locked calls (linked to analyst identity for track-record accountability) cannot be deleted. The proposed engineering approach — pending legal sign-off — is to pseudonymize personally identifying fields in profiles (name, avatar, bio, email) on verified deletion requests while leaving locked reports, claims, and MOAT score snapshots intact under an anonymized handle. The public ledger entry survives; the link to real-world identity does not.",
+      "Erasure and published research: GDPR Article 17 gives EU individuals a right to erasure. Publications that carry a stance or were bought are archived rather than deleted, so buyers keep access. The proposed engineering approach, pending legal sign-off, is to pseudonymize personally identifying fields in profiles (name, avatar, bio, email) on verified deletion requests while keeping those publications under an anonymized handle.",
     ],
     bullets: [
-      "Does Article 17(3) provide an exemption for publicly verifiable analyst records?",
+      "Does Article 17(3) provide an exemption for published research that buyers paid for?",
       "Is pseudonymization adequate, or must records become aggregate-only after a retention period?",
-      "Does treatment differ for EU analysts (public track record) vs. EU investors (subscribers)?",
+      "Does treatment differ for EU analysts (public publications) vs. EU investors (subscribers)?",
     ],
   },
   {
@@ -249,7 +250,7 @@ export const NOT_ADVICE_CONTENT: LegalSectionContent[] = [
   {
     title: "Independent Analyst Opinions",
     paragraphs: [
-      "Every price target, thesis, and recommendation on Stoa is the independent view of the publishing analyst. Stoa does not endorse, verify the merit of, or guarantee any analyst's views. MOAT scores reflect historical grading of locked calls against market prices — they are not a forecast of future performance.",
+      "Every stance, thesis and video on Stoa is the independent view of the publishing analyst. Stoa does not endorse, verify the merit of, or guarantee any analyst's views, and does not grade, score or rank analysts.",
     ],
   },
   {
@@ -261,13 +262,13 @@ export const NOT_ADVICE_CONTENT: LegalSectionContent[] = [
   {
     title: "AI Tools",
     paragraphs: [
-      "Stoa's AI fact-checker classifies factual claims in analyst reports before publication. It does not generate investment recommendations, price targets, or opinions. Any AI-assisted features that let users query report content are designed to present general information — counsel is reviewing compliance with applicable regulations including ISA guidance on AI chatbots presenting financial analysis.",
+      "Stoa's AI fact-checker classifies factual claims in analyst reports before publication. It does not generate investment recommendations, stances, or opinions. Any AI-assisted features that let users query report content are designed to present general information — counsel is reviewing compliance with applicable regulations including ISA guidance on AI chatbots presenting financial analysis.",
     ],
   },
   {
     title: "Past Performance",
     paragraphs: [
-      "Historical Hit/Miss grades and MOAT scores reflect past locked calls only. Past performance does not guarantee future results.",
+      "Stoa shows no hit rates, grades or scores. Any past price move shown beside a publication or in the Stoa ETF showcase is market data only. Past performance does not guarantee future results.",
     ],
   },
   {
