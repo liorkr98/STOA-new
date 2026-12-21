@@ -8,7 +8,9 @@ import { cn } from "@/lib/design/cn";
 import { toggleSave } from "@/app/actions/social";
 import { ThemeChip, TickerChip } from "@/components/ui/chip";
 import { Avatar } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
+import { coralPill } from "@/components/ui/chip";
 import { labelCase } from "@/lib/design/label";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 
@@ -89,13 +91,7 @@ export function LibraryView({ items }: { items: LibraryItem[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Library</h1>
-        <p className="t-body mt-2">Everything you saved and everything you own.</p>
-        <p className="num mt-2.5 text-ticker text-text-mute">
-          Saved reports stay locked until you unlock them — access is checked when you open.
-        </p>
-      </div>
+      <PageHead title="Library" sub="Everything you saved and everything you own. Saved pieces stay locked until you unlock them." />
 
       {/* Filters + search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -130,11 +126,12 @@ export function LibraryView({ items }: { items: LibraryItem[] }) {
       {shown.length === 0 ? (
         <p className="t-meta">Nothing here yet.</p>
       ) : (
-        <div className="flex flex-col gap-3 md:gap-0">
+        <Band title="Saved and owned" accent="Saved" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-3">
           {shown.map((it) => (
-            <Card
+            <div
               key={it.id}
-              className="p-5 md:grid md:grid-cols-[1fr_260px] md:items-center md:gap-8 md:rounded-none md:border-0 md:border-b md:bg-transparent md:p-0 md:py-6"
+              className="rounded-inner bg-surface-2 p-5 md:grid md:grid-cols-[1fr_260px] md:items-center md:gap-8"
             >
               <Link href={it.href} className="block">
                 <div className="flex flex-wrap items-center gap-2">
@@ -143,7 +140,7 @@ export function LibraryView({ items }: { items: LibraryItem[] }) {
                     (it.tagIsTicker ? <TickerChip ticker={it.tag} /> : <ThemeChip label={it.tag} />)}
                   <span className="num text-ticker text-text-mute">{labelCase(it.badge)}</span>
                 </div>
-                <h3 className="mt-3 max-w-[700px] font-display text-title font-semibold leading-snug tracking-tight md:text-headline">
+                <h3 className="mt-3 max-w-[700px] font-display text-title font-semibold leading-snug tracking-tight">
                   {it.title}
                 </h3>
                 {it.deck && <p className="mt-1.5 max-w-[680px] text-body text-text-mute">{it.deck}</p>}
@@ -162,13 +159,16 @@ export function LibraryView({ items }: { items: LibraryItem[] }) {
                     className={cn(
                       "num flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-ticker",
                       it.chipTone === "ink"
-                        ? "bg-[var(--ink)] text-[var(--paper)]"
+                        ? "border border-border-strong text-text"
                         : "border border-border text-text-mute",
                     )}
                   >
                     {it.locked && <Lock size={10} strokeWidth={1.4} aria-hidden />}
                     {it.state}
                   </span>
+                  <Link href={it.href} className={coralPill}>
+                    {it.locked ? "Unlock" : "Read"}
+                  </Link>
                 </div>
                 {it.sub &&
                   (it.subHref ? (
@@ -184,9 +184,10 @@ export function LibraryView({ items }: { items: LibraryItem[] }) {
                     </span>
                   ))}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
+        </Band>
       )}
     </div>
   );

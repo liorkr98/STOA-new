@@ -2,8 +2,7 @@ import Link from "next/link";
 import { Band } from "@/components/ui/band";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowTicker } from "@/components/markets/follow-control";
-import { HeadlineRow, RowTag } from "@/components/today/headline-row";
-import { accessLabel } from "@/lib/today/format";
+import { HeadlineRow, PublicationRowTag } from "@/components/today/headline-row";
 import { compact, companyName, price } from "@/lib/format";
 import type { TodayItem } from "@/lib/today/types";
 import type { TickerRow } from "@/lib/db/tickers";
@@ -99,17 +98,13 @@ export function StockPublications({ items }: { items: TodayItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <Band id="coverage" title="Publications on this name" seeAllHref="/explore">
+    <Band id="coverage" title="Publications on this name" accent="Publications" block seeAllHref="/explore">
       <div className="mt-2">
         {items.map((item) => (
           <HeadlineRow
             key={item.reportId}
             item={item}
-            tag={
-              <RowTag tone={item.access === "free" ? "quiet" : "outline"}>
-                {accessLabel(item.access, item.price)}
-              </RowTag>
-            }
+            tag={<PublicationRowTag item={item} />}
           />
         ))}
       </div>
@@ -144,7 +139,7 @@ export function StockFundamentals({
   if (rows.every((r) => r.value == null)) return null;
 
   return (
-    <Band title="Fundamentals" note="Pulled automatically, never an analyst's estimate.">
+    <Band title="Fundamentals" accent="Fundamentals" block note="Pulled automatically, never an analyst's estimate.">
       <div className="stock-fundamentals">
         {rows.map((r) => (
           <div key={r.key}>
@@ -171,7 +166,7 @@ export function StockPeers({
   if (peers.length === 0) return null;
 
   return (
-    <Band title="Peers" note="The rest of the sector.">
+    <Band title="Peers" accent="Peers" block note="The rest of the sector.">
       <div className="stock-peers">
         {peers.map((p) => (
           <PeerTile

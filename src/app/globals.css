@@ -1643,6 +1643,10 @@ body {
 .band-block > .band {
   margin-top: 0;
 }
+/* A band that sits in a flex column with its own gap (Library, Inbox). */
+.band.band-flush {
+  margin-top: 0;
+}
 .band-block:empty {
   display: none;
 }
@@ -2678,25 +2682,32 @@ body {
   }
 }
 
+/* A grey well inside the Peers block (the block rule's tiles). */
 .stock-peer {
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-button);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
+  transition: background-color var(--dur-1) var(--ease-hover);
+}
+a.stock-peer:hover {
+  background: var(--border);
 }
 
+/* Each figure is a grey well inside the Fundamentals block. */
 .stock-fundamentals {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-panel);
-  background: var(--surface);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stock-fundamentals > div {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
 }
 @media (min-width: 768px) {
   .stock-fundamentals {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -3343,3 +3354,20 @@ body {
   width: 62%;
 }
 
+
+/* Evidence cards inside a publication take the block rule (Bar, 2026-12-21):
+ * the 6px coral top edge and the label set as a heading with one coral word.
+ * The Feed keeps its quieter cards, since the clip is the subject there. */
+.report-card-slot .evidence-card {
+  border-top: 6px solid var(--coral);
+}
+.report-card-slot .evidence-card-head {
+  font-family: var(--font-display);
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+.report-card-slot .evidence-card-word {
+  color: var(--coral-text);
+}

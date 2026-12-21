@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SearchForm } from "@/components/search/search-form";
 import { searchAll } from "@/lib/db/search";
 import { SearchTickerCard } from "@/components/search/search-ticker-card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -25,10 +27,7 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto w-full max-w-[var(--w-standard)] flex flex-col gap-8">
-      <div>
-        <h1 className="t-headline">Search</h1>
-        <p className="t-body mt-1">Find analysts, tickers, and published research.</p>
-      </div>
+      <PageHead title="Search" sub="Find analysts, tickers, and published research." />
 
       <SearchForm initialQuery={q} />
 
@@ -47,36 +46,33 @@ export default async function SearchPage({
           </p>
 
           {results.tickers.length > 0 && (
-            <section>
-              <h2 className="t-title mb-4">Markets</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Band title="Markets" accent="Markets" block className="band-flush">
+              <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {results.tickers.map((t) => (
                   <SearchTickerCard key={t.ticker} ticker={t.ticker} name={t.name} sector={t.sector} />
                 ))}
               </div>
-            </section>
+            </Band>
           )}
 
           {analysts.length > 0 && (
-            <section>
-              <h2 className="t-title mb-4">Analysts</h2>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <Band title="Analysts" accent="Analysts" block className="band-flush">
+              <div className="mt-2 grid gap-4 sm:grid-cols-2">
                 {analysts.map((analyst) => (
                   <AnalystCard key={analyst.id} analyst={analyst} />
                 ))}
               </div>
-            </section>
+            </Band>
           )}
 
           {results.reports.length > 0 && (
-            <section>
-              <h2 className="t-title mb-4">Research</h2>
-              <div className="flex flex-col gap-5">
+            <Band title="Research" accent="Research" block className="band-flush">
+              <div className="mt-2 flex flex-col gap-5">
                 {results.reports.map((r) => (
                   <ReportCard key={r.id} report={r} />
                 ))}
               </div>
-            </section>
+            </Band>
           )}
         </div>
       ) : null}

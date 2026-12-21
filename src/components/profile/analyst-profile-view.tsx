@@ -11,10 +11,10 @@ import type { Plan } from "@/lib/db/plans";
 import { FollowButton } from "@/components/follow-button";
 import { ShareMenu } from "@/components/share/share-menu";
 import { TierPickerModal } from "@/components/profile/tier-picker-modal";
-import { StanceChip, ThemeChip, TickerChip } from "@/components/ui/chip";
+import { StanceChip, ThemeChip, TickerChip, coralPill } from "@/components/ui/chip";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonClass } from "@/components/ui/button";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { Band } from "@/components/ui/band";
 import { FilterPicker } from "@/components/explore/filter-picker";
 import { PlayDisc } from "@/components/today/today-bits";
 import { labelCase } from "@/lib/design/label";
@@ -215,6 +215,9 @@ function PictureTile({ p, analystId }: { p: ProfilePublication; analystId: strin
       </h3>
       <Tags p={p} className="mt-2" />
       <p className="t-meta mt-2">{metaLine(p)}</p>
+      <Link href={p.href} className={cn(coralPill, "mt-3")}>
+        Watch
+      </Link>
     </article>
   );
 }
@@ -226,7 +229,7 @@ function PictureTile({ p, analystId }: { p: ProfilePublication; analystId: strin
  */
 function WrittenTile({ p }: { p: ProfilePublication }) {
   return (
-    <article className="relative min-w-0 rounded-panel border border-border bg-surface p-4 transition-colors hover:border-border-strong md:p-5">
+    <article className="relative min-w-0 rounded-inner bg-surface-2 p-4 transition-colors hover:bg-[var(--border)] md:p-5">
       <p className="t-meta">{metaLine(p)}</p>
       <h3
         dir="auto"
@@ -242,6 +245,7 @@ function WrittenTile({ p }: { p: ProfilePublication }) {
         </p>
       ) : null}
       <Tags p={p} className="mt-3" />
+      <span className={cn(coralPill, "mt-4")}>Read</span>
     </article>
   );
 }
@@ -290,9 +294,12 @@ function Archive({
   const typeOptions = types.map((t) => TYPE_NAMES[t]);
 
   return (
-    <section aria-label={`More from ${firstName}`}>
-      <SectionHeading title={`More from ${firstName}`}>
-        {narrowable && (subjects.length > 0 || types.length > 0) ? (
+    <Band
+      title={`More from ${firstName}`}
+      accent={firstName}
+      block
+      controls={
+        narrowable && (subjects.length > 0 || types.length > 0) ? (
           <div className="flex flex-wrap items-center gap-5">
             {subjects.length > 0 ? (
               <FilterPicker
@@ -319,8 +326,9 @@ function Archive({
               />
             ) : null}
           </div>
-        ) : null}
-      </SectionHeading>
+        ) : null
+      }
+    >
       <div className="mt-6 grid grid-cols-2 items-start gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4 xl:gap-x-6 xl:gap-y-10">
         {shown.slice(0, limit).map((p) =>
           p.kind === "video" ? (
@@ -337,7 +345,7 @@ function Archive({
           </Button>
         </div>
       ) : null}
-    </section>
+    </Band>
   );
 }
 

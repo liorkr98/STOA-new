@@ -7,6 +7,9 @@ import { Check, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { markAllNotificationsRead, markNotificationRead } from "@/app/actions/notifications";
 import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
+import { coralPill } from "@/components/ui/chip";
 
 export type InboxCategory = "publications" | "money" | "audience" | "social";
 
@@ -18,7 +21,7 @@ export interface InboxItem {
   timeLabel: string;
   read: boolean;
   href: string | null;
-  /** Action label: a real button in "needs", a quiet link in "good". */
+  /** Action label: the row's one coral pill. */
   action: string | null;
   danger?: boolean;
   /** Already-acted confirmation (shown once in "good"). */
@@ -98,10 +101,8 @@ function Row({ it, onDismiss }: { it: InboxItem; onDismiss: (id: string) => void
   return (
     <div
       className={cn(
-        "relative flex items-start gap-3 rounded-panel py-4 pl-5 pr-4",
-        needs ? "border border-border bg-surface" : "border-b border-border",
+        "relative flex items-start gap-3 rounded-inner bg-surface-2 py-4 pl-5 pr-4",
         needs && "border-l-2 border-l-[var(--ink)]",
-        it.danger && "border-l-[var(--ink)]",
       )}
     >
       {!it.read && <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink)]" />}
@@ -116,25 +117,11 @@ function Row({ it, onDismiss }: { it: InboxItem; onDismiss: (id: string) => void
             </p>
             <div className="mt-1.5 flex items-center gap-3">
               <span className="num text-ticker text-text-mute">{it.timeLabel}</span>
-              {it.action &&
-                (needs ? (
-                  <Link
-                    href={it.href ?? "#"}
-                    className={cn(
-                      "rounded-button px-3 py-1.5 text-ticker font-medium",
-                      "bg-[var(--ink)] text-[var(--paper)]",
-                    )}
-                  >
-                    {it.action}
-                  </Link>
-                ) : (
-                  <Link
-                    href={it.href ?? "#"}
-                    className="num text-ticker text-text hover:text-text-mute"
-                  >
-                    {it.action} →
-                  </Link>
-                ))}
+              {it.action ? (
+                <Link href={it.href ?? "#"} className={coralPill}>
+                  {it.action}
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>
@@ -173,8 +160,7 @@ export function InboxView({ items, isAnalyst }: { items: InboxItem[]; isAnalyst:
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-headline font-semibold tracking-tight">Inbox</h1>
+      <PageHead title="Inbox" sub="What needs you, then what is good to know.">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -191,7 +177,7 @@ export function InboxView({ items, isAnalyst }: { items: InboxItem[]; isAnalyst:
             Mark all read
           </button>
         </div>
-      </div>
+      </PageHead>
 
       {prefsOpen && (
         <Card className="flex flex-col gap-6 p-6">
@@ -221,11 +207,13 @@ export function InboxView({ items, isAnalyst }: { items: InboxItem[]; isAnalyst:
         ))}
       </div>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-title font-semibold tracking-tight">Needs you</h2>
-          <span className="num text-ticker text-text-mute">{needs.length}</span>
-        </div>
+      <Band
+        title="Needs you"
+        accent="you"
+        block
+        className="band-flush"
+        badge={<span className="num text-ticker text-text-mute">{needs.length}</span>}
+      >
         {needs.length === 0 ? (
           <p className="t-meta">Nothing needs your attention right now.</p>
         ) : (
@@ -235,23 +223,25 @@ export function InboxView({ items, isAnalyst }: { items: InboxItem[]; isAnalyst:
             ))}
           </div>
         )}
-      </section>
+      </Band>
 
-      <section className="flex flex-col gap-1">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="font-display text-title font-semibold tracking-tight">Good to know</h2>
-          <span className="num text-ticker text-text-mute">{good.length}</span>
-        </div>
+      <Band
+        title="Good to know"
+        accent="Good"
+        block
+        className="band-flush"
+        badge={<span className="num text-ticker text-text-mute">{good.length}</span>}
+      >
         {good.length === 0 ? (
           <p className="t-meta">Nothing here.</p>
         ) : (
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-3">
             {good.map((it) => (
               <Row key={it.id} it={it} onDismiss={dismiss} />
             ))}
           </div>
         )}
-      </section>
+      </Band>
     </div>
   );
 }

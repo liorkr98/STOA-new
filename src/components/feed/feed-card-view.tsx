@@ -40,13 +40,23 @@ function Ink({ v, className }: { v: InkValue; className?: string }) {
   );
 }
 
+/**
+ * The card's label. Inside a publication (`.report-card-slot`) it takes the
+ * block rule: a heading with its key word, everything after "The", in coral.
+ */
 function CardHead({ label }: { label: string }) {
-  return <div className="num text-ticker text-text-mute">{label}</div>;
+  const lead = /^the /i.test(label) ? label.slice(0, 4) : "";
+  return (
+    <div className="evidence-card-head num text-ticker text-text-mute">
+      {lead}
+      <span className="evidence-card-word">{label.slice(lead.length)}</span>
+    </div>
+  );
 }
 
 function CardFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex h-full min-h-0 flex-col rounded-panel border border-border bg-surface p-5 md:p-6", className)}>
+    <div className={cn("evidence-card flex h-full min-h-0 flex-col rounded-panel border border-border bg-surface p-5 md:p-6", className)}>
       {children}
     </div>
   );
