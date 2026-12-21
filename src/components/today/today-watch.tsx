@@ -12,6 +12,7 @@ import { StanceChip, TickerChip } from "@/components/ui/chip";
 import { sinceLabel, durationLabel } from "@/lib/today/format";
 import { cn } from "@/lib/design/cn";
 import type { FeedComment, FeedPublication } from "@/lib/feed/types";
+import type { TodayItem } from "@/lib/today/types";
 
 /**
  * Tapping a video on Today. Today is never left: the clip opens over it, and
@@ -19,6 +20,8 @@ import type { FeedComment, FeedPublication } from "@/lib/feed/types";
  *
  * On a desktop it plays in an overlay with the words beside it: the analyst
  * and Follow, the title and deck, the ticker and stance, and what plays next.
+ * A free thesis adds its opening; paid or members-only work the reader has
+ * not joined shows its headline only and a coral Join to read.
  * Up and down (arrow keys, wheel) move through the queue.
  *
  * On a phone it becomes a temporary Feed that starts at the tapped clip:
@@ -57,9 +60,12 @@ export function TodayWatch({
   canAct,
   onPost,
   onClose,
+  posts,
 }: {
   /** The tapped publication first, then the clips that follow it in the feed. */
   queue: string[];
+  /** Today's own record of each post: its thesis opening and whether it is locked. */
+  posts?: Record<string, TodayItem>;
   load: (ids: string[]) => Promise<FeedPublication[]>;
   canAct: boolean;
   onPost?: (reportId: string, text: string, parentId: string | null) => Promise<FeedComment | null>;
@@ -145,6 +151,8 @@ export function TodayWatch({
   };
 
   const current = pubs?.[active] ?? null;
+  const post = current ? posts?.[current.id] : undefined;
+  const locked = Boolean(post?.locked);
   const upNext = pubs ? pubs.slice(active + 1, active + 4).map((p, k) => ({ p, i: active + 1 + k })) : [];
 
   return (
@@ -247,19 +255,45 @@ export function TodayWatch({
                   .join(" · ")}
               </p>
               <h2 className="t-headline mt-1.5 text-text">{current.headline}</h2>
-              {current.deck ? <p className="mt-3 text-body text-text-mute">{current.deck}</p> : null}
+              {locked ? (
+                <>
+                  <span aria-hidden className="today-locked-lines mt-4">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <p className="t-meta mt-3">For members of {current.analyst.displayName.split(/\s+/)[0]}.</p>
+                  <Link
+                    href={`/report/${current.id}`}
+                    className="today-pill today-pill--coral focus-ring mt-3 self-start"
+                  >
+                    {post?.access === "paid" && post.price != null ? `Join to read · $${post.price}` : "Join to read"}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {current.deck ? <p className="mt-3 text-body text-text-mute">{current.deck}</p> : null}
+                  {post?.excerpt ? (
+                    <p className="user-copy mt-4 whitespace-pre-line text-body text-text">{post.excerpt}</p>
+                  ) : null}
+                </>
+              )}
               {current.ticker ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <TickerChip ticker={current.ticker} href={`/markets/${encodeURIComponent(current.ticker)}`} />
                   {current.direction ? <StanceChip direction={current.direction} /> : null}
                 </div>
               ) : null}
-              <Link
-                href={`/report/${current.id}`}
-                className="focus-ring mt-5 self-start rounded-chip text-body font-semibold text-text underline-offset-4 hover:underline"
-              >
-                Open the full page
-              </Link>
+              {locked ? null : (
+                <Link
+                  href={`/report/${current.id}`}
+                  className="focus-ring mt-5 self-start rounded-chip text-body font-semibold text-text underline underline-offset-4"
+                >
+                  {post?.excerpt
+                    ? `Read the whole thesis${post.readMinutes ? ` · ${post.readMinutes} min` : ""}`
+                    : "Open the full page"}
+                </Link>
+              )}
 
               {upNext.length ? (
                 <div className="mt-auto pt-8">
