@@ -21,7 +21,13 @@ if (typeof window !== "undefined" && dsn && process.env.NODE_ENV === "production
       Sentry.addIntegration(replayIntegration());
     });
   };
-  window.requestIdleCallback(armReplay, { timeout: 4000 });
+  // Safari (every browser on an iPhone) has no requestIdleCallback: calling it
+  // threw before the app hydrated, which left every button on the page dead.
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(armReplay, { timeout: 4000 });
+  } else {
+    setTimeout(armReplay, 2000);
+  }
 }
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
