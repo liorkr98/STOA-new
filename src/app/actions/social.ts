@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 async function requireUser() {
@@ -33,6 +33,7 @@ export async function toggleFollow(analystId: string) {
   }
   revalidatePath("/feed");
   revalidatePath("/home");
+  updateTag(`today-user:${userId}`);
   return { following: !existing };
 }
 
@@ -60,6 +61,7 @@ export async function followAnalyst(analystId: string): Promise<{ following: tru
   }
   revalidatePath("/feed");
   revalidatePath("/home");
+  updateTag(`today-user:${userId}`);
   return { following: true };
 }
 
@@ -83,6 +85,7 @@ export async function toggleLike(reportId: string) {
     }
   }
   revalidatePath(`/report/${reportId}`);
+  updateTag(`today-user:${userId}`);
   return { liked: !existing };
 }
 
@@ -101,5 +104,6 @@ export async function toggleSave(reportId: string) {
     await supabase.from("saved_reports").insert({ report_id: reportId, user_id: userId });
   }
   revalidatePath("/saved");
+  updateTag(`today-user:${userId}`);
   return { saved: !existing };
 }

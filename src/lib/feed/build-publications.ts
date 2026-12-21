@@ -273,6 +273,55 @@ function analystOf(r: Report): FeedPublication["analyst"] {
   };
 }
 
+function closingCardForPub(pub: FeedPublication): FeedCard {
+  const href = `/report/${pub.id}`;
+  if (pub.access === "paid" || pub.access === "subscribers") {
+    return {
+      kind: "unlock",
+      id: `${pub.id}-unlock`,
+      locked: false,
+      access: pub.access,
+      price: pub.access === "paid" && pub.price != null ? `$${pub.price}` : null,
+      href,
+    };
+  }
+  return { kind: "read", id: `${pub.id}-read`, locked: false, href };
+}
+
+function cardsForPub(pub: FeedPublication, stored: FeedCard[] | undefined): FeedCard[] {
+  const base =
+    !stored || stored.length === 0
+      ? pub.cards
+      : [...stored.filter((c) => c.kind !== "unlock" && c.kind !== "read"), closingCardForPub(pub)];
+  const ticker = pub.direction ? pub.ticker : null;
+  if (!ticker || base.some((c) => c.kind === "figure")) return base;
+  const tape: FeedCard = {
+    kind: "figure",
+    id: `${pub.id}-tape`,
+    locked: false,
+    caption: `${ticker} · last 30 sessions`,
+    imageUrl: null,
+    source: "auto",
+  };
+  const insertAt = Math.min(1, Math.max(0, base.length - 1));
+  return [...base.slice(0, insertAt), tape, ...base.slice(insertAt)];
+}
+
+/**
+ * Paint session-visible card shells onto a sessionless Feed stack. Locked
+ * payloads stay stripped here; the publication page is where an entitled
+ * reader opens them.
+ */
+export async function attachSessionCards(pubs: FeedPublication[]): Promise<FeedPublication[]> {
+  if (pubs.length === 0) return pubs;
+  const stored = await listCardsForReports(pubs.map((p) => p.id));
+  return pubs.map((pub) => {
+    const cards = stored.get(pub.id);
+    if (!cards?.length) return pub;
+    return { ...pub, cards: cardsForPub(pub, cards) };
+  });
+}
+
 /** Stamp the signed-in reader's like, save and follow onto Feed items. */
 export async function attachViewerSocial(
   pubs: FeedPublication[],

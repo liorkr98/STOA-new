@@ -253,7 +253,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
       getReportsByIds(historyIds.slice(0, 80)),
       getProfilesByIds(deskAuthorIds),
       listTickerRows([...new Set([...poolSymbols, ...popularSyms])]),
-      reportIdsWithCards(pool.map((r) => r.id), { sessionless: userId === null }),
+      reportIdsWithCards(pool.map((r) => r.id), { sessionless: true }),
       listPendingClipsForReports(pool.map((r) => r.id).filter((id) => !clipsByReport.has(id))),
     ]);
 

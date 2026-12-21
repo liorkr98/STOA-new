@@ -1,8 +1,8 @@
 import "server-only";
 
-import { listVideoClipCards } from "@/lib/db/video-clips";
 import { recordRankingImpressions } from "@/lib/db/ranking";
-import { clipsToPublications } from "@/lib/feed/build-publications";
+import { attachSessionCards } from "@/lib/feed/build-publications";
+import { loadClipPublicationPool } from "@/lib/feed/clip-pool";
 import {
   EXPLORE,
   filterOptions,
@@ -14,6 +14,8 @@ import { emptyViewerContext, loadViewerContext } from "@/lib/ranking/context";
 import { rankClips } from "@/lib/ranking/rank";
 import { cachedPage } from "@/lib/cache/page";
 import type { ViewerContext } from "@/lib/ranking/types";
+import type { FeedPublication } from "@/lib/feed/types";
+import type { VideoClipCard } from "@/lib/db/video-clips";
 
 export interface AssembledExplore {
   tiles: ExploreTile[];
@@ -29,16 +31,22 @@ export interface AssembledExplore {
   }[];
 }
 
-async function assembleExplore(sessionless: boolean, viewer?: ViewerContext): Promise<AssembledExplore> {
-  const clips = await listVideoClipCards(EXPLORE.CANDIDATE_POOL);
+async function assembleExplore(
+  sessionless: boolean,
+  viewer?: ViewerContext,
+  pool?: { clips: VideoClipCard[]; publications: FeedPublication[] },
+  userId?: string | null,
+): Promise<AssembledExplore> {
+  const loaded = pool ?? (await loadClipPublicationPool(EXPLORE.CANDIDATE_POOL));
+  const clips = loaded.clips;
+  const pubsById = new Map(loaded.publications.map((p) => [p.id, p]));
   const ctx = viewer ?? (sessionless ? emptyViewerContext() : await loadViewerContext());
-  const { ranked, sectors } = await rankClips(clips, ctx, "explore");
-  const pubs = await clipsToPublications(
-    ranked.map((r) => r.item),
-    sectors,
-    Date.now(),
-    sessionless,
-  );
+  const { ranked } = await rankClips(clips, ctx, "explore");
+  let pubs = ranked
+    .map((r) => pubsById.get(r.reportId))
+    .filter((p): p is FeedPublication => Boolean(p))
+    .map((p) => ({ ...p }));
+  if (userId) pubs = await attachSessionCards(pubs);
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of pubs) pub.rankReasons = reasonsByReport.get(pub.id);
 
@@ -79,7 +87,11 @@ export async function loadExploreWall(userId: string | null): Promise<AssembledE
   if (!userId) {
     return cachedPage("explore-public:v1", 20, () => assembleExplore(true));
   }
-  return assembleExplore(false);
+  const [pool, viewer] = await Promise.all([
+    loadClipPublicationPool(EXPLORE.CANDIDATE_POOL),
+    loadViewerContext(),
+  ]);
+  return assembleExplore(true, viewer, pool, userId);
 }
 
 export function recordExploreImpressions(

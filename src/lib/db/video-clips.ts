@@ -275,21 +275,23 @@ export async function listVideoClipCards(limit = 36): Promise<VideoClipCard[]> {
  * Null when the publication has no clip (a written piece) or is not published.
  */
 export async function getClipCardForReport(reportId: string): Promise<VideoClipCard | null> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("video_clips")
-    .select(await cardSelect())
-    .eq("report_id", reportId)
-    .eq("status", "ready")
-    .not("published_at", "is", null)
-    .order("published_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error || !data) return null;
-  const card = normalizeCard(data as unknown as Record<string, unknown>);
-  if (card.report?.status !== "published") return null;
-  const [signed] = await withMedia([card]);
-  return signed;
+  return cachedPage(`clip-card:${reportId}`, 20, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("video_clips")
+      .select(await cardSelect())
+      .eq("report_id", reportId)
+      .eq("status", "ready")
+      .not("published_at", "is", null)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return null;
+    const card = normalizeCard(data as unknown as Record<string, unknown>);
+    if (card.report?.status !== "published") return null;
+    const [signed] = await withMedia([card]);
+    return signed;
+  });
 }
 
 /** Webhook path: mark a clip ready with Bunny CDN URLs + duration. Service-role. */
@@ -483,20 +485,22 @@ function pendingRows(
 
 /** The newest not-yet-live clip on a publication, including a failed one. */
 export async function getPendingClipForReport(reportId: string): Promise<PendingClip | null> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("video_clips")
-      .select("id, report_id, status, created_at")
-      .eq("report_id", reportId)
-      .or("status.eq.processing,status.eq.failed,and(status.eq.ready,published_at.is.null)")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    return data ? pendingRows([data])[0]! : null;
-  } catch {
-    return null;
-  }
+  return cachedPage(`clip-pending:${reportId}`, 20, async () => {
+    try {
+      const admin = createAdminClient();
+      const { data } = await admin
+        .from("video_clips")
+        .select("id, report_id, status, created_at")
+        .eq("report_id", reportId)
+        .or("status.eq.processing,status.eq.failed,and(status.eq.ready,published_at.is.null)")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data ? pendingRows([data])[0]! : null;
+    } catch {
+      return null;
+    }
+  });
 }
 
 /**
@@ -504,21 +508,25 @@ export async function getPendingClipForReport(reportId: string): Promise<Pending
  * failed clip is the creator's to fix and is nothing a reader should wait for).
  */
 export async function listPendingClipsForReports(reportIds: string[]): Promise<Map<string, PendingClip>> {
+  if (reportIds.length === 0) return new Map();
+  const rows = await cachedPage(`clips-pending:${[...reportIds].sort().join(",")}`, 20, async () => {
+    try {
+      const admin = createAdminClient();
+      const { data } = await admin
+        .from("video_clips")
+        .select("id, report_id, status, created_at")
+        .in("report_id", reportIds)
+        .or("status.eq.processing,and(status.eq.ready,published_at.is.null)")
+        .order("created_at", { ascending: false });
+      return pendingRows(data);
+    } catch {
+      // Without the service role there is no way to see a pending clip; the
+      // publication simply shows no video until it is live.
+      return [] as PendingClip[];
+    }
+  });
   const out = new Map<string, PendingClip>();
-  if (reportIds.length === 0) return out;
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("video_clips")
-      .select("id, report_id, status, created_at")
-      .in("report_id", reportIds)
-      .or("status.eq.processing,and(status.eq.ready,published_at.is.null)")
-      .order("created_at", { ascending: false });
-    for (const c of pendingRows(data)) if (!out.has(c.reportId)) out.set(c.reportId, c);
-  } catch {
-    // Without the service role there is no way to see a pending clip; the
-    // publication simply shows no video until it is live.
-  }
+  for (const c of rows) if (!out.has(c.reportId)) out.set(c.reportId, c);
   return out;
 }
 

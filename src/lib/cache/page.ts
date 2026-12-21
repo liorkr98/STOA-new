@@ -14,9 +14,12 @@ export function cachedPage<T>(
   key: string,
   revalidateSeconds: number,
   fn: () => Promise<T>,
+  tags?: string[],
 ): Promise<T> {
+  const run = () =>
+    unstable_cache(fn, [key], { revalidate: revalidateSeconds, tags })();
+  // Tagged entries skip the in-process map so updateTag can show a write immediately.
+  if (tags?.length) return run();
   const ttlMs = revalidateSeconds * 1000;
-  return cached(`page:${key}`, ttlMs, () =>
-    unstable_cache(fn, [key], { revalidate: revalidateSeconds })(),
-  );
+  return cached(`page:${key}`, ttlMs, run);
 }

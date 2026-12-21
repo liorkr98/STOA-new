@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedPage } from "@/lib/cache/page";
 import { readMinutes } from "@/lib/reports/reading";
 
 /**
@@ -13,21 +14,23 @@ import { readMinutes } from "@/lib/reports/reading";
  * pieces only, so this cannot size a draft.
  */
 export async function gatedReadMinutes(reportId: string): Promise<number | null> {
-  try {
-    const admin = createAdminClient();
-    const { data: report } = await admin
-      .from("reports")
-      .select("status")
-      .eq("id", reportId)
-      .maybeSingle();
-    if ((report as { status: string } | null)?.status !== "published") return null;
-    const { data } = await admin
-      .from("report_bodies")
-      .select("body")
-      .eq("report_id", reportId)
-      .maybeSingle();
-    return readMinutes((data as { body: string | null } | null)?.body);
-  } catch {
-    return null;
-  }
+  return cachedPage(`gated-minutes:${reportId}`, 20, async () => {
+    try {
+      const admin = createAdminClient();
+      const { data: report } = await admin
+        .from("reports")
+        .select("status")
+        .eq("id", reportId)
+        .maybeSingle();
+      if ((report as { status: string } | null)?.status !== "published") return null;
+      const { data } = await admin
+        .from("report_bodies")
+        .select("body")
+        .eq("report_id", reportId)
+        .maybeSingle();
+      return readMinutes((data as { body: string | null } | null)?.body);
+    } catch {
+      return null;
+    }
+  });
 }
