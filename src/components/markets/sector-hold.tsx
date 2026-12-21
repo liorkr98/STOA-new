@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { shortName } from "@/lib/extension/names";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { bubbleCenters, bubbleTop, HOLD_MS, HOLD_SLOP_PX, nearestBubble, pickAt } from "@/lib/markets/hold-pick";
@@ -153,6 +154,13 @@ export function useHoldToPick(leaders: SectorLeader[]) {
   return { ref, handlers, overlay };
 }
 
+/** Keep the label on screen: near an edge it hangs inward from the bubble instead of centring on it. */
+function labelStyle(top: number, x: number): React.CSSProperties {
+  const w = typeof window === "undefined" ? 390 : window.innerWidth;
+  const shift = x < w * 0.3 ? "-24px" : x > w * 0.7 ? "calc(-100% + 24px)" : "-50%";
+  return { top, left: x, transform: `translateX(${shift})` };
+}
+
 function HoldBubbles({
   leaders,
   picker,
@@ -176,14 +184,14 @@ function HoldBubbles({
       {picker.index < 0 && !picker.open && (
         <p
           className="markets-hold-label"
-          style={{ top: top - 44, left: (picker.centers[0]! + picker.centers[picker.centers.length - 1]!) / 2 }}
+          style={labelStyle(top - 44, (picker.centers[0]! + picker.centers[picker.centers.length - 1]!) / 2)}
         >
           <span className="font-semibold text-text">Let go to cancel</span>
         </p>
       )}
       {chosen && (
-        <p className="markets-hold-label" style={{ top: top - 44, left: picker.centers[picker.index] }}>
-          <span className="font-semibold text-text">{chosen.company}</span>
+        <p className="markets-hold-label" style={labelStyle(top - 44, picker.centers[picker.index]!)}>
+          <span className="font-semibold text-text">{shortName(chosen.symbol, chosen.company)}</span>
           {change != null && (
             <span className={change >= 0 ? "text-gain" : "text-loss"}>
               {" "}

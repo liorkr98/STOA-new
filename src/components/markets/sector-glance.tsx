@@ -13,6 +13,7 @@ import { compact } from "@/lib/format";
 import { periodScale, periodWords, type MarketPeriod } from "@/lib/markets/period";
 import { sectorChange } from "@/lib/markets/sector-change";
 import type { SectorLeader, SectorTile } from "@/lib/markets/types";
+import { shortName } from "@/lib/extension/names";
 
 interface View {
   words: string;
@@ -217,7 +218,7 @@ function SectorPanel({ sector, view }: { sector: SectorTile; view: View }) {
               <li key={l.symbol}>
                 <Link href={`/markets/${encodeURIComponent(l.symbol)}`} className="markets-glance-mover focus-ring">
                   <TickerChip ticker={l.symbol} />
-                  <span className="min-w-0 flex-1 truncate text-ticker text-text">{l.company}</span>
+                  <span className="min-w-0 flex-1 truncate text-ticker text-text">{shortName(l.symbol, l.company)}</span>
                   <DayChange percent={l.changePercent} />
                 </Link>
               </li>
@@ -243,7 +244,7 @@ function StockPanel({ sector, stock, view }: { sector: SectorTile; stock: Sector
       <p className="text-ticker text-text-mute">{sector.name}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <TickerChip ticker={stock.symbol} />
-        <span className="font-display text-title font-bold text-text">{stock.company}</span>
+        <span className="font-display text-title font-bold text-text">{shortName(stock.symbol, stock.company)}</span>
       </div>
       {stock.changePercent != null && (
         <p className="mt-2 text-body text-text">

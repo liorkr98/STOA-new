@@ -6,6 +6,7 @@ import { compact, companyName, price } from "@/lib/format";
 import type { EtfHolding, EtfSnapshot, SectorWeight } from "@/lib/markets/build-etf";
 import { TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
+import { shortName } from "@/lib/extension/names";
 
 function Auto() {
   return <span className="auto-tag">Auto</span>;
@@ -108,7 +109,7 @@ export function EtfHoldings({
           <div key={h.symbol} className="markets-row">
             <Link href={`/markets/${h.symbol}`} className="markets-row-name focus-ring">
               <TickerChip ticker={h.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{h.company}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(h.symbol, h.company)}</span>
             </Link>
             <CartTap ticker={h.symbol} />
             <span className="num text-ticker font-semibold tabular-nums text-text">
