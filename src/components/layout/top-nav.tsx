@@ -56,37 +56,44 @@ export function TopNav({
 
   return (
     <header className="header-elevate sticky top-0 z-40 border-b border-border bg-paper pt-[var(--safe-top)] gutter-x">
-      <div className="mx-auto flex h-14 w-full min-w-0 max-w-[var(--w-wide)] items-center justify-between gap-2 md:gap-4 lg:gap-6">
-        {/* Wordmark + nav items */}
-        <div className="flex min-w-0 items-center gap-6 lg:gap-8">
+      <div className="mx-auto grid h-14 w-full min-w-0 max-w-[var(--w-wide)] grid-cols-[auto_minmax(0,1fr)] items-center gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-4 lg:gap-6">
+        {/* Wordmark with the Stoa ETF right beside it */}
+        <div className="flex min-w-0 items-center gap-3">
           <Link href={logoHref} className="focus-ring shrink-0 rounded-button">
             <StoaLogo />
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
-            {items.map((item) => {
-              const active = itemActive(pathname, item);
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className={cn(
-                    "focus-ring relative rounded-button px-3 py-2 text-body transition-colors",
-                    active ? "text-text" : "text-text-mute hover:text-text",
-                  )}
-                >
-                  {item.label}
-                  {active && <span aria-hidden className="absolute inset-x-3 -bottom-px h-[1.5px] bg-[var(--ink)]" />}
-                  <LinkPending />
-                </Link>
-              );
-            })}
-          </nav>
           <EtfNavPill className="hidden lg:inline-flex" />
         </div>
 
+        {/* The destinations, centred in the bar */}
+        <nav className="hidden items-center gap-1 md:flex">
+          {items.map((item) => {
+            const active = itemActive(pathname, item);
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={cn(
+                  "focus-ring relative rounded-button px-3 py-2 text-body transition-colors",
+                  active ? "text-text" : "text-text-mute hover:text-text",
+                )}
+              >
+                {item.label}
+                {active && <span aria-hidden className="absolute inset-x-3 -bottom-px h-[1.5px] bg-[var(--ink)]" />}
+                <LinkPending />
+              </Link>
+            );
+          })}
+        </nav>
+
         {/* Desktop right cluster */}
-        <div className="hidden items-center gap-3 md:flex">
-          <NavSearch />
+        <div className="hidden items-center justify-self-end gap-3 md:flex">
+          {/* The open search grows leftward over the bar, so the centred links never shift. */}
+          <div className="relative h-[34px] w-[34px]">
+            <div className="absolute right-0 top-0 z-10">
+              <NavSearch />
+            </div>
+          </div>
           <CartTrigger />
           {profile ? (
             <>
@@ -127,7 +134,7 @@ export function TopNav({
         {/* Mobile right cluster. No hamburger: the four destinations live in
             the bottom bar, and Settings and Sign out live in the profile area's
             Account group, which the avatar leads to. */}
-        <div className="flex min-w-0 shrink-0 items-center gap-0.5 md:hidden">
+        <div className="flex min-w-0 shrink-0 items-center justify-self-end gap-0.5 md:hidden">
           <Link
             href="/search"
             aria-label="Search"
