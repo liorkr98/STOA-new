@@ -13,14 +13,13 @@ import { Avatar } from "@/components/ui/avatar";
 import { CartTrigger } from "@/components/interest-cart/cart-trigger";
 import { EtfNavPill } from "@/components/stoa-etf/nav-pill";
 
-// Feed is the default landing page even though Today is listed first.
-const DEFAULT_HREF = "/feed";
+// Today is the home. The Feed has no nav item: a reader enters it by opening a video.
+const DEFAULT_HREF = "/home";
 
 type NavItem = { key: string; href: string; label: string };
 // The profile area is reached only through the avatar, never a nav item.
 const ITEMS: NavItem[] = [
-  { key: "today", href: "/home", label: "Today" },
-  { key: "feed", href: DEFAULT_HREF, label: "Feed" },
+  { key: "today", href: DEFAULT_HREF, label: "Today" },
   { key: "explore", href: "/explore", label: "Explore" },
   { key: "markets", href: "/markets", label: "Markets" },
 ];
@@ -29,7 +28,6 @@ const ITEMS: NavItem[] = [
 const COMMUNITIES_ITEM: NavItem = { key: "communities", href: "/communities", label: "Communities" };
 
 function itemActive(pathname: string, item: NavItem) {
-  if (item.href === DEFAULT_HREF) return pathname === DEFAULT_HREF || pathname === "/";
   return pathname.startsWith(item.href);
 }
 

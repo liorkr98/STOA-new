@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Clapperboard, Compass, LineChart, Newspaper, PenLine, UsersRound } from "lucide-react";
+import { Compass, LineChart, Newspaper, PenLine, UsersRound } from "lucide-react";
 import { LinkPending } from "@/components/layout/link-pending";
 import { initialShrinkState, nextShrinkState, restingProgress } from "@/lib/nav/scroll-shrink";
 
 const TABS = [
-  { key: "feed", href: "/feed", label: "Feed", Icon: Clapperboard },
   { key: "today", href: "/home", label: "Today", Icon: Newspaper },
   { key: "create", href: "/studio/compose", label: "Create", Icon: PenLine },
   { key: "explore", href: "/explore", label: "Explore", Icon: Compass },
@@ -32,7 +31,6 @@ const SETTLE_TAU_MS = 110;
 function tabActive(pathname: string, href: string, key: string) {
   // The /dev fixture of a surface shows the surface's real chrome, active tab included.
   if (pathname === `/dev/${key}`) return true;
-  if (href === "/feed") return pathname === "/feed" || pathname === "/";
   if (href === "/studio/compose") return pathname.startsWith("/studio/compose");
   return pathname.startsWith(href);
 }
@@ -207,7 +205,7 @@ export function AppTabs({ communitiesOn = false }: { communitiesOn?: boolean }) 
       aria-label="App"
       className="app-tabs z-40 md:hidden"
     >
-      <ul ref={listRef} className="app-tabs-pill relative grid grid-cols-5">
+      <ul ref={listRef} className="app-tabs-pill relative grid grid-cols-4">
         <span ref={lensRef} aria-hidden className="app-tabs-lens" />
         {tabs.map(({ key, href, label, Icon }) => {
           const active = key === activeKey;

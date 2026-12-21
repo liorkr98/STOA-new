@@ -184,7 +184,7 @@ marketing copy) reflows for width; the *trust* surface is breakpoint-invariant b
 
 **Structure (desktop, 64px height, fixed to top):**
 
-- Left zone: Stoa logo (links to Feed if logged-in-investor, Dashboard if logged-in-creator,
+- Left zone: Stoa logo (links to Today if logged in, Dashboard if logged-in-creator,
   Homepage if logged out) + **Role switcher** immediately to its right: a small pill button
   reading "Viewing as: Investor ▾" (or "Creator ▾"). Clicking opens a 2-item dropdown
   ("Investor," "Creator") — only shows both options if the account has `role_investor` and
@@ -204,14 +204,19 @@ not discovered once.
 state: skeleton pill for avatar only, nav renders instantly (never block the whole nav on auth
 resolution).
 
+**No Feed item (Bar, 2026-12-21).** The Feed has no nav link or tab. A reader enters it by
+opening a video (on Today, the overlay on desktop and the temporary Feed on a phone) and scrolls on
+from there. `/feed` still works for links, publish redirects and the landing page's watch button,
+and no tab is marked while on it. Today is the home: the logo and the installed app open `/home`.
+
 **The cart mark (2026-10-13).** Both clusters carry `<CartTrigger>` (section 2.17) after search:
 the bull and bear pair, with this week's tap count on an ink badge. An empty week draws the pair
 in grey and apart, side by side with a gap, because two grey silhouettes overlapping read as one
 shape at nav size. It is absent on Compose.
 
 **Mobile (< 768px):** wordmark on the left, then search, the cart mark, Compose (pencil), Inbox (unread dot)
-and the avatar on the right. **There is no overflow menu.** Feed, Today, Explore and Markets
-live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
+and the avatar on the right. **There is no overflow menu.** Today, Create, Explore (or
+Communities) and Markets live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
 the profile area, which the avatar leads to, so a drawer had nothing of its own left to hold.
 Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the four surfaces
 stay in the top row and the right zone keeps its full-width Compose button and bell.
