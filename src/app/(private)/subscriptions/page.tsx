@@ -10,18 +10,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { CancelSubscriptionButton } from "@/components/subscriptions/cancel-button";
 import { Avatar } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
+import { coralPill } from "@/components/ui/chip";
 
 export const metadata: Metadata = { title: "Subscriptions" };
 
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-body font-semibold text-text">
-      {children}
-    </div>
-  );
-}
 
 export default async function SubscriptionsPage() {
   const userId = await getSessionUserId();
@@ -38,14 +32,16 @@ export default async function SubscriptionsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[var(--w-standard)] flex flex-col gap-10">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Subscriptions</h1>
-        <p className="t-body mt-2">Analysts you support.</p>
-      </div>
+      <PageHead title="Subscriptions" sub="Analysts you support." />
 
       {/* Active */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Active · {active.length}</SectionLabel>
+      <Band
+        title="Active subscriptions"
+        accent="Active"
+        block
+        className="band-flush"
+        badge={<span className="num text-ticker text-text-mute">{active.length}</span>}
+      >
         {active.length === 0 ? (
           <EmptyState
             title="No active subscriptions"
@@ -64,7 +60,7 @@ export default async function SubscriptionsPage() {
               return (
                 <div
                   key={s.id}
-                  className={`flex flex-col rounded-panel border border-border bg-surface p-5 ${cancelling ? "opacity-70" : ""}`}
+                  className={`flex flex-col rounded-inner bg-surface-2 p-5 ${cancelling ? "opacity-70" : ""}`}
                 >
                   <div className="flex items-center gap-3">
                     <Avatar src={s.analyst?.avatar_url} name={name} size={36} />
@@ -84,10 +80,7 @@ export default async function SubscriptionsPage() {
                   </div>
                   <div className="mt-4 flex items-center gap-4">
                     {s.analyst?.handle && (
-                      <Link
-                        href={`/analyst/${s.analyst.handle}`}
-                        className="text-body underline decoration-border-strong underline-offset-4 hover:decoration-[var(--ink)]"
-                      >
+                      <Link href={`/analyst/${s.analyst.handle}`} className={coralPill}>
                         Manage
                       </Link>
                     )}
@@ -98,30 +91,26 @@ export default async function SubscriptionsPage() {
             })}
           </div>
         )}
-      </section>
+      </Band>
 
-      {/* Payment method */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Payment method</SectionLabel>
-        <Card className="flex items-center gap-4 p-5">
-          <span className="num flex h-10 w-10 flex-none items-center justify-center rounded-inner bg-surface-2 text-body font-medium">
+      <Band title="Payment method" accent="Payment" block className="band-flush">
+        <div className="mt-2 flex items-center gap-4 rounded-inner bg-surface-2 p-5">
+          <span className="num flex h-10 w-10 flex-none items-center justify-center rounded-inner bg-surface text-body font-medium">
             PP
           </span>
           <div className="flex-1">
             <p className="text-body">PayPal</p>
             <p className="num mt-1 text-ticker text-[var(--error)]">
-              Not connected — renewals will fail
+              Not connected, so renewals will fail
             </p>
           </div>
           <button type="button" className={buttonClass("ghost", "sm")} disabled>
             Connect
           </button>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
-      {/* Purchase history */}
-      <section className="flex flex-col gap-1">
-        <SectionLabel>Purchase history · report unlocks</SectionLabel>
+      <Band title="Purchase history" accent="history" block className="band-flush" note="Report unlocks.">
         {unlocked.length === 0 ? (
           <p className="t-meta mt-3">No report unlocks yet.</p>
         ) : (
@@ -138,11 +127,11 @@ export default async function SubscriptionsPage() {
                 className="num flex flex-col gap-1 border-b border-border py-3 text-ticker md:grid md:grid-cols-[110px_1fr_200px_90px] md:items-center md:gap-5"
               >
                 <div className="text-text-mute">
-                  {u.unlockedAt ? format(new Date(u.unlockedAt), "MMM d, yyyy") : "—"}
+                  {u.unlockedAt ? format(new Date(u.unlockedAt), "MMM d, yyyy") : "-"}
                 </div>
                 <div dir="auto" className="user-copy font-sans text-body">{u.report.title ?? "Untitled"}</div>
-                <div className="text-text-mute">{u.report.author?.display_name ?? "—"}</div>
-                <div className="md:text-right">{u.price != null ? usd(u.price) : "—"}</div>
+                <div className="text-text-mute">{u.report.author?.display_name ?? "-"}</div>
+                <div className="md:text-right">{u.price != null ? usd(u.price) : "-"}</div>
               </div>
             ))}
             <div className="num grid grid-cols-[1fr_90px] gap-5 py-4 text-ticker md:grid-cols-[110px_1fr_200px_90px]">
@@ -153,7 +142,7 @@ export default async function SubscriptionsPage() {
             </div>
           </>
         )}
-      </section>
+      </Band>
     </div>
   );
 }

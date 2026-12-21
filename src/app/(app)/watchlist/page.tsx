@@ -8,6 +8,8 @@ import { UNIVERSE } from "@/lib/universe";
 import { useWatchlist } from "@/lib/watchlist";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Sparkline } from "@/components/charts/sparkline";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { DensityRoot } from "@/components/layout/density-root";
 import type { ScreenerRow } from "@/app/api/market/screener/route";
@@ -164,10 +166,7 @@ export default function WatchlistPage() {
 
   return (
     <DensityRoot className="mx-auto flex max-w-[var(--w-standard)] flex-col gap-6">
-      <div>
-        <h1 className="t-headline">Watchlist</h1>
-        <p className="t-body mt-1">Tickers you are tracking, with Stoa coverage one tap away.</p>
-      </div>
+      <PageHead title="Watchlist" sub="Tickers you are tracking, with Stoa coverage one tap away." />
 
       <div className="relative max-w-2xl">
         <MagnifyingGlass size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-mute" />
@@ -202,13 +201,15 @@ export default function WatchlistPage() {
       </div>
 
       {!ready ? null : rows.length > 0 ? (
-        <DataTable
-          columns={columns}
-          data={rows}
-          rowKey={(r) => r.ticker}
-          summary={["avg", "median"]}
-          csvName="watchlist"
-        />
+        <Band title="Your names" accent="names" block className="band-flush">
+          <DataTable
+            columns={columns}
+            data={rows}
+            rowKey={(r) => r.ticker}
+            summary={["avg", "median"]}
+            csvName="watchlist"
+          />
+        </Band>
       ) : (
         <EmptyState
           icon={<Star size={32} />}

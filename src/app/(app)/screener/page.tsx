@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DensityRoot } from "@/components/layout/density-root";
@@ -98,10 +100,7 @@ export default function ScreenerPage() {
 
   return (
     <DensityRoot className="mx-auto w-full max-w-[var(--w-wide)] flex flex-col gap-5">
-      <div>
-        <h1 className="t-headline">Screener</h1>
-        <p className="t-body mt-1">Filter the covered universe by fundamentals.</p>
-      </div>
+      <PageHead title="Screener" sub="Filter the covered universe by fundamentals." />
 
       <div className="flex flex-wrap items-center gap-2">
         <SlidersHorizontal size={15} className="text-text-mute" />
@@ -148,7 +147,9 @@ export default function ScreenerPage() {
       ) : error || !data ? (
         <EmptyState title="Screener unavailable" body="Sign in and make sure market data is configured." />
       ) : (
-        <DataTable columns={columns} data={rows} rowKey={(r) => r.ticker} csvName="screener" />
+        <Band title="The covered universe" accent="universe" block className="band-flush">
+          <DataTable columns={columns} data={rows} rowKey={(r) => r.ticker} csvName="screener" />
+        </Band>
       )}
     </DensityRoot>
   );

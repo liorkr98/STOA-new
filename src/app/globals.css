@@ -1643,6 +1643,10 @@ body {
 .band-block > .band {
   margin-top: 0;
 }
+/* A band that sits in a flex column with its own gap (Library, Inbox). */
+.band.band-flush {
+  margin-top: 0;
+}
 .band-block:empty {
   display: none;
 }

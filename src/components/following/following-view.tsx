@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/design/cn";
 import { toggleFollow } from "@/app/actions/social";
 import { Avatar } from "@/components/ui/avatar";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
+import { coralPill } from "@/components/ui/chip";
 
 export interface FollowCreator {
   id: string;
@@ -29,7 +32,7 @@ function FollowControl({ id, onUnfollow }: { id: string; onUnfollow: () => void 
           await toggleFollow(id);
         });
       }}
-      className="group/btn shrink-0 rounded-full border border-border px-4 py-2 text-body transition-colors hover:border-[var(--ink)]"
+      className="group/btn shrink-0 rounded-full border border-border-strong bg-surface px-3 py-1 text-ticker transition-colors hover:border-[var(--ink)]"
     >
       <span className="group-hover/btn:hidden">Following</span>
       <span className="hidden group-hover/btn:inline">Unfollow</span>
@@ -42,7 +45,7 @@ function CreatorRow({ c }: { c: FollowCreator }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3.5 border-b border-border py-5 transition-opacity",
+        "flex items-center gap-3.5 rounded-inner bg-surface-2 p-4 transition-opacity",
         unfollowed && "opacity-50",
       )}
     >
@@ -56,11 +59,16 @@ function CreatorRow({ c }: { c: FollowCreator }) {
         <div className="num mt-1 text-ticker text-text-mute">{c.specialty}</div>
         <div className="num mt-1 text-ticker text-text-mute">{c.pubs}</div>
       </div>
-      {unfollowed ? (
-        <span className="num shrink-0 text-ticker text-text-mute">Unfollowed</span>
-      ) : (
-        <FollowControl id={c.id} onUnfollow={() => setUnfollowed(true)} />
-      )}
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <Link href={c.href} className={coralPill}>
+          See their work
+        </Link>
+        {unfollowed ? (
+          <span className="num text-ticker text-text-mute">Unfollowed</span>
+        ) : (
+          <FollowControl id={c.id} onUnfollow={() => setUnfollowed(true)} />
+        )}
+      </div>
     </div>
   );
 }
@@ -90,10 +98,7 @@ export function FollowingView({ creators }: { creators: FollowCreator[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Following</h1>
-        <p className="t-body mt-2">Creators, tickers, ETFs, and sectors you track.</p>
-      </div>
+      <PageHead title="Following" sub="Creators, tickers, ETFs, and sectors you track." />
 
       <div className="border-b border-border">
         <div className="flex gap-8 overflow-x-auto">
@@ -121,11 +126,13 @@ export function FollowingView({ creators }: { creators: FollowCreator[] }) {
         (creators.length === 0 ? (
           <p className="t-meta">You are not following anyone yet.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
-            {creators.map((c) => (
-              <CreatorRow key={c.id} c={c} />
-            ))}
-          </div>
+          <Band title="Creators you follow" accent="follow" block className="band-flush">
+            <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {creators.map((c) => (
+                <CreatorRow key={c.id} c={c} />
+              ))}
+            </div>
+          </Band>
         ))}
       {tab === "tickers" && <Placeholder label="tickers" />}
       {tab === "etfs" && <Placeholder label="etfs" />}

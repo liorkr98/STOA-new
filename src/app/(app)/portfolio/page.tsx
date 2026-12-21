@@ -6,6 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Trash2, Plus, Briefcase } from "lucide-react";
 import { DensityRoot } from "@/components/layout/density-root";
 import { usePortfolio, type Holding } from "@/lib/portfolio";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 import { DataTable, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
@@ -118,11 +120,7 @@ export default function PortfolioPage() {
 
   return (
     <DensityRoot className="mx-auto w-full max-w-[var(--w-standard)] flex flex-col gap-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="t-headline">Portfolio</h1>
-          <p className="t-body mt-1">Track holdings, cost basis, and live P/L.</p>
-        </div>
+      <PageHead title="Portfolio" sub="Track holdings, cost basis, and live P/L.">
         {rows.length > 0 && (
           <div className="text-right">
             <div className="num text-headline font-semibold">{money(totals.value)}</div>
@@ -135,7 +133,7 @@ export default function PortfolioPage() {
             </div>
           </div>
         )}
-      </div>
+      </PageHead>
 
       <AddHoldingForm onAdd={upsert} />
 
@@ -146,7 +144,9 @@ export default function PortfolioPage() {
           body="Add a position above to start tracking your portfolio."
         />
       ) : (
-        <DataTable columns={columns} data={rows} rowKey={(r) => r.ticker} csvName="portfolio" />
+        <Band title="Your holdings" accent="holdings" block className="band-flush">
+          <DataTable columns={columns} data={rows} rowKey={(r) => r.ticker} csvName="portfolio" />
+        </Band>
       )}
     </DensityRoot>
   );
