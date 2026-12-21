@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { getSessionUserId } from "@/lib/db/auth";
+import { viewerContextTag } from "@/lib/ranking/context";
 import {
   followInstrument,
   importInstrumentFollows,
@@ -30,7 +31,10 @@ export async function toggleInstrumentFollow(
   revalidatePath("/markets");
   revalidatePath("/watchlist");
   const userId = await getSessionUserId();
-  if (userId) updateTag(`today-user:${userId}`);
+  if (userId) {
+    updateTag(`today-user:${userId}`);
+    updateTag(viewerContextTag(userId));
+  }
   return { ok: true };
 }
 
@@ -42,6 +46,11 @@ export async function importLocalFollows(
   if (result.ok && result.imported > 0) {
     revalidatePath("/home");
     revalidatePath("/watchlist");
+    const userId = await getSessionUserId();
+    if (userId) {
+      updateTag(`today-user:${userId}`);
+      updateTag(viewerContextTag(userId));
+    }
   }
   return result;
 }

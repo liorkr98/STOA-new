@@ -1,7 +1,7 @@
 import "server-only";
 
 import { recordRankingImpressions } from "@/lib/db/ranking";
-import { attachSessionCards } from "@/lib/feed/build-publications";
+import { paintSignedInPublications } from "@/lib/feed/build-publications";
 import { loadClipPublicationPool } from "@/lib/feed/clip-pool";
 import {
   EXPLORE,
@@ -46,7 +46,7 @@ async function assembleExplore(
     .map((r) => pubsById.get(r.reportId))
     .filter((p): p is FeedPublication => Boolean(p))
     .map((p) => ({ ...p }));
-  if (userId) pubs = await attachSessionCards(pubs);
+  if (userId) pubs = await paintSignedInPublications(pubs, userId, [...ctx.followedAnalystIds]);
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of pubs) pub.rankReasons = reasonsByReport.get(pub.id);
 

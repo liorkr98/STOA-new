@@ -13,7 +13,7 @@ import { engagedReportIds } from "@/lib/db/history";
 import { emptyViewerContext, loadViewerContext } from "@/lib/ranking/context";
 import { listTickerRows } from "@/lib/db/tickers";
 import { listPendingClipsForReports, listVideoClipCards } from "@/lib/db/video-clips";
-import { followedAnalystIds, subscribedAnalystIds } from "@/lib/db/social";
+import { subscribedAnalystIds } from "@/lib/db/social";
 import { getQuotesBatch } from "@/lib/engine/market";
 import { themeLabel } from "@/lib/tags/taxonomy";
 import { reportIdsWithCards } from "@/lib/db/publication-cards";
@@ -194,7 +194,7 @@ function fitted(candidates: TodayItem[], fit: Fit): TodayItem[] {
  * issue: no faces, the general feed and the general suggestions.
  */
 export async function buildTodayPage(userId: string | null): Promise<TodayPagePayload> {
-  if (!userId) return cachedPage("today-public:signed-out-viewing", 20, () => assembleTodayPage(null));
+  if (!userId) return cachedPage("today-public:v2", 20, () => assembleTodayPage(null));
   return assembleTodayPage(userId);
 }
 
@@ -203,7 +203,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const cycle = getCycleWindow();
   const dateISO = cycle.dateIso;
 
-  const [pool, clips, analysts, coverage, publishedToday, subscribedIds, followedIds, viewer, historyIds] =
+  const [pool, clips, analysts, coverage, publishedToday, subscribedIds, viewer, historyIds] =
     await Promise.all([
       listRecentPublished(120),
       listVideoClipCards(120),
@@ -211,10 +211,10 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
       tickerCoverage(),
       countPublishedBetween(cycle.start, cycle.end),
       userId ? subscribedAnalystIds(userId) : Promise.resolve([] as string[]),
-      userId ? followedAnalystIds(userId) : Promise.resolve([] as string[]),
       userId ? loadViewerContext() : Promise.resolve(emptyViewerContext()),
       userId ? engagedReportIds(userId) : Promise.resolve([] as string[]),
     ]);
+  const followedIds = userId ? [...viewer.followedAnalystIds] : [];
 
   const deskAuthorIds = [...new Set([...subscribedIds, ...followedIds])];
   const poolSymbols = [

@@ -164,4 +164,11 @@ Recommended action (founder decision, one-time):
 - The Redis cache layer added here blunts the impact of the current distance for
   hot reads, but writes and cache misses still pay the full round-trip.
 
-- Recorded choice: _pending founder decision_ (recommendation: `eu-central-1`).
+- Recorded choice: `eu-central-1` (Frankfurt). Founder GO on 2026-12-21.
+- Destination project is not created yet: this Supabase org is at its limit of
+  2 active free projects (`STOA` in Singapore, and `MobileApp-EU` in Frankfurt).
+  Creating `STOA-Frankfurt` needs either a Pro upgrade or freeing that second
+  free slot. Production stays on Singapore until a cutover is approved.
+- Cutover, once the destination exists: apply migrations, copy data, create a
+  Frankfurt Redis, point Vercel functions at `fra1`, then switch env. Do not
+  switch `www.stoamarket.ai` before that checklist is done.

@@ -5,11 +5,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { FeedSurface } from "@/components/feed/feed-surface";
 import { VisitorFeed } from "@/components/feed/visitor-feed";
-import { attachViewerSocial } from "@/lib/feed/build-publications";
 import { postFeedComment } from "@/app/actions/feed";
 import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/db/auth";
-import { loadViewerContext } from "@/lib/ranking/context";
 import { loadFeedPage, recordFeedImpressions } from "@/lib/feed/assemble-feed";
 
 export const metadata: Metadata = { title: "Feed" };
@@ -45,17 +43,10 @@ export default async function FeedPage({
   const { at } = atParams;
   const startSeconds = at && /^\d{1,5}$/.test(atParams.t ?? "") ? Number(atParams.t) : null;
 
-  const [assembled, viewer] = await Promise.all([
-    loadFeedPage({ userId, at }),
-    userId ? loadViewerContext() : Promise.resolve(null),
-  ]);
+  const assembled = await loadFeedPage({ userId, at });
   if (assembled.missingRequested && at) redirect(`/report/${at}`);
 
-  const withSocial = await attachViewerSocial(
-    assembled.publications,
-    userId,
-    viewer ? [...viewer.followedAnalystIds] : undefined,
-  );
+  const withSocial = assembled.publications;
   recordFeedImpressions(sessionId, userId, assembled);
 
   if (withSocial.length === 0) {

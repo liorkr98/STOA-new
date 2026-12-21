@@ -50,11 +50,12 @@ export async function generateMetadata({
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const userId = await getSessionUserId();
-  const [edits, publicReport, sessionReport, comments, clip, pendingRaw] = await Promise.all([
+  const userIdPromise = getSessionUserId();
+  const [userId, edits, publicReport, sessionReport, comments, clip, pendingRaw] = await Promise.all([
+    userIdPromise,
     listReportEdits(id),
     getPublicReport(id),
-    userId ? getReport(id) : Promise.resolve(null),
+    userIdPromise.then((sessionUserId) => (sessionUserId ? getReport(id) : null)),
     listComments(id),
     getLiveClipForReport(id),
     getPendingClipForReport(id),
