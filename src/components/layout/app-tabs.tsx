@@ -14,8 +14,8 @@ const TABS = [
   { key: "markets", href: "/markets", label: "Markets", Icon: LineChart },
 ] as const;
 
-/** With Communities on, its tab takes Explore's place. */
-const COMMUNITIES_TAB = { key: "communities", href: "/communities", label: "Communities", Icon: UsersRound } as const;
+/** With Boardrooms on, their tab takes Explore's place. */
+const COMMUNITIES_TAB = { key: "communities", href: "/boardrooms", label: "Boardrooms", Icon: UsersRound } as const;
 
 function tabsFor(communitiesOn: boolean) {
   return communitiesOn ? TABS.map((t) => (t.key === "explore" ? COMMUNITIES_TAB : t)) : TABS;

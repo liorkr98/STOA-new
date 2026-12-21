@@ -94,9 +94,9 @@ const staged: Report[] = reports.map((r) => ({ ...r, stance: stances[r.id] ?? nu
 export default async function DevProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; pinned?: string; clip?: string; viewer?: string }>;
+  searchParams: Promise<{ state?: string; pinned?: string; clip?: string; viewer?: string; boardroom?: string }>;
 }) {
-  const { state, pinned, clip: clipMode, viewer } = await searchParams;
+  const { state, pinned, clip: clipMode, viewer, boardroom } = await searchParams;
   const count = state === "empty" ? 0 : state === "one" ? 1 : state === "new" ? 2 : staged.length;
   const isNew = count < staged.length;
   // `?clip=processing` takes the lead's clip away and marks it as on the way,
@@ -131,6 +131,17 @@ export default async function DevProfilePage({
         audienceLine={isNew ? "@noa_shalev · 48 followers" : "@helen_cho · 9.4K followers · 214 members"}
         {...ordered}
         analystId="fx-analyst"
+        boardroom={
+          boardroom
+            ? {
+                slug: "helens-boardroom",
+                name: "Helen's Boardroom",
+                memberCount: 1340,
+                liveTitle: boardroom === "live" ? "NVDA earnings night" : null,
+                latest: { title: "Why I'm still long NVDA into the print", body: "Data center guidance is the only number that matters on Wednesday.", at: "2026-12-21T15:00:00Z" },
+              }
+            : null
+        }
         initialFollowing={false}
         isAuthed={false}
         subscribeLabel={isNew ? "Subscribe" : "Subscribe · from $12/mo"}

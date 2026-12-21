@@ -1,5 +1,10 @@
 # Communities: backend spec
 
+> **Communities are now Boardrooms (2026-12-21, migration 0074).** The Discord-style model below
+> (channels, open chat, the unlock ladder) is history kept for the schema it explains. The
+> current model is in "Boardrooms (migration 0074)" at the end of this file. In the schema a
+> Boardroom is still a row in `communities`.
+
 Written 2026-12-15 with the first Communities build (branch `feat/communities-db`).
 Reviewed against live STOA after PR 150 merged. Assumptions held:
 `profiles.followers_count`, `subscriptions.analyst_id` / `subscriber_id` /
@@ -146,3 +151,42 @@ migration replaces `communities_before_insert`: for an admin it skips the follow
 sets `founding`, so every channel and tool is unlocked from day one and the community shows the
 Founding badge. Everyone else is unchanged. The app shows admins the open form straight away
 (`canOpenCommunity(followers, isAdmin)`); until 0073 is applied the database still refuses them.
+
+## Boardrooms (migration 0074)
+
+Decided by Bar on 2026-12-21, after the chat build felt "too Discord-y" for Stoa's users.
+Mockup: the "Boardrooms, rethought" canvas.
+
+**A room, not a server.** One scroll per creator, at `/boardrooms/[slug]`:
+
+- **Only the creator posts** (`kind = 'post'`): words, an optional title, one attachment
+  (stance, ticker, chart, Stoa post or poll), public or **members only**.
+- **Members reply under a post** (`kind = 'reply'`, `parent_id`), with one optional attachment
+  but never a poll. Members never start posts, and there is no creator toggle for it.
+- **Ask**: members ask the creator (`community_questions`) and add "Me too"
+  (`community_question_votes`). The creator answers with a post that carries `question_id`;
+  a trigger marks the question answered. "Asked" is 1 plus the me-toos.
+- **Live nights** (`community_lives`) are the only open chat: started or scheduled by the
+  creator, time-boxed, closed for good when ended (`kind = 'live'`, `live_id`). An ended night
+  stays as a recap in the scroll. One open night per Boardroom.
+- **One subscription.** Subscribing to the creator opens their premium content and the
+  members-only posts, the replies under them and members-only live nights. There is no room
+  price. Anyone else sees a members-only post as its title only (`community_locked_posts`).
+- **Profile and Boardroom stay separate** (some creators won't want one). The profile shows a
+  Boardroom button (coral dot when a public live night is on) and a "From the Boardroom" block.
+- **Gone:** channels, the open chat (inserts of `kind = 'chat'` are refused), the unlock ladder,
+  pins and Best of, visible bots. The Guard bot still checks every reply, live message and
+  question. Opening still needs 100 Stoa followers; admins skip it (0073).
+- Likes (`community_likes`) are quiet: a heart and a count, never a ranking of people.
+- What's new: `community_members.last_seen_at`, `community_new_counts()` and
+  `community_mark_seen()` drive the "N new" pill on `/boardrooms`.
+- Still no aggregate stance. Stances on posts and replies are stored for the index only.
+
+Old `/communities/*` links redirect permanently to `/boardrooms/*` (`next.config.mjs`). The old
+chat rows stay in the table and keep their old read rule; nothing shows them.
+
+**Status:** 0074 is a draft ("DRAFT - DO NOT APPLY"). Krisi applies it after 0073. The app's
+Boardroom pages need it applied before they work on live STOA.
+
+App side: `src/lib/db/boardrooms.ts` (data), `src/app/actions/boardrooms.ts` (actions),
+`src/components/boardrooms/*` (UI), fixtures at `/dev/boardrooms?view=member|owner|visitor|subscriber|post|index`.

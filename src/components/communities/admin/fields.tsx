@@ -61,7 +61,7 @@ export function TagsInput({ value, onChange }: { value: string[]; onChange: (v: 
 
 export function JoinPolicyPicker({ value, onChange }: { value: JoinPolicy; onChange: (v: JoinPolicy) => void }) {
   const options: { v: JoinPolicy; label: string; hint: string }[] = [
-    { v: "anyone", label: "Anyone on Stoa", hint: "Free to join. Your subscriber lounge stays for subscribers." },
+    { v: "anyone", label: "Anyone on Stoa", hint: "Free to join. Members-only posts and live nights stay for your subscribers." },
     { v: "subscribers", label: "Subscribers only", hint: "Only people with an active subscription to you can join." },
   ];
   return (

@@ -118,7 +118,6 @@ const COMMUNITY_COLUMNS =
   "id, owner_id, slug, name, about, tags, founding, join_policy, member_count, created_at, archived_at";
 const MESSAGE_COLUMNS =
   "id, channel_id, community_id, author_id, bot, body, reply_to, attachment, ticker, direction, chart_range, chart_level, publication_id, poll_id, created_at, edited_at, held_at, held_reason, hidden_at, removed_at";
-const CHANNEL_COLUMNS = "id, community_id, kind, name, ticker, enabled, position";
 
 async function currentUserId(supabase: Awaited<ReturnType<typeof createClient>>): Promise<string | null> {
   const {
@@ -158,6 +157,13 @@ export async function getCommunityBySlug(slug: string): Promise<Community | null
   return (data as Community | null) ?? null;
 }
 
+export async function getCommunitiesByIds(ids: string[]): Promise<Community[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("communities").select(COMMUNITY_COLUMNS).in("id", ids).is("archived_at", null);
+  return (data ?? []) as Community[];
+}
+
 export async function getCommunityByOwner(ownerId: string): Promise<Community | null> {
   const supabase = await createClient();
   const { data } = await supabase.from("communities").select(COMMUNITY_COLUMNS).eq("owner_id", ownerId).maybeSingle();
@@ -189,30 +195,6 @@ export async function listOwnRules(communityId: string): Promise<CommunityOwnRul
     .eq("community_id", communityId)
     .order("position");
   return (data ?? []) as CommunityOwnRule[];
-}
-
-export async function listChannels(communityId: string, opts: { includeDisabled?: boolean } = {}): Promise<CommunityChannel[]> {
-  const supabase = await createClient();
-  let q = supabase.from("community_channels").select(CHANNEL_COLUMNS).eq("community_id", communityId);
-  if (!opts.includeDisabled) q = q.eq("enabled", true);
-  const { data } = await q.order("position").order("name");
-  return (data ?? []) as CommunityChannel[];
-}
-
-/** Pinned messages: the only chat a non-member sees. */
-export async function listPinned(communityId: string, limit = 10): Promise<CommunityMessage[]> {
-  const supabase = await createClient();
-  const { data: pins } = await supabase
-    .from("community_pins")
-    .select("message_id")
-    .eq("community_id", communityId)
-    .order("pinned_at", { ascending: false })
-    .limit(limit);
-  const ids = (pins ?? []).map((p) => p.message_id as string);
-  if (ids.length === 0) return [];
-  const { data } = await supabase.from("community_messages").select(MESSAGE_COLUMNS).in("id", ids);
-  const byId = new Map((data ?? []).map((m) => [m.id as string, m as CommunityMessage]));
-  return ids.map((id) => byId.get(id)).filter((m): m is CommunityMessage => Boolean(m));
 }
 
 // ---------------------------------------------------------------------------
@@ -334,100 +316,9 @@ export async function saveOwnRules(
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
-/** Adds a channel. The database refuses a kind the community has not unlocked. */
-export async function addChannel(
-  communityId: string,
-  input: { kind: ChannelKind; name: string; ticker?: string | null; position?: number },
-): Promise<{ channel: CommunityChannel | null; error?: string }> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("community_channels")
-    .insert({
-      community_id: communityId,
-      kind: input.kind,
-      name: input.name,
-      ticker: input.kind === "ticker" ? (input.ticker ?? "").toUpperCase() : null,
-      position: input.position ?? 0,
-    })
-    .select(CHANNEL_COLUMNS)
-    .single();
-  if (error) return { channel: null, error: error.message };
-  return { channel: data as CommunityChannel };
-}
-
-export async function updateChannel(
-  channelId: string,
-  patch: Partial<Pick<CommunityChannel, "name" | "enabled" | "position">>,
-): Promise<{ ok: boolean; error?: string }> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("community_channels").update(patch).eq("id", channelId);
-  return error ? { ok: false, error: error.message } : { ok: true };
-}
-
 // ---------------------------------------------------------------------------
-// Chat
+// Reports
 // ---------------------------------------------------------------------------
-
-/** Newest first. Pass `before` (a created_at) to page back. */
-export async function listMessages(
-  channelId: string,
-  opts: { before?: string; limit?: number } = {},
-): Promise<CommunityMessage[]> {
-  const supabase = await createClient();
-  let q = supabase.from("community_messages").select(MESSAGE_COLUMNS).eq("channel_id", channelId);
-  if (opts.before) q = q.lt("created_at", opts.before);
-  const { data } = await q.order("created_at", { ascending: false }).limit(opts.limit ?? 50);
-  return (data ?? []) as CommunityMessage[];
-}
-
-function attachmentColumns(a: MessageAttachment | null | undefined): Record<string, unknown> {
-  if (!a) return {};
-  switch (a.kind) {
-    case "stance":
-      return { attachment: "stance", ticker: a.ticker.toUpperCase(), direction: a.direction };
-    case "ticker":
-      return { attachment: "ticker", ticker: a.ticker.toUpperCase() };
-    case "chart":
-      return { attachment: "chart", ticker: a.ticker.toUpperCase(), chart_range: a.range, chart_level: a.level ?? null };
-    case "post":
-      return { attachment: "post", publication_id: a.publicationId };
-    case "poll":
-      return { attachment: "poll", poll_id: a.pollId };
-  }
-}
-
-export async function postMessage(input: {
-  communityId: string;
-  channelId: string;
-  body: string;
-  replyTo?: string | null;
-  attach?: MessageAttachment | null;
-}): Promise<{ message: CommunityMessage | null; error?: string }> {
-  const supabase = await createClient();
-  const userId = await currentUserId(supabase);
-  if (!userId) return { message: null, error: "signed_out" };
-  const { data, error } = await supabase
-    .from("community_messages")
-    .insert({
-      community_id: input.communityId,
-      channel_id: input.channelId,
-      author_id: userId,
-      body: input.body.trim(),
-      reply_to: input.replyTo ?? null,
-      ...attachmentColumns(input.attach),
-    })
-    .select(MESSAGE_COLUMNS)
-    .single();
-  if (error) return { message: null, error: error.message };
-  return { message: data as CommunityMessage };
-}
-
-/** Only the text can change; the attachment and its stance stay as posted. */
-export async function editMessage(messageId: string, body: string): Promise<{ ok: boolean; error?: string }> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("community_messages").update({ body: body.trim() }).eq("id", messageId);
-  return error ? { ok: false, error: error.message } : { ok: true };
-}
 
 export async function reportMessage(input: {
   messageId: string;
@@ -446,29 +337,6 @@ export async function reportMessage(input: {
     reason: input.reason ?? null,
   });
   return error ? { ok: false, error: error.message } : { ok: true };
-}
-
-export async function listBestOf(communityId: string, limit = 50): Promise<(CommunityMessage & { topic: string | null })[]> {
-  const supabase = await createClient();
-  const { data: saved } = await supabase
-    .from("community_best_of")
-    .select("message_id, topic")
-    .eq("community_id", communityId)
-    .order("saved_at", { ascending: false })
-    .limit(limit);
-  const rows = saved ?? [];
-  if (rows.length === 0) return [];
-  const { data } = await supabase
-    .from("community_messages")
-    .select(MESSAGE_COLUMNS)
-    .in("id", rows.map((r) => r.message_id as string));
-  const byId = new Map((data ?? []).map((m) => [m.id as string, m as CommunityMessage]));
-  return rows
-    .map((r) => {
-      const m = byId.get(r.message_id as string);
-      return m ? { ...m, topic: (r.topic as string | null) ?? null } : null;
-    })
-    .filter((m): m is CommunityMessage & { topic: string | null } => m !== null);
 }
 
 // ---------------------------------------------------------------------------
@@ -523,14 +391,6 @@ export function setMemberRole(communityId: string, userId: string, role: "mod" |
   return rpc("community_set_role", { p_community: communityId, p_user: userId, p_role: role });
 }
 
-export function pinMessage(messageId: string, on: boolean) {
-  return rpc("community_pin", { p_message: messageId, p_on: on });
-}
-
-export function saveToBestOf(messageId: string, on: boolean, topic?: string | null) {
-  return rpc("community_save_best_of", { p_message: messageId, p_topic: topic ?? null, p_on: on });
-}
-
 // ---------------------------------------------------------------------------
 // For the reader
 // ---------------------------------------------------------------------------
@@ -570,21 +430,9 @@ export async function listStaff(communityId: string): Promise<{ user_id: string;
   return (data ?? []) as { user_id: string; role: CommunityRole }[];
 }
 
-export async function getChannel(channelId: string): Promise<CommunityChannel | null> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("community_channels").select(CHANNEL_COLUMNS).eq("id", channelId).maybeSingle();
-  return (data as CommunityChannel | null) ?? null;
-}
-
 export async function getMessagesByIds(ids: string[]): Promise<CommunityMessage[]> {
   if (ids.length === 0) return [];
   const supabase = await createClient();
   const { data } = await supabase.from("community_messages").select(MESSAGE_COLUMNS).in("id", ids);
   return (data ?? []) as CommunityMessage[];
-}
-
-export async function listPinnedIds(communityId: string): Promise<string[]> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("community_pins").select("message_id").eq("community_id", communityId);
-  return (data ?? []).map((p) => p.message_id as string);
 }

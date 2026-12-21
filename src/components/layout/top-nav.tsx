@@ -24,8 +24,8 @@ const ITEMS: NavItem[] = [
   { key: "markets", href: "/markets", label: "Markets" },
 ];
 
-/** With Communities on, it takes Explore's place in the nav. */
-const COMMUNITIES_ITEM: NavItem = { key: "communities", href: "/communities", label: "Communities" };
+/** With Boardrooms on, they take Explore's place in the nav. */
+const COMMUNITIES_ITEM: NavItem = { key: "communities", href: "/boardrooms", label: "Boardrooms" };
 
 function itemActive(pathname: string, item: NavItem) {
   return pathname.startsWith(item.href);

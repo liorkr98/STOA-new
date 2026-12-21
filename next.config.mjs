@@ -35,6 +35,9 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/discover", destination: "/feed", permanent: true },
+      // Communities became Boardrooms (migration 0074): old links keep working.
+      { source: "/communities", destination: "/boardrooms", permanent: true },
+      { source: "/communities/:path*", destination: "/boardrooms/:path*", permanent: true },
       // Grading is retired: its explainer and the private track record are gone.
       { source: "/scoring", destination: "/", permanent: true },
       { source: "/how-it-works", destination: "/", permanent: true },

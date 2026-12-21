@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Message } from "@/components/communities/room/message";
+import { Attachment } from "@/components/boardrooms/attachment";
 import { moderateAction, muteAction, removeMemberAction, setRoleAction } from "@/app/actions/community-admin";
 import type { ChatAuthor } from "@/lib/communities/chat";
 import type { CommunityMember, CommunityMessage, CommunityRole } from "@/lib/db/communities";
@@ -38,6 +38,28 @@ function useAct() {
   return { pending, act, error };
 }
 
+/** One held or reported message, shown in full so a moderator can judge it. */
+function QueuedMessage({ message: m, author, role }: { message: CommunityMessage; author: ChatAuthor | null; role: CommunityRole | null }) {
+  const name = author?.name ?? "Member";
+  return (
+    <div className="mt-3 flex gap-3">
+      <Avatar src={author?.avatarUrl} name={name} size={32} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 text-ticker">
+          <span className="font-semibold">{name}</span>
+          {role === "owner" && <span className="font-semibold text-coral">Creator</span>}
+          {role === "mod" && <span className="text-text-mute">Moderator</span>}
+          <time dateTime={m.created_at} className="text-text-mute" suppressHydrationWarning>
+            {new Date(m.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+          </time>
+        </p>
+        {m.body && <p className="mt-0.5 whitespace-pre-line break-words text-body">{m.body}</p>}
+        <Attachment message={{ ...m, attachment: m.attachment ?? null }} />
+      </div>
+    </div>
+  );
+}
+
 /** Messages the Guard bot held and messages members reported, oldest first. */
 export function ReviewQueue({
   slug,
@@ -63,14 +85,7 @@ export function ReviewQueue({
             ))}
             {m.held_reason && <Chip>{HELD_REASON[m.held_reason] ?? "Held by the Guard bot"}</Chip>}
           </div>
-          <ol className="mt-1">
-            <Message
-              message={{ ...m, hidden_at: null }}
-              author={m.author_id ? authors[m.author_id] ?? null : null}
-              role={m.author_id ? staff[m.author_id] ?? null : null}
-              mine={false}
-            />
-          </ol>
+          <QueuedMessage message={m} author={m.author_id ? (authors[m.author_id] ?? null) : null} role={m.author_id ? (staff[m.author_id] ?? null) : null} />
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => act(() => moderateAction(slug, m.id, "keep"))}>
               Keep

@@ -92,9 +92,14 @@ Stoa is organized around five surfaces.
   and everything they have published; the work is the case for subscribing), plus one private area that covers both the
   investor sections (library, subscriptions, following) and the creator sections (publications,
   insights, audience, earnings, storefront).
+- **Boardrooms** (behind `FEATURE_COMMUNITIES`, in Explore's nav place while on): one per
+  creator, kept separate from the profile: only the creator posts; members reply under posts,
+  ask questions and talk on time-boxed live nights. The creator's one subscription opens the
+  members-only parts. See `docs/backend/communities.md`, "Boardrooms (migration 0074)".
 
 Routes: Feed is `/feed`, Today is `/home` (there is no `/today`), Explore is `/explore`,
-Markets is `/markets`, Compose is `/studio/compose`, the public profile is `/analyst/[handle]`.
+Markets is `/markets`, Compose is `/studio/compose`, the public profile is `/analyst/[handle]`,
+Boardrooms is `/boardrooms` (old `/communities` links redirect there).
 
 There is no Discover. It was the Feed's old route and old name, and both are gone: `/discover`
 permanently redirects to `/feed`. The text mosaic and the video/text layout toggle that lived
