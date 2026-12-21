@@ -38,7 +38,7 @@ export const PLACEHOLDER_SECTIONS: Record<string, string[]> = {
     "Creator Eligibility",
     "Content Standards & Fact-Checking",
     "Pricing & Payouts (PayPal)",
-    "Track Record & Immutability",
+    "Stance, Edits & Archiving",
     "Tax & Regulatory Responsibilities",
     "Termination",
     "Contact",
