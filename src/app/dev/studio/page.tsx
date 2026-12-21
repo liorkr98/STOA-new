@@ -21,7 +21,7 @@ function row(over: Partial<Publication> & Pick<Publication, "id" | "state" | "ti
     badge: "THESIS",
     duration: "",
     videoStatus: null,
-    dateLabel: "SEP 6, 2026",
+    dateLabel: "Sep 6",
     views: "0",
     plays: over.duration ? "0" : null,
     pinned: false,
@@ -32,7 +32,7 @@ function row(over: Partial<Publication> & Pick<Publication, "id" | "state" | "ti
 }
 
 const PUBS: Publication[] = [
-  row({ id: "fx-draft", state: "draft", title: "A draft nobody has seen yet", stateLine: "DRAFT · EDITED 2H AGO" }),
+  row({ id: "fx-draft", state: "draft", title: "A draft nobody has seen yet", stateLine: "Draft · edited 2h ago" }),
   row({
     id: "fx-stance",
     state: "published",

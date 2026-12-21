@@ -8,7 +8,8 @@ import { buttonClass } from "@/components/ui/button";
 import { TopUpButton } from "@/components/wallet/top-up-button";
 import { ConvertCreditsButton } from "@/components/wallet/convert-credits-button";
 import type { TxnType } from "@/lib/types";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Wallet" };
 
@@ -21,14 +22,6 @@ const txnLabel: Record<TxnType, string> = {
   ai_spend: "AI usage",
   conversion: "Credits purchase",
 };
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-body font-semibold text-text">
-      {children}
-    </div>
-  );
-}
 
 export default async function WalletPage() {
   const profile = await getSessionProfile();
@@ -43,21 +36,17 @@ export default async function WalletPage() {
 
   return (
     <div className="mx-auto flex max-w-[var(--w-reading)] flex-col gap-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-headline font-semibold tracking-tight">Wallet</h1>
-          <p className="t-body mt-2">Credits and spending.</p>
-        </div>
+      <PageHead title="Wallet" sub="Credits and spending.">
         <TopUpButton />
-      </div>
+      </PageHead>
 
       {/* Metric strip */}
       <div className="grid grid-cols-2 gap-2.5 md:gap-3.5">
-        <div className="rounded-panel bg-surface-2 px-5 py-4">
+        <div className="rounded-inner bg-surface-2 px-5 py-4">
           <div className="num text-ticker text-text-mute">Balance</div>
           <div className="mt-2.5 text-headline font-semibold tracking-tight">{usd(balance, { cents: true })}</div>
         </div>
-        <div className="rounded-panel bg-surface-2 px-5 py-4">
+        <div className="rounded-inner bg-surface-2 px-5 py-4">
           <div className="num text-ticker text-text-mute">AI credits</div>
           <div className="mt-2.5 text-headline font-semibold tracking-tight">{wallet?.ai_credits ?? 0}</div>
         </div>
@@ -67,10 +56,9 @@ export default async function WalletPage() {
       <ConvertCreditsButton balance={balance} />
 
       {/* Payment method */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Payment method</SectionLabel>
-        <Card className="flex items-center gap-4 p-5">
-          <span className="num flex h-10 w-10 flex-none items-center justify-center rounded-inner bg-surface-2 text-body font-medium">
+      <Band title="Payment method" accent="Payment" block className="band-flush">
+        <div className="mt-2 flex items-center gap-4 rounded-inner bg-surface-2 p-5">
+          <span className="num flex h-10 w-10 flex-none items-center justify-center rounded-inner bg-surface text-body font-medium">
             PP
           </span>
           <div className="flex-1">
@@ -80,12 +68,11 @@ export default async function WalletPage() {
           <button type="button" className={buttonClass("ghost", "sm")} disabled>
             Connect
           </button>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
       {/* Activity */}
-      <section className="flex flex-col gap-1">
-        <SectionLabel>Activity</SectionLabel>
+      <Band title="Activity" accent="Activity" block className="band-flush">
         {txns.length === 0 ? (
           <p className="t-meta mt-3">No activity yet.</p>
         ) : (
@@ -126,7 +113,7 @@ export default async function WalletPage() {
             })}
           </>
         )}
-      </section>
+      </Band>
     </div>
   );
 }

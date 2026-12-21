@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Banknote } from "lucide-react";
 import { getSessionProfile } from "@/lib/db/auth";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Earnings" };
 
@@ -12,8 +13,7 @@ export default async function EarningsPage() {
 
   return (
     <div className="mx-auto max-w-[var(--w-reading)]">
-      <h1 className="font-display text-headline font-semibold tracking-tight">Earnings</h1>
-      <p className="t-body mt-2">Payouts are not live yet.</p>
+      <PageHead title="Earnings" sub="Payouts are not live yet." />
       <div className="mt-8">
         <EmptyState
           icon={<Banknote size={32} />}

@@ -13,7 +13,9 @@ import { DeleteDialog, DeleteDraftDialog } from "@/components/studio/delete-dial
 import { EditedFlag } from "@/components/report/edited-flag";
 import { restorePublication } from "@/app/actions/reports";
 import { toast } from "sonner";
-import { ThemeChip, TickerChip } from "@/components/ui/chip";
+import { ThemeChip, TickerChip, coralPill } from "@/components/ui/chip";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 import { buttonClass } from "@/components/ui/button";
 import { labelCase } from "@/lib/design/label";
 
@@ -137,15 +139,11 @@ export function PublicationsView({ pubs }: { pubs: Publication[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-headline font-semibold tracking-tight">Publications</h1>
-          <p className="t-body mt-2">Everything you&apos;ve made, and everything still open.</p>
-        </div>
+      <PageHead title="Publications" sub="Everything you&apos;ve made, and everything still open.">
         <Link href="/studio/compose" className={buttonClass("ink", "md")}>
           New publication
         </Link>
-      </div>
+      </PageHead>
 
       <div className="flex gap-2 overflow-x-auto">
         {CHIPS.map((c) => (
@@ -168,16 +166,16 @@ export function PublicationsView({ pubs }: { pubs: Publication[] }) {
       {shown.length === 0 ? (
         <p className="t-meta">Nothing here yet.</p>
       ) : (
-        <div className="flex flex-col gap-3 md:gap-0">
+        <Band title="Your publications" accent="publications" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-3">
           {shown.map((p) => {
             const draft = p.state === "draft" || p.state === "scheduled";
             return (
               <div
                 key={p.id}
                 className={cn(
-                  "group flex gap-4 rounded-panel p-5 md:rounded-none md:border-b md:border-border md:p-0 md:py-5",
-                  "border border-border md:border-0",
-                  draft && "opacity-70",
+                  "group flex gap-4 rounded-inner bg-surface-2 p-5",
+                  draft && "[&>*]:opacity-70",
                 )}
               >
                 <Thumb duration={p.duration} videoStatus={p.videoStatus} />
@@ -195,7 +193,7 @@ export function PublicationsView({ pubs }: { pubs: Publication[] }) {
                       </span>
                     )}
                     {p.pinned && (
-                      <span className="num text-ticker text-text">· PINNED TO PROFILE</span>
+                      <span className="num text-ticker text-text">· Pinned to profile</span>
                     )}
                   </div>
                   <h3
@@ -247,9 +245,12 @@ export function PublicationsView({ pubs }: { pubs: Publication[] }) {
                   </div>
                 </div>
 
-                <div className="hidden shrink-0 flex-col items-end gap-1 md:flex">
-                  <div className="num text-right text-ticker text-text-mute">{p.dateLabel}</div>
-                  <div className="num mt-1 flex flex-col items-end gap-0.5 text-ticker">
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <Link href={draft ? p.editHref : p.href} className={coralPill}>
+                    {draft ? "Continue" : "View"}
+                  </Link>
+                  <div className="num mt-1 hidden text-right text-ticker text-text-mute md:block">{p.dateLabel}</div>
+                  <div className="num mt-1 hidden flex-col items-end gap-0.5 text-ticker md:flex">
                     {p.plays != null ? (
                       <span className="text-text-mute">
                         {p.plays} <span className="text-text-mute">plays</span>
@@ -265,6 +266,7 @@ export function PublicationsView({ pubs }: { pubs: Publication[] }) {
             );
           })}
         </div>
+        </Band>
       )}
     </div>
   );

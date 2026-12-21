@@ -9,20 +9,13 @@ import { subscriberCount } from "@/lib/db/social";
 import { compact } from "@/lib/format";
 import { CopyButton } from "@/components/ui/copy-button";
 import { SubscriberTable, type SubscriberRowVM } from "@/components/studio/subscriber-table";
-import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Audience" };
 
 function initialsOf(name: string) {
   return name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-body font-semibold text-text">
-      {children}
-    </div>
-  );
 }
 
 export default async function StudioAudiencePage() {
@@ -59,43 +52,38 @@ export default async function StudioAudiencePage() {
 
   return (
     <div className="mx-auto w-full max-w-[var(--w-wide)] flex flex-col gap-10">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Audience</h1>
-        <p className="t-body mt-2">Who&apos;s reading, and who&apos;s paying.</p>
-      </div>
+      <PageHead title="Audience" sub="Who&apos;s reading, and who&apos;s paying." />
 
       {/* Metric strip */}
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3.5">
         {metrics.map((m) => (
-          <div key={m.label} className="rounded-panel bg-surface-2 px-5 py-4">
+          <div key={m.label} className="rounded-inner bg-surface-2 px-5 py-4">
             <div className="num text-ticker text-text-mute">{m.label}</div>
             <div className="mt-2.5 text-headline font-semibold tracking-tight">{m.value}</div>
           </div>
         ))}
       </div>
 
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Referral link</SectionLabel>
-        <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
+      <Band title="Referral link" accent="Referral" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-3 rounded-inner bg-surface-2 p-5 sm:flex-row sm:items-center">
           <code className="num min-w-0 flex-1 overflow-x-auto rounded-inner border border-border bg-bg px-3 py-2 text-body">
             {referralLink}
           </code>
           <CopyButton value={referralLink} label="Copy" />
-        </Card>
-        <p className="num text-ticker text-text-mute">
+        </div>
+        <p className="num mt-3 text-ticker text-text-mute">
           Signups attributed to you are counted above.
         </p>
-      </section>
+      </Band>
 
       {/* Subscribers */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Subscribers</SectionLabel>
+      <Band title="Subscribers" accent="Subscribers" block className="band-flush">
         {rows.length === 0 ? (
           <p className="t-meta">No subscribers yet.</p>
         ) : (
           <SubscriberTable rows={rows} />
         )}
-      </section>
+      </Band>
     </div>
   );
 }

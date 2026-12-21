@@ -4,6 +4,7 @@ import { getSessionProfile } from "@/lib/db/auth";
 import { listByAuthor } from "@/lib/db/reports";
 import { listPlansForCreator } from "@/lib/db/plans";
 import { BrandingStudio } from "@/components/profile/branding-studio";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Storefront" };
 
@@ -18,10 +19,7 @@ export default async function StudioStorefrontPage() {
 
   return (
     <div className="mx-auto flex max-w-[var(--w-wide)] flex-col gap-6">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Storefront</h1>
-        <p className="t-body mt-2">What leads your public profile, how it looks, and what it costs.</p>
-      </div>
+      <PageHead title="Storefront" sub="What leads your public profile, how it looks, and what it costs." />
       <BrandingStudio
         profile={profile}
         publishedReports={reports}
