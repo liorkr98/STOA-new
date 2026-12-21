@@ -23,9 +23,11 @@ export async function toggleFollow(analystId: string) {
     .maybeSingle();
 
   if (existing) {
-    await supabase.from("follows").delete().eq("follower_id", userId).eq("analyst_id", analystId);
+    const { error } = await supabase.from("follows").delete().eq("follower_id", userId).eq("analyst_id", analystId);
+    if (error) throw new Error(error.message);
   } else {
-    await supabase.from("follows").insert({ follower_id: userId, analyst_id: analystId });
+    const { error } = await supabase.from("follows").insert({ follower_id: userId, analyst_id: analystId });
+    if (error) throw new Error(error.message);
     try {
       await supabase.rpc("notify_follow", { p_analyst_id: analystId });
     } catch {
