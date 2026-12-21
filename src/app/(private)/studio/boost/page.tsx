@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Megaphone } from "lucide-react";
 import { getSessionProfile } from "@/lib/db/auth";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Boost" };
 
@@ -12,8 +13,7 @@ export default async function BoostPage() {
 
   return (
     <div className="mx-auto max-w-[var(--w-reading)]">
-      <h1 className="font-display text-headline font-semibold tracking-tight">Boost</h1>
-      <p className="t-body mt-2">Paid placement is not live yet.</p>
+      <PageHead title="Boost" sub="Paid placement is not live yet." />
       <div className="mt-8">
         <EmptyState
           icon={<Megaphone size={32} />}

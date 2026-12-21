@@ -6,6 +6,7 @@ import { submitContactMessage } from "@/app/actions/contact";
 import { parseContactTopic } from "@/lib/db/contact";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -55,11 +56,10 @@ export default async function ContactPage({
 
   return (
     <div className="gutter-x mx-auto max-w-[var(--w-reading)] py-16">
-      <h1 className="t-headline">Contact us</h1>
-      <p className="t-body mt-2 text-text-mute">
-        Questions about Stoa, your account, analyst applications, or accessibility? Send us a note
-        and we will get back to you.
-      </p>
+      <PageHead
+        title="Contact us"
+        sub="Questions about Stoa, your account, analyst applications, or accessibility? Send us a note and we will get back to you."
+      />
 
       <form action={submitContactMessage} className="mt-8 flex flex-col gap-5">
         <div className="absolute left-[-9999px] h-px w-px overflow-hidden" aria-hidden>
