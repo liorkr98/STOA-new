@@ -146,7 +146,9 @@ function SectorCard({
       <Link
         href={sectorHref(sector.name)}
         className="markets-glance-head focus-ring"
-        onMouseEnter={onSector}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") onSector();
+        }}
         onFocus={onSector}
       >
         <span className="text-body font-semibold text-text">{sector.name}</span>
@@ -175,7 +177,9 @@ function SectorCard({
                   background: tint(l.changePercent, view.scale),
                 }}
                 aria-label={`${l.company}${l.changePercent == null ? "" : `, ${signed(l.changePercent)} ${view.words}`}`}
-                onMouseEnter={() => onStock(l.symbol)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") onStock(l.symbol);
+                }}
                 onFocus={() => onStock(l.symbol)}
               >
                 {share >= 0.24 && <span className="markets-glance-ticker">{l.symbol}</span>}

@@ -43,6 +43,7 @@ function seriesFor(etf: StoaEtf, range: EtfRange): StoaEtfPoint[] {
 export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
   const series = seriesFor(etf, range);
   const rangeLabel = ETF_RANGES.find((r) => r.key === range)!.label;
+  const chartBase = range === "today" ? etf.previousClose : (series[0]?.value ?? etf.level);
   const updated = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
@@ -102,11 +103,15 @@ export function StoaEtfPage({ etf, range }: { etf: StoaEtf; range: EtfRange }) {
         <div className="mt-5">
           {series.length >= 2 ? (
             <>
-              <EtfLine points={series} label={`The Stoa ETF, ${rangeLabel.toLowerCase()}`} height={260} />
-              <div className="t-meta mt-2 flex justify-between">
-                <span>{timeLabel(series[0]!.time, range !== "today")}</span>
-                <span>{timeLabel(series[series.length - 1]!.time, range !== "today")}</span>
-              </div>
+              <EtfLine
+                points={series}
+                label={`The Stoa ETF, ${rangeLabel.toLowerCase()}`}
+                base={chartBase}
+                baseLabel={range === "today" ? "Yesterday's close" : "Start"}
+                intraday={range === "today"}
+                height={280}
+              />
+              <RangeFacts series={series} base={chartBase} range={range} />
             </>
           ) : (
             <p className="t-meta py-16 text-center">The chart fills once the market has traded in this range.</p>
@@ -302,5 +307,39 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dt className="t-meta">{label}</dt>
       <dd className="t-title mt-1 text-text">{value}</dd>
     </div>
+  );
+}
+
+function RangeFacts({ series, base, range }: { series: StoaEtfPoint[]; base: number; range: EtfRange }) {
+  const values = series.map((p) => p.value);
+  const last = values[values.length - 1]!;
+  const change = ((last - base) / base) * 100;
+  const hi = Math.max(...values);
+  const lo = Math.min(...values);
+  const at = (v: number) => timeLabel(series[values.indexOf(v)]!.time, range !== "today");
+  const words = range === "today" ? "today" : range === "month" ? "this month" : "since start";
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-border pt-4 md:grid-cols-4">
+      <div>
+        <dt className="t-meta">{range === "today" ? "Yesterday's close" : "Start of range"}</dt>
+        <dd className="num mt-0.5 text-body font-semibold tabular-nums text-text">{levelLabel(base)}</dd>
+      </div>
+      <div>
+        <dt className="t-meta">High</dt>
+        <dd className="num mt-0.5 text-body tabular-nums text-text">
+          <span className="font-semibold">{levelLabel(hi)}</span> <span className="t-meta">{at(hi)}</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="t-meta">Low</dt>
+        <dd className="num mt-0.5 text-body tabular-nums text-text">
+          <span className="font-semibold">{levelLabel(lo)}</span> <span className="t-meta">{at(lo)}</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="t-meta">Change {words}</dt>
+        <dd className={cn("num mt-0.5 text-body font-semibold tabular-nums", moveClass(change))}>{movePct(change)}</dd>
+      </div>
+    </dl>
   );
 }

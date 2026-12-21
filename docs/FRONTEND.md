@@ -2083,6 +2083,10 @@ is a scroll and cancels it; once holding, the page does not scroll. Native touch
 (non-passive) carry it, since a pointer cancel can arrive mid-gesture. The bubbles grow in once
 and hold still under reduced motion. Layout maths (`bubbleCenters`, `nearestBubble`,
 `src/lib/markets/hold-pick.ts`) are tested. A mouse keeps the hover panel.
+iPhone fix (Bar, 2026-12-21: the hold did nothing in an iPhone browser): the card and everything in
+it turn off the long-press callout, text selection and tap highlight, which iOS otherwise takes
+for its own link preview and selection loupe; and the hover panel listens to `pointerenter` from a
+mouse only, so iOS's first-tap hover never swallows a tap.
 
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
@@ -2114,6 +2118,13 @@ A showcase index built from creators' stances (the one exception to "never aggre
   is built, and the "for illustration only" note. "Shaped it most" (Bar, 2026-12-20) orders up to
   six creators by the share of the basket's weight their stances carry (`creatorShares` in
   `method.ts`); the share only orders them and is never shown as a figure.
+- **The chart** (`<EtfLine>`, `etf-line.tsx`, client; Bar, 2026-12-21, "too empty"): shaded area
+  under the line, a level scale on the right with light gridlines, dates along the bottom, the
+  reference level as a dashed rule (yesterday's close for Today, the first point otherwise), the
+  range's high and low marked, dotted lines on monthly rebalance days, and a crosshair that reads
+  out the date, level and move against the reference (mouse or finger, `touch-action: pan-y`).
+  Under it a row: reference level, high and low with when, change over the range. Colour stays the
+  price move only; nothing on the chart is coral.
 
 Rules: green and red are the price move only; a creator's stance beside a ticker is ink with ▲ / ▼.
 No per-stock creator count, long/short split or tally anywhere. No buy or trade control. Data:

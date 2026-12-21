@@ -2273,9 +2273,16 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-.markets-glance-card {
+/* No link preview, text loupe or tap flash while a finger holds a card (iPhone Safari
+ * otherwise takes the long press for itself and cancels the hold). */
+.markets-glance-card,
+.markets-glance-card * {
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.markets-glance-card {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
@@ -2293,6 +2300,57 @@ body {
   padding: var(--space-3) var(--space-4) var(--space-2);
 }
 /* Press and hold on a phone: the sector's companies as bubbles above the finger. */
+/* Stoa ETF chart: labels sit in HTML over the stretched SVG so text never warps. */
+.etf-chart {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.etf-chart-y {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.etf-chart-base {
+  position: absolute;
+  left: 0;
+  transform: translateY(-100%);
+  padding: 0 var(--space-1) 2px 0;
+  background: linear-gradient(90deg, var(--surface) 70%, transparent);
+  white-space: nowrap;
+}
+.etf-chart-dot,
+.etf-chart-mark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px var(--surface);
+  pointer-events: none;
+}
+.etf-chart-mark {
+  background: var(--text);
+}
+.etf-chart-mark-label {
+  position: absolute;
+  white-space: nowrap;
+  color: var(--text);
+  pointer-events: none;
+}
+.etf-chart-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-width: 9rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+
 .markets-hold {
   position: fixed;
   inset: 0;
