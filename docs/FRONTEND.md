@@ -936,9 +936,10 @@ widening of the one-coral-per-view rule for Today's blocks.
    ticker, day change, the analyst whose take is in the basket and a coral `See their take` pill.
    Prices and a basket only, never a tally of stances (the named exception in CLAUDE.md).
 2. **Posts**: one masonry of up to 48 publications (the reader's fitted ones first when signed in,
-   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip with a 4:5, 1:1
-   or 3:4 picture, the ticker and stance on the picture, the duration and a play mark), **headline**
-   (a thesis with a clip: a 16:10 picture and the headline as a title, some taking two columns),
+   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip whose picture shape
+   cycles through seven, from 2:3 to 4:3, by its place in the feed, so no two neighbours line up
+   in a row (Bar, 2026-12-21), the ticker and stance on the picture, the duration and a play mark), **headline**
+   (a thesis with a clip: a 16:10, 4:3 or 16:9 picture and the headline as a title, some taking two columns),
    **text** (no clip: the headline, the deck and the stance; a free thesis shows its opening
    paragraph instead of the deck, six lines at most, and says `Thesis · 11 min read`), and
    **locked** (paid or members-only work the reader has not joined: the headline only, three
@@ -950,8 +951,8 @@ widening of the one-coral-per-view rule for Today's blocks.
    across and down, is 18px: cards go to the shortest column, a short column pulls a card that
    fits from a little further on, and what is left at the bottom is shared out inside the cards
    above (a taller picture, or a little space in a text card). Before the browser measures, the
-   server draws plain CSS columns. Each card rises in with the scroll (`.today-reveal`, MOTION.md
-   law 11). The feed ends with "You're all caught up".
+   server draws plain CSS columns. Each card rises, sharpens and fades in with the scroll (`.today-reveal`,
+   MOTION.md law 11). The feed ends with "You're all caught up".
 3. **Suggestion blocks**, each after a set number of posts: Analysts worth following (after 6),
    Sectors with something new today (14), Who is posting today (20, signed in), What everyone is
    watching (26), The names everyone is covering (34), What is moving the market (42); a block
