@@ -13,6 +13,7 @@ import { durationLabel, sinceLabel } from "@/lib/today/format";
 import { labelCase } from "@/lib/design/label";
 import { cn } from "@/lib/design/cn";
 import { price as priceLabel } from "@/lib/format";
+import { openOnPlainClick, useTodayWatch } from "@/components/today/today-watch";
 import type { NewsItem } from "@/lib/market/types";
 import type { TodayCreatorRow, TodayItem, TodaySectorTile, TodayTickerRow } from "@/lib/today/types";
 
@@ -198,6 +199,7 @@ export function SectorsBlock({
 
 /** Clips picking up fast right now. */
 export function TrendingBlock({ items }: { items: TodayItem[] }) {
+  const open = useTodayWatch();
   if (items.length < MIN_TILES) return null;
   return (
     <TodayBlock
@@ -214,6 +216,7 @@ export function TrendingBlock({ items }: { items: TodayItem[] }) {
           <li key={it.reportId} className="min-w-0">
             <Link
               href={`/report/${it.reportId}`}
+              onClick={openOnPlainClick(open, it.reportId)}
               className="focus-ring group relative block aspect-[4/5] overflow-hidden rounded-inner bg-surface-2"
             >
               <ClipThumb src={it.thumb?.thumbnailUrl ?? null} seed={it.author.id} />

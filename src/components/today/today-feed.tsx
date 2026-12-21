@@ -1,13 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { Check, X } from "lucide-react";
 import { FeedCard, feedCardKind } from "@/components/today/feed-card";
 import { CreatorsBlock, MIN_TILES, SectorsBlock, TickersBlock, TrendingBlock } from "@/components/today/today-blocks";
 import { buttonClass } from "@/components/ui/button";
 import { layoutMasonry, type MasonryInput } from "@/lib/today/masonry";
 import { cn } from "@/lib/design/cn";
+import { TodayWatch, TodayWatchProvider } from "@/components/today/today-watch";
+import { loadTodayWatch } from "@/app/actions/today";
+import { postFeedComment } from "@/app/actions/feed";
+import type { FeedPublication } from "@/lib/feed/types";
 import type { TodayBlocks, TodayItem } from "@/lib/today/types";
+
+/** The most clips a tap queues: the one tapped and what follows it in the feed. */
+const WATCH_QUEUE = 24;
 
 const GAP = 18;
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -52,6 +69,7 @@ export function TodayFeed({
   signedIn,
   faces,
   news,
+  watchFixture,
 }: {
   items: TodayItem[];
   moves: Record<string, number>;
@@ -61,12 +79,36 @@ export function TodayFeed({
   faces?: ReactNode;
   /** Market news, streamed, drawn as a block. */
   news?: ReactNode;
+  /** Dev only: the publications a tap opens, so the overlay runs without a database. */
+  watchFixture?: Record<string, FeedPublication>;
 }) {
-  const [sector, setSector] = useState<string | null>(null);
-  const items = useMemo(
-    () => (sector ? allItems.filter((it) => it.sector === sector) : allItems),
-    [allItems, sector],
+  const [watch, setWatch] = useState<string[] | null>(null);
+  const portalReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
   );
+  const openWatch = useCallback(
+    (reportId: string) => {
+      const playable = (it: TodayItem) => Boolean(it.thumb && !it.thumb.processing);
+      const from = allItems.findIndex((it) => it.reportId === reportId);
+      const after = (from >= 0 ? allItems.slice(from + 1) : allItems).filter(
+        (it) => playable(it) && it.reportId !== reportId,
+      );
+      setWatch([reportId, ...after.map((it) => it.reportId)].slice(0, WATCH_QUEUE));
+    },
+    [allItems],
+  );
+  const closeWatch = useCallback(() => setWatch(null), []);
+  const loadWatch = useCallback(
+    (ids: string[]) =>
+      watchFixture
+        ? Promise.resolve(ids.map((id) => watchFixture[id]).filter((p): p is FeedPublication => Boolean(p)))
+        : loadTodayWatch(ids),
+    [watchFixture],
+  );
+  const [sector, setSector] = useState<string | null>(null);
+  const items = useMemo(() => (sector ? allItems.filter((it) => it.sector === sector) : allItems), [allItems, sector]);
   const gridRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -105,14 +147,17 @@ export function TodayFeed({
     return () => ro.disconnect();
   }, []);
 
-  const refFor = useCallback((key: string) => (el: HTMLElement | null) => {
-    const prev = nodes.current.get(key);
-    if (prev && prev !== el) observer.current?.unobserve(prev);
-    if (el) {
-      nodes.current.set(key, el);
-      observer.current?.observe(el);
-    } else nodes.current.delete(key);
-  }, []);
+  const refFor = useCallback(
+    (key: string) => (el: HTMLElement | null) => {
+      const prev = nodes.current.get(key);
+      if (prev && prev !== el) observer.current?.unobserve(prev);
+      if (el) {
+        nodes.current.set(key, el);
+        observer.current?.observe(el);
+      } else nodes.current.delete(key);
+    },
+    [],
+  );
 
   const wideKeys = useMemo(() => {
     const wide = new Set<string>();
@@ -127,14 +172,13 @@ export function TodayFeed({
     return wide;
   }, [items]);
 
-  const sectorsBlock = (
-    <SectorsBlock tiles={blocks.sectors} picked={sector} onPick={setSector} />
-  );
+  const sectorsBlock = <SectorsBlock tiles={blocks.sectors} picked={sector} onPick={setSector} />;
   const entries = useMemo<Entry[]>(() => {
     const posts: Entry[] = items.map((it) => ({ key: it.reportId, post: it }));
     if (sector) return [{ key: "b:sectors", block: sectorsBlock }, ...posts];
     const nodes: Record<string, ReactNode> = {
-      creators: blocks.creators.length >= MIN_TILES ? <CreatorsBlock rows={blocks.creators} signedIn={signedIn} /> : null,
+      creators:
+        blocks.creators.length >= MIN_TILES ? <CreatorsBlock rows={blocks.creators} signedIn={signedIn} /> : null,
       sectors: blocks.sectors.length >= MIN_TILES ? sectorsBlock : null,
       faces: faces ?? null,
       trending: blocks.trending.length >= MIN_TILES ? <TrendingBlock items={blocks.trending} /> : null,
@@ -181,72 +225,90 @@ export function TodayFeed({
   }, [placed]);
 
   return (
-    <div>
-      <div
-        ref={gridRef}
-        className={cn("relative", !layout && "columns-1 gap-[18px] sm:columns-2 lg:columns-3 xl:columns-4")}
-        style={layout ? { height: layout.height } : undefined}
-      >
-        {entries.map((e, i) => {
-          const p = placed.get(e.key);
-          const h = heights[e.key] ?? 0;
-          if (!("post" in e)) {
+    <TodayWatchProvider value={openWatch}>
+      <div>
+        <div
+          ref={gridRef}
+          className={cn("relative", !layout && "columns-1 gap-[18px] sm:columns-2 lg:columns-3 xl:columns-4")}
+          style={layout ? { height: layout.height } : undefined}
+        >
+          {entries.map((e, i) => {
+            const p = placed.get(e.key);
+            const h = heights[e.key] ?? 0;
+            if (!("post" in e)) {
+              return (
+                <div
+                  key={e.key}
+                  ref={refFor(e.key)}
+                  data-k={e.key}
+                  className={cn(
+                    p
+                      ? "absolute"
+                      : layout
+                        ? "invisible absolute left-0 right-0"
+                        : "mb-[18px] break-inside-avoid [column-span:all]",
+                    p && !ready && "invisible",
+                  )}
+                  style={p ? { width: p.width, left: p.x, top: p.y } : undefined}
+                >
+                  <div className="today-reveal">{e.block}</div>
+                </div>
+              );
+            }
+            const it = e.post;
             return (
               <div
                 key={e.key}
                 ref={refFor(e.key)}
                 data-k={e.key}
-                className={cn(
-                  p ? "absolute" : layout ? "invisible absolute left-0 right-0" : "mb-[18px] break-inside-avoid [column-span:all]",
-                  p && !ready && "invisible",
-                )}
+                className={cn(p ? "absolute" : "mb-[18px] break-inside-avoid", p && !ready && "invisible")}
                 style={p ? { width: p.width, left: p.x, top: p.y } : undefined}
               >
-                <div className="today-reveal">{e.block}</div>
+                <div style={p && p.extra > 0 ? { height: h + p.extra } : undefined} className="today-reveal h-full">
+                  <FeedCard
+                    item={it}
+                    move={it.ticker ? (moves[it.ticker.toUpperCase()] ?? null) : null}
+                    stretch={p?.extra ?? 0}
+                    eager={i < 4}
+                  />
+                </div>
               </div>
             );
-          }
-          const it = e.post;
-          return (
-            <div
-              key={e.key}
-              ref={refFor(e.key)}
-              data-k={e.key}
-              className={cn(p ? "absolute" : "mb-[18px] break-inside-avoid", p && !ready && "invisible")}
-              style={p ? { width: p.width, left: p.x, top: p.y } : undefined}
-            >
-              <div style={p && p.extra > 0 ? { height: h + p.extra } : undefined} className="today-reveal h-full">
-                <FeedCard
-                  item={it}
-                  move={it.ticker ? moves[it.ticker.toUpperCase()] ?? null : null}
-                  stretch={p?.extra ?? 0}
-                  eager={i < 4}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
+          })}
+        </div>
 
-      {sector ? (
-        <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <p className="t-meta">
-            {items.length ? `That is everything in ${sector} today.` : `Nothing in ${sector} in your feed yet.`}
-          </p>
-          <button type="button" onClick={() => setSector(null)} className={buttonClass("ink", "md")}>
-            <X size={14} aria-hidden />
-            Show everything
-          </button>
-        </div>
-      ) : items.length ? (
-        <div className="mt-14 flex flex-col items-center gap-2 text-center">
-          <span className="flex h-9 w-9 items-center justify-center rounded-avatar border border-border-strong">
-            <Check size={18} aria-hidden />
-          </span>
-          <p className="text-body font-semibold text-text">You&rsquo;re all caught up</p>
-          <p className="t-meta">That is everything for now.</p>
-        </div>
-      ) : null}
-    </div>
+        {sector ? (
+          <div className="mt-10 flex flex-col items-center gap-3 text-center">
+            <p className="t-meta">
+              {items.length ? `That is everything in ${sector} today.` : `Nothing in ${sector} in your feed yet.`}
+            </p>
+            <button type="button" onClick={() => setSector(null)} className={buttonClass("ink", "md")}>
+              <X size={14} aria-hidden />
+              Show everything
+            </button>
+          </div>
+        ) : items.length ? (
+          <div className="mt-14 flex flex-col items-center gap-2 text-center">
+            <span className="flex h-9 w-9 items-center justify-center rounded-avatar border border-border-strong">
+              <Check size={18} aria-hidden />
+            </span>
+            <p className="text-body font-semibold text-text">You&rsquo;re all caught up</p>
+            <p className="t-meta">That is everything for now.</p>
+          </div>
+        ) : null}
+      </div>
+      {portalReady && watch
+        ? createPortal(
+            <TodayWatch
+              queue={watch}
+              load={loadWatch}
+              canAct={signedIn}
+              onPost={signedIn && !watchFixture ? postFeedComment : undefined}
+              onClose={closeWatch}
+            />,
+            document.body,
+          )
+        : null}
+    </TodayWatchProvider>
   );
 }

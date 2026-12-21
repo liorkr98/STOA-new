@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { StanceChip } from "@/components/ui/chip";
@@ -8,6 +10,7 @@ import { durationLabel, sinceLabel } from "@/lib/today/format";
 import { labelCase } from "@/lib/design/label";
 import { cn } from "@/lib/design/cn";
 import type { TodayItem } from "@/lib/today/types";
+import { openOnPlainClick, useTodayWatch } from "@/components/today/today-watch";
 
 /**
  * The three kinds of post in Today's feed:
@@ -61,15 +64,19 @@ export function FeedCard({
 }) {
   const kind = feedCardKind(item);
   const href = `/report/${item.reportId}`;
+  const open = useTodayWatch();
+  const playable = Boolean(item.thumb && !item.thumb.processing);
   const short = item.headline.length <= 72;
 
   const picture = item.thumb ? (
     <Link
       href={href}
-      tabIndex={-1}
-      aria-hidden
+      onClick={playable ? openOnPlainClick(open, item.reportId) : undefined}
+      tabIndex={playable && open ? 0 : -1}
+      aria-hidden={playable && open ? undefined : true}
+      aria-label={playable && open ? `Play: ${item.headline}` : undefined}
       className={cn(
-        "relative block overflow-hidden bg-surface-2",
+        "relative block overflow-hidden bg-surface-2 focus-ring",
         kind === "headline" ? "" : "mt-3 rounded-inner",
         stretch > 0 && "flex-[1_0_auto]",
       )}

@@ -905,8 +905,8 @@ mockup (private Design canvas, page "Substack way"): no lead story and no bands,
 block on top and then a single masonry of posts that reveal as they scroll in, with suggestion
 blocks between the posts. The Direction B page of 2026-09-27 (lead, Worth your next minute, Your
 desk, More on, Worth reading) is gone, and so is the rail (Bar's decision, 2026-12-20: no rail on
-Today; its lists, the faces row and market news became blocks in the feed). Still to come: tapping
-a post opens it over Today (step 3); theses and members-only posts in the feed (step 4).
+Today; its lists, the faces row and market news became blocks in the feed). Tapping a clip opens
+it over Today (below). Still to come: theses and members-only posts in the feed (step 4).
 
 Files: `<TodayPage>` (`src/components/today/today-page.tsx`); the ETF block in `today-etf.tsx`
 (`<TodayEtfSlot>` streams it, `<TodayEtf>` draws it); the feed in `today-feed.tsx` (client) and
@@ -1013,6 +1013,22 @@ widening of the one-coral-per-view rule for Today's blocks.
      face who posted only prose still opens. Signed out, clips arrive gated (poster and Sign in
      to watch), because streaming is account-gated wherever the Feed player runs.
    - Reaching an analyst's last piece is watching them through: their ring clears.
+
+**Tapping a clip** (a post's picture, or a tile in What everyone is watching) never leaves Today:
+`<TodayWatch>` (`today-watch.tsx`) opens in a portal over it, and the page underneath keeps its
+scroll. Its queue is the tapped clip, then the clips that follow it in the feed (up to 24), loaded
+through the `loadTodayWatch` action (`src/app/actions/today.ts`) in the Feed's publication shape,
+gated for a signed-out reader like the faces. It plays in the Feed's own player (`<FeedSurface>`
+as a host, `.feed-snap-watch`), sound off at first, each clip carrying on to the next.
+- **Desktop:** an overlay on a dimmed Today: the player on the left and, beside it, the analyst
+  with a coral `Follow`, the kind, time and length, the title and deck, the ticker and stance,
+  `Open the full page`, and **Up next** (three clips; picking one jumps to it). Arrow keys move
+  through the queue; Escape, the X or Back returns to Today.
+- **Phone:** a temporary Feed that fills the screen, starting at the tapped clip, under a bar with
+  `← Today` and `1 of 13 · pull down to go back`. Scrolling down carries on through the queue;
+  pulling down from the first clip (already at the top) returns to Today, as do the button and
+  Back. Opening pushes one history entry (`stoaWatch`), so Back closes it.
+A cmd-, ctrl- or shift-click still opens the publication's page, since the picture is a link.
 
 **Rules.** Every image and card is rounded (`rounded-panel`, `rounded-inner` inside). The only
 mono is the ticker. Coral follows the block rule above; green and red only on price moves (with the Interest Cart on, the stance is ink). A post

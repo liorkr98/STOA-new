@@ -3084,3 +3084,19 @@ body {
   color: #c9ced4;
 }
 
+/* A tapped clip over Today: the full room under the bar on a phone, the overlay's height on a desktop. */
+.feed-snap-watch {
+  height: calc(100dvh - var(--stories-head));
+}
+.feed-snap-watch .feed-item-shell {
+  contain-intrinsic-size: auto calc(100dvh - var(--stories-head));
+}
+@media (min-width: 768px) {
+  .feed-snap-watch {
+    height: min(860px, calc(100dvh - 4rem));
+  }
+  .feed-snap-watch .feed-item-shell {
+    contain-intrinsic-size: auto min(860px, calc(100dvh - 4rem));
+  }
+}
+
