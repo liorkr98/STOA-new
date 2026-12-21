@@ -10,6 +10,8 @@ interface Picker {
   centers: number[];
   y: number;
   index: number;
+  /** The phone took the touch away mid-hold: the bubbles stay up and are tapped instead. */
+  open?: boolean;
 }
 
 function buzz(ms: number) {
@@ -20,7 +22,9 @@ function buzz(ms: number) {
  * Press and hold a sector card on a phone: its biggest companies pop up as
  * bubbles above the finger, sliding left or right picks one (a light buzz on
  * each change), and letting go opens that company. A quick tap still opens
- * the sector. Touch only; a mouse keeps the hover panel.
+ * the sector. Touch only; a mouse keeps the hover panel. If the phone takes
+ * the touch away mid-hold (iPhone browsers can), the bubbles stay up and a tap
+ * on one opens it.
  */
 export function useHoldToPick(leaders: SectorLeader[]) {
   const router = useRouter();
@@ -90,8 +94,9 @@ export function useHoldToPick(leaders: SectorLeader[]) {
     };
     const onCancel = () => {
       clear();
+      const p = current.current;
+      if (held.current && p) show({ ...p, open: true });
       held.current = false;
-      show(null);
     };
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: false });
@@ -118,20 +123,54 @@ export function useHoldToPick(leaders: SectorLeader[]) {
     },
   };
 
+  useEffect(() => {
+    if (!picker?.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") show(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [picker?.open]);
+
   const overlay =
     picker && typeof document !== "undefined"
-      ? createPortal(<HoldBubbles leaders={leaders} picker={picker} />, document.body)
+      ? createPortal(
+          <HoldBubbles
+            leaders={leaders}
+            picker={picker}
+            onPick={(symbol) => {
+              show(null);
+              router.push(`/markets/${encodeURIComponent(symbol)}`);
+            }}
+            onClose={() => show(null)}
+          />,
+          document.body,
+        )
       : null;
 
   return { ref, handlers, overlay };
 }
 
-function HoldBubbles({ leaders, picker }: { leaders: SectorLeader[]; picker: Picker }) {
+function HoldBubbles({
+  leaders,
+  picker,
+  onPick,
+  onClose,
+}: {
+  leaders: SectorLeader[];
+  picker: Picker;
+  onPick: (symbol: string) => void;
+  onClose: () => void;
+}) {
   const chosen = leaders[picker.index];
   const top = Math.max(picker.y - 96, 72);
   const change = chosen?.changePercent;
   return (
-    <div className="markets-hold" aria-hidden>
+    <div
+      className={picker.open ? "markets-hold is-open" : "markets-hold"}
+      aria-hidden={!picker.open}
+      onClick={picker.open ? onClose : undefined}
+    >
       {chosen && (
         <p className="markets-hold-label" style={{ top: top - 44, left: picker.centers[picker.index] }}>
           <span className="font-semibold text-text">{chosen.company}</span>
@@ -144,15 +183,31 @@ function HoldBubbles({ leaders, picker }: { leaders: SectorLeader[]; picker: Pic
           )}
         </p>
       )}
-      {leaders.map((l, i) => (
-        <span
-          key={l.symbol}
-          className={i === picker.index ? "markets-hold-bubble is-on" : "markets-hold-bubble"}
-          style={{ top, left: picker.centers[i], animationDelay: `${i * 30}ms` }}
-        >
-          <span className="markets-glance-ticker">{l.symbol}</span>
-        </span>
-      ))}
+      {leaders.map((l, i) =>
+        picker.open ? (
+          <button
+            key={l.symbol}
+            type="button"
+            className={i === picker.index ? "markets-hold-bubble is-on" : "markets-hold-bubble"}
+            style={{ top, left: picker.centers[i] }}
+            aria-label={`Open ${l.company}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPick(l.symbol);
+            }}
+          >
+            <span className="markets-glance-ticker">{l.symbol}</span>
+          </button>
+        ) : (
+          <span
+            key={l.symbol}
+            className={i === picker.index ? "markets-hold-bubble is-on" : "markets-hold-bubble"}
+            style={{ top, left: picker.centers[i], animationDelay: `${i * 30}ms` }}
+          >
+            <span className="markets-glance-ticker">{l.symbol}</span>
+          </span>
+        ),
+      )}
     </div>
   );
 }

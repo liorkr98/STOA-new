@@ -2281,12 +2281,14 @@ body {
  * otherwise takes the long press for itself and cancels the hold). */
 .markets-glance-card,
 .markets-glance-card * {
+  -webkit-user-drag: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .markets-glance-card {
+  touch-action: manipulation;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
@@ -2361,6 +2363,9 @@ body {
   z-index: 60;
   pointer-events: none;
   background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.markets-hold.is-open {
+  pointer-events: auto;
 }
 .markets-hold-bubble {
   position: absolute;

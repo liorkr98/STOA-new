@@ -2108,7 +2108,11 @@ and hold still under reduced motion. Layout maths (`bubbleCenters`, `nearestBubb
 iPhone fix (Bar, 2026-12-21: the hold did nothing in an iPhone browser): the card and everything in
 it turn off the long-press callout, text selection and tap highlight, which iOS otherwise takes
 for its own link preview and selection loupe; and the hover panel listens to `pointerenter` from a
-mouse only, so iOS's first-tap hover never swallows a tap.
+mouse only, so iOS's first-tap hover never swallows a tap. Second pass (same day, still dead on
+Bar's iPhone): links in the card are not draggable (`draggable={false}`, `-webkit-user-drag: none`),
+since iOS lifts a long-pressed link for drag and drop and cancels the touch; and if the phone
+cancels the touch anyway once the bubbles are up, they stay open and a tap on one opens it (tap
+outside or Escape closes).
 
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
