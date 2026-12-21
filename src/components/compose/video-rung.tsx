@@ -3,6 +3,8 @@
 import { OverlayLayer } from "@/components/video/overlay-layer";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Band } from "@/components/ui/band";
+import { coralPill } from "@/components/ui/chip";
 import { ChevronRight, Eye, EyeOff, ImagePlus, Layers, Pause, Play, Plus, Sparkles, TrendingUp, Type, Upload, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RecordClip, recordingSupported } from "@/components/compose/record-clip";
@@ -827,17 +829,10 @@ function Selected({
     );
 
   return (
-    <div className="rounded-inner border border-[var(--ink)] bg-surface p-3" role="group" aria-label="Selected">
+    <div className="rounded-inner border border-[var(--ink)] bg-surface-2 p-3.5" role="group" aria-label="Selected">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="num text-ticker text-text">
           {overlay.kind === "text" ? "Text" : sourceLabel(overlay.source, new Map(cards.map((c) => [c.id, cardName(c)])))}
-        </span>
-        <span className="num text-ticker text-text-mute">
-          {overlay.kind === "visual" && overlay.mode === "inset"
-            ? "Drag it on the picture to place it · drag its gold corner to resize it · drag the ends of its bar to time it"
-            : overlay.kind === "visual"
-              ? "Fills the picture while it shows · drag the ends of its bar to time it"
-              : "Drag it on the picture to place it · drag the ends of its bar to time it"}
         </span>
         <div className="ml-auto flex items-center gap-3">
           <TimeField label="From" value={overlay.start} onChange={setStart} />
@@ -1001,9 +996,15 @@ function AddOverlay({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="relative">
-        <Button variant="ghost" size="sm" onClick={() => setOpen((o) => (o ? null : "root"))} aria-expanded={open !== null} aria-haspopup="menu">
-          <Plus size={14} /> Add overlay
-        </Button>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => (o ? null : "root"))}
+          aria-expanded={open !== null}
+          aria-haspopup="menu"
+          className={cn(coralPill, "gap-1")}
+        >
+          <Plus size={13} aria-hidden /> Add overlay
+        </button>
         {open ? (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setOpen(null)} aria-hidden />
@@ -1100,7 +1101,7 @@ function Cover({ frames, edit, onChange }: { frames: Frame[]; edit: VideoEdit; o
     chosen?.type === "upload" ? chosen.url : chosen?.type === "frame" ? (frames.find((f) => Math.abs(f.time - chosen.time) < 0.05)?.url ?? null) : null;
 
   return (
-    <section aria-label="Cover" className="rounded-inner border border-border bg-surface p-3">
+    <section aria-label="Cover" className="rounded-inner bg-surface-2 p-3.5">
       <div className="flex items-center gap-3">
         <div className="relative aspect-[4/5] w-10 shrink-0 overflow-hidden rounded-[4px] bg-[var(--ink)]">
           {chosenUrl ? (
@@ -1117,12 +1118,12 @@ function Cover({ frames, edit, onChange }: { frames: Frame[]; edit: VideoEdit; o
               ? `The frame at ${fmtTimecode(chosen.time)}`
               : chosen?.type === "upload"
                 ? "Your image"
-                : "None chosen yet. This is what people click."}
+                : "None chosen yet"}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={coralPill}>
           {open ? "Done" : chosen ? "Change" : "Choose"}
-        </Button>
+        </button>
       </div>
       {open ? (
         <div className="mt-3 border-t border-border pt-3">
@@ -1488,7 +1489,7 @@ export function VideoRung({
       {/* Wide enough to judge a frame, never so tall that the timeline
           drops below the fold: the picture is capped at under half the
           viewport, which is how CapCut's desktop layout splits the screen. */}
-      <div className="mx-auto w-full max-w-[min(880px,calc(44vh*16/9))]">
+      <div className={cn("mx-auto w-full", (!choosing || src || hasClip || picking === "camera") && "max-w-[min(880px,calc(44vh*16/9))]")}>
         {choosing && picking === "camera" ? (
           <>
             <p className="num text-center text-ticker text-text-mute">
@@ -1497,45 +1498,48 @@ export function VideoRung({
             <RecordClip onDone={takeFile} onCancel={() => setPicking("file")} />
           </>
         ) : choosing && !src && !hasClip ? (
-          <div className={cn("grid gap-3", canRecord && "sm:grid-cols-2")}>
+          <div className={cn("grid gap-5", canRecord && "md:grid-cols-2")}>
             {canRecord ? (
-              <button
-                type="button"
-                onClick={() => setPicking("camera")}
-                className="focus-ring flex min-h-[11rem] w-full flex-col items-center justify-center gap-3 rounded-panel border border-border bg-surface px-6 text-center hover:border-[var(--ink)]"
-              >
-                <Video size={22} strokeWidth={1.6} className="text-text-mute" />
-                <span className="text-body text-text">Record with your camera</span>
-                <span className="num text-ticker text-text-mute">
-                  Portrait, up to 1:30
-                </span>
-              </button>
+              <Band block className="band-flush" title="Record" accent="Record">
+                <div className="flex min-h-[11rem] w-full flex-col items-center justify-center gap-3 rounded-inner bg-surface-2 px-6 py-5 text-center">
+                  <Video size={22} strokeWidth={1.6} className="text-text-mute" aria-hidden />
+                  <span className="num text-ticker text-text-mute">Portrait, up to 90 seconds</span>
+                  <button type="button" onClick={() => setPicking("camera")} className={coralPill}>
+                    Open camera
+                  </button>
+                </div>
+              </Band>
             ) : null}
-            <label
-              className="flex min-h-[11rem] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-panel border border-dashed border-border bg-surface px-6 text-center"
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "copy";
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                takeFile(e.dataTransfer.files[0]);
-              }}
-            >
-              <Upload size={22} strokeWidth={1.6} className="text-text-mute" />
-              <span className="text-body text-text">Drop a clip here, or choose a file</span>
-              <span className="num text-ticker text-text-mute">MP4, MOV, or WebM</span>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="video/*"
-                className="mt-1 max-w-full text-body text-text-mute file:mr-3 file:rounded-field file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-body file:text-text"
-                onChange={(e) => {
-                  takeFile(e.target.files?.[0]);
-                  e.target.value = "";
+            <Band block className="band-flush" title="Upload" accent="Upload">
+              <div
+                className="flex min-h-[11rem] w-full flex-col items-center justify-center gap-3 rounded-inner border border-dashed border-border-strong bg-surface-2 px-6 py-5 text-center"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "copy";
                 }}
-              />
-            </label>
+                onDrop={(e) => {
+                  e.preventDefault();
+                  takeFile(e.dataTransfer.files[0]);
+                }}
+              >
+                <Upload size={22} strokeWidth={1.6} className="text-text-mute" aria-hidden />
+                <span className="text-body text-text">Drop a clip here</span>
+                <span className="num text-ticker text-text-mute">MP4, MOV or WebM</span>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="video/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    takeFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <button type="button" onClick={() => fileRef.current?.click()} className={coralPill}>
+                  Choose a file
+                </button>
+              </div>
+            </Band>
             {!canRecord ? (
               <p className="text-ticker text-text-mute">
                 Recording is not available in this browser, so upload a clip you already have.
@@ -1687,7 +1691,7 @@ export function VideoRung({
 
             {!faithful ? (
               <p className="num text-ticker text-text-mute">
-                Drag the gold ends to trim. Overlays play on Stoa, not in a downloaded copy.
+                Drag the gold ends to trim.
               </p>
             ) : null}
           </div>

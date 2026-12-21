@@ -94,7 +94,7 @@ function TrayCard({
       }}
       className={cn(
         "group relative rounded-inner border transition-colors",
-        selected ? "border-[var(--ink)] bg-surface-2" : "border-border bg-surface hover:border-border-strong",
+        selected ? "border-[var(--ink)] bg-surface-2" : "border-transparent bg-surface-2 hover:border-border-strong",
         over && "border-[var(--ink)]",
       )}
     >
@@ -201,16 +201,16 @@ export function CardTray({
   return (
     <section aria-label="Cards" className="min-w-0">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="t-meta">Cards</h2>
+        <h2 className="font-display text-body font-semibold text-text">
+          Your <span className="text-coral">cards</span>
+        </h2>
         <span className="num text-ticker text-text-mute">
           {count === 0 ? "None yet" : `${count} in the deck`}
         </span>
       </div>
 
       {cards.length === 0 ? (
-        <p className="mt-2 text-ticker leading-snug text-text-mute">
-          Cards are your evidence. Build them once and use them in the video, in the research, or in both.
-        </p>
+        <p className="mt-2 rounded-inner bg-surface-2 p-2.5 text-ticker text-text-mute">No cards yet.</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
           {cards.map((card, i) => (

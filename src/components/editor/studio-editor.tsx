@@ -16,7 +16,7 @@ import type { JSONContent } from "@tiptap/core";
 import { FloppyDisk, SquaresFour } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { cn } from "@/lib/design/cn";
-import { Button, buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { publishReport, saveDraft, updatePublishedReport } from "@/app/actions/reports";
 import { uploadComposeClip } from "@/lib/video/upload-clip";
 import { documentPlainText, parseDocument } from "@/lib/editor/document";
@@ -59,6 +59,7 @@ import { TagPicker, EMPTY_TAGS, type TagSelection } from "@/components/compose/t
 import { UNIVERSE } from "@/lib/universe";
 import { CardTray } from "@/components/compose/card-tray";
 import { CardLibrary } from "@/components/compose/card-library";
+import { CardsScreen } from "@/components/compose/cards-screen";
 import { CardEditorDialog } from "@/components/compose/card-editor";
 import {
   AiAssistant,
@@ -102,7 +103,6 @@ import type { PromoteState } from "@/lib/compose/promote";
 import { EMPTY_PROMOTE } from "@/lib/compose/promote";
 import { CompanionPicker } from "@/components/compose/companion-picker";
 import { PublishPreviewDialog } from "@/components/compose/publish-preview";
-import { LiveCardPreview as CardPreview } from "@/components/compose/live-card-preview";
 import { FactCheckerPanel } from "@/components/editor/fact-checker-panel";
 import {
   advanceFor,
@@ -1735,54 +1735,15 @@ export function StudioEditor({
               {stepKey === "cards" ? (
                 <StepErrorBoundary label="Cards">
                 <DevCrash step="cards" />
-                <div>
-                  {cards.length === 0 ? (
-                    <div className="rounded-panel border border-dashed border-border-strong bg-surface p-5">
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setLibraryOpen(true)}
-                          className={buttonClass("ink", "sm")}
-                        >
-                          Make the first card
-                        </button>
-                        {hasWriter ? (
-                          <button
-                            type="button"
-                            onClick={() => runAssistant(ASSISTANT_ACTIONS[0]!)}
-                            className="focus-ring rounded-button border border-border px-4 py-2 text-ticker text-text-mute transition-colors hover:border-[var(--ink)] hover:text-text"
-                          >
-                            Draft them from what I have written
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="flex flex-wrap gap-3">
-                        {cards.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => setSelectedCardId(c.id)}
-                            className="focus-ring w-[220px] shrink-0 rounded-panel text-left"
-                          >
-                            <CardPreview card={c} compact />
-                          </button>
-                        ))}
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setLibraryOpen(true)}
-                          className="focus-ring rounded-button border border-border px-4 py-2 text-ticker text-text-mute transition-colors hover:border-[var(--ink)] hover:text-text"
-                        >
-                          Add another card
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <CardsScreen
+                  typeNoun={typeDef.key}
+                  cards={cards}
+                  usage={usage}
+                  onEdit={setSelectedCardId}
+                  onAdd={addCard}
+                  onMove={reorderCards}
+                  onDraftFromText={hasWriter ? () => runAssistant(ASSISTANT_ACTIONS[0]!) : undefined}
+                />
                 </StepErrorBoundary>
               ) : null}
 
@@ -1968,8 +1929,8 @@ export function StudioEditor({
         }}
         doneNote={
           editingPublished
-            ? "Kept, and still editable. Press Save changes above to record the edit."
-            : "Saved with the draft. Reopen it from the toolbox or the Cards screen any time."
+            ? "Kept. Press Save changes to record the edit."
+            : "Saved with the draft."
         }
       />
 

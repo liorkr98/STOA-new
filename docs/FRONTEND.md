@@ -1603,7 +1603,8 @@ editor in one, mounted once for every type that may carry a clip and hidden off-
 loaded clip survives), and `<PublishPanel>` for the publish settings, beside `<StancePanel>`
 for the stance. The writer (Tiptap) stays mounted and hidden on every other
 screen so the charts the publish path screenshots are never lost. With `stage="all"` the rung
-shows its chooser (Record with your camera, the upload drop zone) while no clip is loaded and
+shows its chooser (two blocks side by side, Record with one coral Open camera and Upload, a
+dashed drop well with one coral Choose a file) while no clip is loaded and
 the editor once one is; the chooser is gated on "not the edit-only stage", never on a
 "choose" stage the combined screen does not send (that gate is what lost the two ways in after
 the four-types restructure). `frozen` makes the rung read-only for a live publication: no
@@ -1684,7 +1685,14 @@ summary carrying its provenance tag. Name, summary and tag are **derived from th
 stored, so they cannot drift from the words on the card. A count sits in the section header.
 
 Every row states where the card is currently used: `VIDEO`, `RESEARCH`, both, or `NOT PLACED`. A
-card **stays in the tray after it is placed**, because the same card can be in both.
+card **stays in the tray after it is placed**, because the same card can be in both. Rows are grey
+wells; the tray's heading is "Your cards" with "cards" in coral.
+
+**The Cards screen** (`<CardsScreen>`, `src/components/compose/cards-screen.tsx`) is two blocks.
+"In this thesis" lists the deck as grey-well rows (number and name, where it is placed, a small
+picture, up and down arrows for order, one coral Edit), with "Draft cards from my text" in the
+block head when there is writing. "Add a card" is every kind as a grey-well tile (its intent, its
+name, one coral Add); Add makes the card and opens its editor.
 
 `+ Add a card` opens the library, organised by intent, because "show the risk" is a question a
 creator can answer about their own publication and "kill switch" is not:
@@ -1709,10 +1717,11 @@ price target, and targets went with grading. It is never offered new, by intent 
 already published keeps it exactly as the analyst wrote it, in the Feed, on the report page and in
 Compose, where it still opens and edits (`RETIRED_KINDS` in `src/lib/compose/cards.ts`).
 
-**Editing a card ends with Done.** The editor is a dialog; its footer carries a quiet Delete on
-the left and, on the right, one line saying what happens ("Saved with the draft. Reopen it from
-the toolbox or the Cards step any time"; on a live publication, "Press Save changes above to
-record the edit") beside a solid-ink **Done**. Every keystroke has already landed on the card, so
+**Editing a card ends with Done.** The editor is a dialog with the coral top edge and the card's
+name as its heading (last word in coral); its footer carries a quiet Delete on the left and, on
+the right, one line saying what happens ("Saved with the draft."; on a live publication, "Kept.
+Press Save changes to record the edit.") beside a solid-ink **Done**. The library dialog has the
+same edge and lists each kind by name alone. Every keystroke has already landed on the card, so
 Done closes and, on a draft, runs the same save the header button runs. Done means finished for
 now, never locked.
 
