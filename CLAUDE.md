@@ -35,7 +35,8 @@ Quick reminders:
 - **There is no Discover.** The Feed is the only video discovery surface, it is called Feed, and
   it lives at `/feed`; `/discover` is a permanent redirect. The text mosaic and the video/text
   layout toggle that used to live there are gone. Do not reintroduce a browse-as-text surface:
-  scanning the catalogue is Explore's job.
+  scanning the catalogue is Explore's job. The Feed has no nav item or tab (2026-12-21): a reader
+  enters it by opening a video, and Today (`/home`) is the home.
 - **No scoring.** No score, rating, rank, percentile, hit rate or leaderboard appears anywhere;
   analysts appear as an avatar and a name (the public profile shows followers and, if the analyst
   opts in, members). Never aggregate analysts into a verdict (no long/short splits, average

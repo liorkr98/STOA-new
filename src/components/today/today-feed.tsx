@@ -275,6 +275,7 @@ export function TodayFeed({
                     move={it.ticker ? (moves[it.ticker.toUpperCase()] ?? null) : null}
                     stretch={p?.extra ?? 0}
                     eager={i < 4}
+                    index={i}
                   />
                 </div>
               </div>

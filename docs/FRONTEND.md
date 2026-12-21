@@ -184,7 +184,7 @@ marketing copy) reflows for width; the *trust* surface is breakpoint-invariant b
 
 **Structure (desktop, 64px height, fixed to top):**
 
-- Left zone: Stoa logo (links to Feed if logged-in-investor, Dashboard if logged-in-creator,
+- Left zone: Stoa logo (links to Today if logged in, Dashboard if logged-in-creator,
   Homepage if logged out) + **Role switcher** immediately to its right: a small pill button
   reading "Viewing as: Investor ▾" (or "Creator ▾"). Clicking opens a 2-item dropdown
   ("Investor," "Creator") — only shows both options if the account has `role_investor` and
@@ -204,25 +204,30 @@ not discovered once.
 state: skeleton pill for avatar only, nav renders instantly (never block the whole nav on auth
 resolution).
 
+**No Feed item (Bar, 2026-12-21).** The Feed has no nav link or tab. A reader enters it by
+opening a video (on Today, the overlay on desktop and the temporary Feed on a phone) and scrolls on
+from there. `/feed` still works for links, publish redirects and the landing page's watch button,
+and no tab is marked while on it. Today is the home: the logo and the installed app open `/home`.
+
 **The cart mark (2026-10-13).** Both clusters carry `<CartTrigger>` (section 2.17) after search:
 the bull and bear pair, with this week's tap count on an ink badge. An empty week draws the pair
 in grey and apart, side by side with a gap, because two grey silhouettes overlapping read as one
 shape at nav size. It is absent on Compose.
 
 **Layout from `md` up (2026-12-21).** Three columns: the wordmark on the left with the Stoa ETF
-pill right beside it (from `lg`), the four destinations centred in the bar, and the right cluster
+pill right beside it (from `lg`), the three destinations (Today, Explore or Communities, Markets) centred in the bar, and the right cluster
 (search, cart mark, Compose, bell, avatar) on the right. The search icon opens leftward over the
 bar, so the centred links never shift.
 
 **Mobile (< 768px):** wordmark on the left, then search, the cart mark, Compose (pencil), Inbox (unread dot)
-and the avatar on the right. **There is no overflow menu.** Feed, Today, Explore and Markets
-live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
+and the avatar on the right. **There is no overflow menu.** Today, Create, Explore (or
+Communities) and Markets live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
 the profile area, which the avatar leads to, so a drawer had nothing of its own left to hold.
-Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the four surfaces
+Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the three surfaces
 stay in the top row and the right zone keeps its full-width Compose button and bell.
 
 **`AppTabs` — the bottom tab bar.** A rounded pill, inset from the bottom and sides, floating
-over the page rather than welded to the edge, capped at `30rem` and centred. Five destinations,
+over the page rather than welded to the edge, capped at `30rem` and centred. Four destinations,
 always labelled. Its proportions and its motion are copied from the iOS 26 tab bar, measured
 in pixels off the Investing.com recording of 2026-09-09 (a 440pt screen at 3x): `20px` side
 insets, a `58px` pill, the row of items inset `3px` from its round ends, a highlight of the
@@ -941,9 +946,10 @@ widening of the one-coral-per-view rule for Today's blocks.
    ticker, day change, the analyst whose take is in the basket and a coral `See their take` pill.
    Prices and a basket only, never a tally of stances (the named exception in CLAUDE.md).
 2. **Posts**: one masonry of up to 48 publications (the reader's fitted ones first when signed in,
-   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip with a 4:5, 1:1
-   or 3:4 picture, the ticker and stance on the picture, the duration and a play mark), **headline**
-   (a thesis with a clip: a 16:10 picture and the headline as a title, some taking two columns),
+   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip whose picture shape
+   cycles through seven, from 2:3 to 4:3, by its place in the feed, so no two neighbours line up
+   in a row (Bar, 2026-12-21), the ticker and stance on the picture, the duration and a play mark), **headline**
+   (a thesis with a clip: a 16:10, 4:3 or 16:9 picture and the headline as a title, some taking two columns),
    **text** (no clip: the headline, the deck and the stance; a free thesis shows its opening
    paragraph instead of the deck, six lines at most, and says `Thesis · 11 min read`), and
    **locked** (paid or members-only work the reader has not joined: the headline only, three
@@ -955,8 +961,8 @@ widening of the one-coral-per-view rule for Today's blocks.
    across and down, is 18px: cards go to the shortest column, a short column pulls a card that
    fits from a little further on, and what is left at the bottom is shared out inside the cards
    above (a taller picture, or a little space in a text card). Before the browser measures, the
-   server draws plain CSS columns. Each card rises in with the scroll (`.today-reveal`, MOTION.md
-   law 11). The feed ends with "You're all caught up".
+   server draws plain CSS columns. Each card rises, sharpens and fades in with the scroll (`.today-reveal`,
+   MOTION.md law 11). The feed ends with "You're all caught up".
 3. **Suggestion blocks**, each after a set number of posts: Analysts worth following (after 6),
    Sectors with something new today (14), Who is posting today (20, signed in), What everyone is
    watching (26), The names everyone is covering (34), What is moving the market (42); a block

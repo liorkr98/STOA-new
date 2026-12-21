@@ -171,7 +171,8 @@ scripts/               tsx scripts: seed-demo.ts / seed.ts (demo data), refresh-
   `docs/PRODUCT_MODEL.md`.
 - **The Feed lives at `/feed`.** It used to live at `/discover` under the label "Feed"; Discover
   is retired as a surface, a route and a name, and `/discover` is a permanent redirect to `/feed`.
-  Today is `/home`; there is no `/today` route. Explore is `/explore`.
+  Today is `/home`; there is no `/today` route. Explore is `/explore`. The Feed has no nav item
+  or tab (2026-12-21): it is entered by opening a video; the logo and the installed app open Today.
 - **Visitors watch three, then join (decided by Bar 2026-10-07).** A signed-out visitor can open
   `/feed` and watch the first 3 publications; the server sends only those 3, and where the fourth
   would be is a sign-up wall (Join Stoa, Log in) that returns them to `/feed`. The count is the

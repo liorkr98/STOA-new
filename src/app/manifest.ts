@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Stoa",
     short_name: "Stoa",
     description: "Think clearly. Invest better.",
-    start_url: "/feed",
+    start_url: "/home",
     scope: "/",
     display: "standalone",
     background_color: "#FAFAFA",

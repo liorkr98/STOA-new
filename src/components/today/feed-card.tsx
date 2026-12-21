@@ -29,14 +29,20 @@ export function feedCardKind(item: TodayItem): FeedCardKind {
   return item.type === "research" ? "headline" : "media";
 }
 
-const RATIOS = ["4 / 5", "1 / 1", "3 / 4", "4 / 5"];
+/**
+ * Picture shapes, from tall to wide. Seven of them, so in a feed of four
+ * columns no two neighbours, across or down, ever share a shape and the rows
+ * never line up.
+ */
+const RATIOS = ["4 / 5", "1 / 1", "9 / 14", "5 / 4", "3 / 4", "4 / 3", "2 / 3"];
+const HEADLINE_RATIOS = ["16 / 10", "4 / 3", "16 / 9"];
 
-/** A picture's shape, varied by publication so the feed is never a grid of equal frames. */
-function ratioFor(item: TodayItem, kind: FeedCardKind): string {
-  if (kind === "headline") return "16 / 10";
+/** A picture's shape, by the post's place in the feed so the feed is never a grid of equal frames. */
+function ratioFor(item: TodayItem, kind: FeedCardKind, index: number): string {
+  if (kind === "headline") return HEADLINE_RATIOS[index % HEADLINE_RATIOS.length];
   let h = 0;
   for (const ch of item.reportId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return RATIOS[h % RATIOS.length];
+  return RATIOS[(index * 3 + (h % 2)) % RATIOS.length];
 }
 
 /** "Thesis with video", "Video", "Thesis", "Brief": what the post is, in words. */
@@ -60,12 +66,15 @@ export function FeedCard({
   move,
   stretch = 0,
   eager = false,
+  index = 0,
 }: {
   item: TodayItem;
   /** Today's move on the post's ticker, in percent, when there is a quote. */
   move: number | null;
   stretch?: number;
   eager?: boolean;
+  /** The post's place in the feed, which picks its picture's shape. */
+  index?: number;
 }) {
   const kind = feedCardKind(item);
   const href = `/report/${item.reportId}`;
@@ -110,7 +119,7 @@ export function FeedCard({
         kind === "headline" ? "" : "mt-3 rounded-inner",
         stretch > 0 && "flex-[1_0_auto]",
       )}
-      style={{ aspectRatio: ratioFor(item, kind) }}
+      style={{ aspectRatio: ratioFor(item, kind, index) }}
     >
       {item.thumb.processing ? (
         <ClipPendingThumb />
