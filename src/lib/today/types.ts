@@ -49,6 +49,15 @@ export interface TodayItem {
   stageMarker?: StageMarker;
   /** The ticker's sector from the instrument table, for kickers. */
   sector?: string | null;
+  /**
+   * The opening of a free thesis, plain text, for a thesis card and the words
+   * beside a clip. Never set on paid or members-only work.
+   */
+  excerpt?: string | null;
+  /** Minutes to read a thesis, when it has a body. */
+  readMinutes?: number | null;
+  /** Paid or members-only work this reader has not joined: shown as its headline only. */
+  locked?: boolean;
 }
 
 /* ------------------------------------------------------------------ *

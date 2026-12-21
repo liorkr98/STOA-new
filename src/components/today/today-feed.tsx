@@ -100,6 +100,10 @@ export function TodayFeed({
     [allItems],
   );
   const closeWatch = useCallback(() => setWatch(null), []);
+  const postsById = useMemo(
+    () => Object.fromEntries([...allItems, ...blocks.trending].map((it) => [it.reportId, it] as const)),
+    [allItems, blocks.trending],
+  );
   const loadWatch = useCallback(
     (ids: string[]) =>
       watchFixture
@@ -306,6 +310,7 @@ export function TodayFeed({
               canAct={signedIn}
               onPost={signedIn && !watchFixture ? postFeedComment : undefined}
               onClose={closeWatch}
+            posts={postsById}
             />,
             document.body,
           )
