@@ -1,16 +1,28 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
+import { cachedPage } from "@/lib/cache/page";
 import type { Comment } from "@/lib/types";
 
+export function reportCommentsTag(reportId: string): string {
+  return `report-comments:${reportId}`;
+}
+
 export async function listComments(reportId: string, limit = 50): Promise<Comment[]> {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("comments")
-    .select("*, author:profiles!comments_author_id_fkey(*)")
-    .eq("report_id", reportId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  return (data as Comment[]) ?? [];
+  return cachedPage(
+    `report-comments:${reportId}:${limit}`,
+    20,
+    async () => {
+      const supabase = createPublicClient();
+      const { data } = await supabase
+        .from("comments")
+        .select("*, author:profiles!comments_author_id_fkey(*)")
+        .eq("report_id", reportId)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      return (data as Comment[]) ?? [];
+    },
+    [reportCommentsTag(reportId)],
+  );
 }
 
 /**

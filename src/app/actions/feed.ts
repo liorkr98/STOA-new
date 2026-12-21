@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUserId } from "@/lib/db/auth";
-import { listComments, listLikedCommentIds } from "@/lib/db/comments";
+import { listComments, listLikedCommentIds, reportCommentsTag } from "@/lib/db/comments";
 import { toFeedComment } from "@/lib/feed/comments";
 import type { FeedComment } from "@/lib/feed/types";
 import type { Comment } from "@/lib/types";
@@ -40,6 +40,7 @@ export async function postFeedComment(reportId: string, body: string, parentId: 
     // A missed notification is not a failed comment.
   }
   revalidatePath(`/report/${reportId}`);
+  updateTag(reportCommentsTag(reportId));
   return toFeedComment(data as Comment, {
     reportAuthorId: (report as { author_id?: string } | null)?.author_id ?? null,
     viewerId: userId,
@@ -107,5 +108,6 @@ export async function deleteComment(commentId: string): Promise<{ ok: boolean; e
   const { error } = await supabase.from("comments").delete().eq("id", commentId).eq("author_id", userId);
   if (error) return { ok: false, error: error.message };
   revalidatePath(`/report/${(own as { report_id: string }).report_id}`);
+  updateTag(reportCommentsTag((own as { report_id: string }).report_id));
   return { ok: true };
 }

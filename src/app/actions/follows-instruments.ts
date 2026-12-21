@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { getSessionUserId } from "@/lib/db/auth";
 import {
   followInstrument,
   importInstrumentFollows,
@@ -28,6 +29,8 @@ export async function toggleInstrumentFollow(
   revalidatePath("/home");
   revalidatePath("/markets");
   revalidatePath("/watchlist");
+  const userId = await getSessionUserId();
+  if (userId) updateTag(`today-user:${userId}`);
   return { ok: true };
 }
 

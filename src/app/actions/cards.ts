@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { replaceCards } from "@/lib/db/publication-cards";
+import { replaceCards, reportCardsTag } from "@/lib/db/publication-cards";
 
 /**
  * Save a publication's evidence-card stack (backend brief item 2).
@@ -25,6 +25,7 @@ export async function saveCards(
 
   revalidatePath(`/report/${reportId}`);
   revalidatePath("/feed");
+  updateTag(reportCardsTag(reportId));
   return { ok: true, changed: result.changed ?? false };
 }
 

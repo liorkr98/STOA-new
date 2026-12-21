@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedPage } from "@/lib/cache/page";
 import { validateCards, type CardKind, type ValidatedCard } from "@/lib/feed/card-schema";
 import type { FeedCard } from "@/lib/feed/types";
 
@@ -119,8 +120,12 @@ export async function listCardsForReports(
  * seal was never shown to the one reader it is for; the shells are read with
  * the service key and carry the kind and id only, never a payload field.
  */
+export function reportCardsTag(reportId: string): string {
+  return `report-cards:${reportId}`;
+}
+
 async function deckWithSeals(reportId: string): Promise<FeedCard[]> {
-  const open = (await listCardsForReports([reportId])).get(reportId) ?? [];
+  const open = (await listCardsForReports([reportId], { sessionless: true })).get(reportId) ?? [];
   try {
     const { data } = await createAdminClient()
       .from("publication_cards")
@@ -153,7 +158,9 @@ export async function listCardsForReport(
   reportId: string,
   { entitled = false }: { entitled?: boolean } = {},
 ): Promise<FeedCard[]> {
-  if (!entitled) return deckWithSeals(reportId);
+  if (!entitled) {
+    return cachedPage(`cards-deck:${reportId}`, 20, () => deckWithSeals(reportId), [reportCardsTag(reportId)]);
+  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("publication_cards")
@@ -218,18 +225,21 @@ export async function reportIdsWithCards(
   reportIds: string[],
   { sessionless = false }: { sessionless?: boolean } = {},
 ): Promise<Set<string>> {
-  const out = new Set<string>();
-  if (reportIds.length === 0) return out;
+  if (reportIds.length === 0) return new Set();
 
-  const supabase = sessionless ? createPublicClient() : await createClient();
-  const { data } = await supabase
-    .from("publication_cards")
-    .select("report_id")
-    .in("report_id", reportIds)
-    .neq("kind", "unlock");
+  const load = async (anon: boolean) => {
+    const supabase = anon ? createPublicClient() : await createClient();
+    const { data } = await supabase
+      .from("publication_cards")
+      .select("report_id")
+      .in("report_id", reportIds)
+      .neq("kind", "unlock");
+    return [...new Set(((data as { report_id: string }[] | null) ?? []).map((row) => row.report_id))];
+  };
 
-  for (const row of (data as { report_id: string }[] | null) ?? []) out.add(row.report_id);
-  return out;
+  if (!sessionless) return new Set(await load(false));
+  const ids = await cachedPage(`cards-present:${[...reportIds].sort().join(",")}`, 20, () => load(true));
+  return new Set(ids);
 }
 
 /** A stack reduced to what a reader would actually see a difference in. */

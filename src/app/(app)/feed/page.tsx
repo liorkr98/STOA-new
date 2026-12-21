@@ -45,10 +45,12 @@ export default async function FeedPage({
   const { at } = atParams;
   const startSeconds = at && /^\d{1,5}$/.test(atParams.t ?? "") ? Number(atParams.t) : null;
 
-  const assembled = await loadFeedPage({ userId, at });
+  const [assembled, viewer] = await Promise.all([
+    loadFeedPage({ userId, at }),
+    userId ? loadViewerContext() : Promise.resolve(null),
+  ]);
   if (assembled.missingRequested && at) redirect(`/report/${at}`);
 
-  const viewer = userId ? await loadViewerContext() : null;
   const withSocial = await attachViewerSocial(
     assembled.publications,
     userId,

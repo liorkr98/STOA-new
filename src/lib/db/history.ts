@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedPage } from "@/lib/cache/page";
 
 /** How far back a reader's own history counts towards what Today fits to them. */
 const HISTORY_DAYS = 60;
@@ -17,6 +18,10 @@ const HISTORY_ROWS = 300;
  * Any failure returns an empty history, which Today treats as a new reader.
  */
 export async function engagedReportIds(userId: string): Promise<string[]> {
+  return cachedPage(`history:${userId}`, 20, () => loadEngagedReportIds(userId), [`today-user:${userId}`]);
+}
+
+async function loadEngagedReportIds(userId: string): Promise<string[]> {
   try {
     const admin = createAdminClient();
     const since = new Date(Date.now() - HISTORY_DAYS * 86_400_000).toISOString();

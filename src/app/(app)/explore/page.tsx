@@ -27,8 +27,10 @@ export default async function ExplorePage({
 }) {
   const [{ ticker, sector }, userId] = await Promise.all([searchParams, getSessionUserId()]);
   const sessionId = crypto.randomUUID();
-  const assembled = await loadExploreWall(userId);
-  const viewer = userId ? await loadViewerContext() : null;
+  const [assembled, viewer] = await Promise.all([
+    loadExploreWall(userId),
+    userId ? loadViewerContext() : Promise.resolve(null),
+  ]);
   const pubs = await attachViewerSocial(
     assembled.tiles.map((tile) => tile.pub),
     userId,

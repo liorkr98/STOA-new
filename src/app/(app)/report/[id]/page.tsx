@@ -50,17 +50,21 @@ export async function generateMetadata({
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [userId, edits, publicReport] = await Promise.all([
-    getSessionUserId(),
+  const userId = await getSessionUserId();
+  const [edits, publicReport, sessionReport, comments, clip, pendingRaw] = await Promise.all([
     listReportEdits(id),
     getPublicReport(id),
+    userId ? getReport(id) : Promise.resolve(null),
+    listComments(id),
+    getLiveClipForReport(id),
+    getPendingClipForReport(id),
   ]);
-  const report = userId ? await getReport(id) : publicReport;
+  const report = userId ? sessionReport : publicReport;
   if (!report) notFound();
   const author = report.author;
   const isAuthor = userId === report.author_id;
 
-  const [unlocked, subscribed, liked, saved, following, wallet, comments, clip] = await Promise.all([
+  const [unlocked, subscribed, liked, saved, following, wallet, likedIds] = await Promise.all([
     userId && report.access === "paid" ? hasUnlocked(userId, id) : Promise.resolve(false),
     userId &&
       (report.access === "subscribers" || (report.access === "paid" && report.members_included))
@@ -70,8 +74,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     userId ? hasSaved(userId, id) : Promise.resolve(false),
     userId && !isAuthor ? isFollowing(userId, report.author_id) : Promise.resolve(false),
     userId ? getWallet(userId) : Promise.resolve(null),
-    listComments(id),
-    getLiveClipForReport(id),
+    userId ? listLikedCommentIds(userId, comments.map((c) => c.id)) : Promise.resolve(new Set<string>()),
   ]);
 
   /*
@@ -87,8 +90,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   // upload starts, so for a while the publication is real and its video is
   // not, and that must never read as "no video". A failed clip is the
   // creator's to fix, so only they see it.
-  const pendingRaw = clip ? null : await getPendingClipForReport(id);
-  const pendingClip = pendingRaw && (pendingRaw.status !== "failed" || isAuthor) ? pendingRaw : null;
+  const pendingClip =
+    !clip && pendingRaw && (pendingRaw.status !== "failed" || isAuthor) ? pendingRaw : null;
   const clipEmbedUrl =
     clip && !clipMedia?.src.endsWith(".mp4") && isBunnyConfigured()
       ? bunnyEmbedUrl(clip.bunny_video_guid, { autoplay: true, muted: false })
@@ -97,12 +100,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const canRead = report.access === "free" || isAuthor || unlocked || subscribed;
   // After the entitlement check, so a reader who may read gets the locked
   // cards open and everyone else gets them sealed.
-  const cards = await listCardsForReport(id, { entitled: canRead });
+  const [cards, gatedMinutes] = await Promise.all([
+    listCardsForReport(id, { entitled: canRead }),
+    canRead ? Promise.resolve(null) : gatedReadMinutes(id),
+  ]);
   const factCheck = report.fact_check_results as unknown as FactCheckResult | null;
   const claims = factCheck?.claims ?? [];
   // A gated reader's body never arrives (RLS), so its length is counted on
   // the server and only the number comes back.
-  const minutes = canRead ? readMinutes(report.body) : await gatedReadMinutes(id);
+  const minutes = canRead ? readMinutes(report.body) : gatedMinutes;
 
   // The headline is resolved the same way ReportSchema and the feed blocks
   // resolve it, so this page can never open with no H1 at all. When the
@@ -111,7 +117,6 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const headline = report.title?.trim() || report.summary?.trim() || "Untitled research";
   const dek = report.title?.trim() ? (report.summary?.trim() ?? null) : null;
 
-  const likedIds = userId ? await listLikedCommentIds(userId, comments.map((c) => c.id)) : new Set<string>();
   const discussion = comments.map((c) =>
     toFeedComment(c, { reportAuthorId: report.author_id, viewerId: userId ?? null, likedIds }),
   );

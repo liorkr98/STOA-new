@@ -1,13 +1,16 @@
 import "server-only";
 
 import { clipsToPublications } from "@/lib/feed/build-publications";
-import { getClipCardForReport, listVideoClipCards } from "@/lib/db/video-clips";
+import { getClipCardForReport } from "@/lib/db/video-clips";
 import { recordRankingImpressions } from "@/lib/db/ranking";
 import { emptyViewerContext, loadViewerContext } from "@/lib/ranking/context";
 import { pinRequestedReport, rankClips } from "@/lib/ranking/rank";
 import { cachedPage } from "@/lib/cache/page";
+import { loadClipPublicationPool } from "@/lib/feed/clip-pool";
+import { attachSessionCards } from "@/lib/feed/build-publications";
 import type { ViewerContext } from "@/lib/ranking/types";
 import type { FeedPublication } from "@/lib/feed/types";
+import type { VideoClipCard } from "@/lib/db/video-clips";
 
 const FEED_PAGE_SIZE = 30;
 const FEED_CANDIDATE_POOL = 120;
@@ -33,8 +36,11 @@ async function assembleFeed(opts: {
   at?: string;
   sessionless: boolean;
   viewer?: ViewerContext;
+  pool?: { clips: VideoClipCard[]; publications: FeedPublication[] };
 }): Promise<AssembledFeed> {
-  const pool = await listVideoClipCards(FEED_CANDIDATE_POOL);
+  const loaded = opts.pool ?? (await loadClipPublicationPool(FEED_CANDIDATE_POOL));
+  const pool = loaded.clips;
+  const pubsById = new Map(loaded.publications.map((p) => [p.id, p]));
   const viewer = opts.viewer ?? (opts.sessionless ? emptyViewerContext() : await loadViewerContext());
   let clips = pool;
   if (opts.at && /^[0-9a-f-]{36}$/i.test(opts.at) && !pool.some((c) => c.report_id === opts.at)) {
@@ -50,9 +56,17 @@ async function assembleFeed(opts: {
   const ranked = (
     atIndex >= limit ? [pinned[atIndex], ...pinned.slice(0, atIndex), ...pinned.slice(atIndex + 1)] : pinned
   ).slice(0, limit);
-  const publications = ranked.length > 0
-    ? await clipsToPublications(ranked.map((r) => r.item), sectors, Date.now(), opts.sessionless)
-    : [];
+
+  let publications: FeedPublication[];
+  if (opts.sessionless && ranked.every((r) => pubsById.has(r.reportId))) {
+    publications = ranked.map((r) => ({ ...pubsById.get(r.reportId)! }));
+  } else {
+    publications = ranked.length > 0
+      ? await clipsToPublications(ranked.map((r) => r.item), sectors, Date.now(), opts.sessionless)
+      : [];
+  }
+  if (opts.userId) publications = await attachSessionCards(publications);
+
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of publications) pub.rankReasons = reasonsByReport.get(pub.id);
 
@@ -79,10 +93,17 @@ export async function loadFeedPage(opts: {
       assembleFeed({ userId: null, sessionless: true }),
     );
   }
+
+  const [pool, viewer] = await Promise.all([
+    loadClipPublicationPool(FEED_CANDIDATE_POOL),
+    opts.userId ? loadViewerContext() : Promise.resolve(emptyViewerContext()),
+  ]);
   return assembleFeed({
     userId: opts.userId,
     at: opts.at,
-    sessionless: !opts.userId,
+    sessionless: true,
+    viewer,
+    pool,
   });
 }
 
