@@ -99,6 +99,8 @@ export function EtfHoldings({
   return (
     <Band
       title="Top holdings"
+      accent="holdings"
+      block
       note="Jump from the fund into the names Stoa actually covers."
     >
       <div className="mt-2">
@@ -119,6 +121,7 @@ export function EtfHoldings({
               {coverage[h.symbol] ?? 0} Stoa{" "}
               {(coverage[h.symbol] ?? 0) === 1 ? "publication" : "publications"}
             </span>
+            <FollowTicker ticker={h.symbol} solid />
           </div>
         ))}
       </div>
@@ -132,7 +135,7 @@ export function EtfSectorExposure({ weights }: { weights: SectorWeight[] }) {
   const max = Math.max(...weights.map((w) => w.weightPct));
 
   return (
-    <Band title="Sector exposure" note="What the fund is actually made of.">
+    <Band title="Sector exposure" accent="exposure" block note="What the fund is actually made of.">
       <div className="etf-exposure">
         {weights.map((w) => (
           <div key={w.sector} className="etf-exposure-row">

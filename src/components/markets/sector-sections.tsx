@@ -4,8 +4,7 @@ import { Band } from "@/components/ui/band";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowSector, FollowTicker } from "@/components/markets/follow-control";
 import { FollowButton } from "@/components/follow-button";
-import { HeadlineRow, RowTag } from "@/components/today/headline-row";
-import { accessLabel } from "@/lib/today/format";
+import { HeadlineRow, PublicationRowTag } from "@/components/today/headline-row";
 import { price } from "@/lib/format";
 import type { SectorAnalyst, SectorName, SectorPayload } from "@/lib/markets/build-sector";
 import { TickerChip } from "@/components/ui/chip";
@@ -57,7 +56,7 @@ export function SectorNames({ names }: { names: SectorName[] }) {
   if (names.length === 0) return null;
 
   return (
-    <Band title="The names" note="What sits inside this sector.">
+    <Band title="The names" accent="names" block note="What sits inside this sector.">
       <div className="mt-2">
         {names.map((n) => (
           <div key={n.symbol} className="markets-row">
@@ -73,7 +72,7 @@ export function SectorNames({ names }: { names: SectorName[] }) {
             <span className="markets-row-meta num">
               {n.publications} {n.publications === 1 ? "publication" : "publications"}
             </span>
-            <FollowTicker ticker={n.symbol} />
+            <FollowTicker ticker={n.symbol} solid />
           </div>
         ))}
       </div>
@@ -91,6 +90,8 @@ export function SectorPublications({
   return (
     <Band
       title="Publications in this sector"
+      accent="Publications"
+      block
       note="Views on names here, and commentary tagged to the sector itself."
       seeAllHref="/explore"
     >
@@ -99,11 +100,7 @@ export function SectorPublications({
           <HeadlineRow
             key={item.reportId}
             item={item}
-            tag={
-              <RowTag tone={item.access === "free" ? "quiet" : "outline"}>
-                {accessLabel(item.access, item.price)}
-              </RowTag>
-            }
+            tag={<PublicationRowTag item={item} />}
           />
         ))}
       </div>
@@ -121,7 +118,7 @@ export function SectorAnalysts({
   if (analysts.length === 0) return null;
 
   return (
-    <Band title="Analysts covering this sector" note="Who publishes here most.">
+    <Band title="Analysts covering this sector" accent="Analysts" block note="Who publishes here most.">
       <div className="mt-2">
         {analysts.map((a) => (
           <div key={a.handle} className="markets-row">

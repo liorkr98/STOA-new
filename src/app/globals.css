@@ -2620,25 +2620,32 @@ body {
   }
 }
 
+/* A grey well inside the Peers block (the block rule's tiles). */
 .stock-peer {
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--r-button);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
+  transition: background-color var(--dur-1) var(--ease-hover);
+}
+a.stock-peer:hover {
+  background: var(--border);
 }
 
+/* Each figure is a grey well inside the Fundamentals block. */
 .stock-fundamentals {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-5);
-  padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-panel);
-  background: var(--surface);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stock-fundamentals > div {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
 }
 @media (min-width: 768px) {
   .stock-fundamentals {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

@@ -7,7 +7,8 @@ import { ClipSlot } from "@/components/today/clip-slot";
 import { sinceLabel, typeLabel } from "@/lib/today/format";
 import { cn } from "@/lib/design/cn";
 import type { TodayItem } from "@/lib/today/types";
-import { StanceChip } from "@/components/ui/chip";
+import { StanceChip, coralPill } from "@/components/ui/chip";
+import { accessLabel } from "@/lib/today/format";
 
 /**
  * The reading-list unit for every Today band. Mono meta line, serif headline,
@@ -83,4 +84,20 @@ export function RowTag({
   tone?: "quiet" | "solid" | "outline";
 }) {
   return <span className={cn("today-row-tag", `today-row-tag--${tone}`)}>{children}</span>;
+}
+
+/**
+ * The right-rail tag of a publication row inside a block (the block rule):
+ * its access, quiet, over the row's one coral pill, Watch for a video and
+ * Read for everything else.
+ */
+export function PublicationRowTag({ item }: { item: TodayItem }) {
+  return (
+    <>
+      <RowTag tone={item.access === "free" ? "quiet" : "outline"}>{accessLabel(item.access, item.price)}</RowTag>
+      <Link href={`/report/${item.reportId}`} className={coralPill}>
+        {item.type === "video" ? "Watch" : "Read"}
+      </Link>
+    </>
+  );
 }

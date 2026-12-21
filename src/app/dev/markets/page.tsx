@@ -1,14 +1,41 @@
 import { PriceChart } from "@/components/markets/price-chart";
-import { StockHeader } from "@/components/markets/stock-sections";
+import { StockFundamentals, StockHeader, StockPeers, StockPublications } from "@/components/markets/stock-sections";
+import type { TickerRow } from "@/lib/db/tickers";
+import type { TodayItem } from "@/lib/today/types";
 import type { Candle } from "@/lib/market/candle-types";
 
 /**
- * Dev-only seeded stock page so the price chart can be reviewed without a
- * market-data provider.
+ * Dev-only seeded stock page so the price chart and the blocks under it can be
+ * reviewed without a market-data provider.
  */
 
 const DAY = 86_400;
 const NOW = Math.floor(Date.UTC(2026, 7, 16) / 1000);
+
+const KENJI = { id: "kenji_mori", handle: "kenji_mori", displayName: "Kenji Mori", avatarUrl: null };
+const HELEN = { id: "helen_cho", handle: "helen_cho", displayName: "Helen Cho", avatarUrl: null };
+
+const PUBLICATIONS: TodayItem[] = [
+  {
+    reportId: "nvda-1", type: "video", ticker: "NVDA", direction: "long", contentBadge: ["Video", "Thesis"],
+    headline: "Nvidia: power, not wafers, is gating the next leg",
+    deck: "Packaging slots and substation queues are setting the delivery schedule.",
+    author: KENJI, publishedAt: "2026-08-16T12:00:00Z", access: "free", price: null, saved: false,
+    thumb: { thumbnailUrl: null, durationSeconds: 22 },
+  },
+  {
+    reportId: "nvda-2", type: "research", ticker: "NVDA", direction: "long", contentBadge: ["Thesis"],
+    headline: "Nvidia: the networking attach is the line the model skips",
+    deck: "InfiniBand and Spectrum-X are compounding faster than compute, off a smaller base.",
+    author: HELEN, publishedAt: "2026-08-14T12:00:00Z", access: "subscribers", price: null, saved: false, thumb: null,
+  },
+];
+
+const peer = (symbol: string, name: string, last_price: number): TickerRow => ({
+  symbol, name, sector: "Semiconductors", exchange: "NASDAQ", timezone: "America/New_York", status: "active",
+  last_price, market_cap: null, cap_band: null, metrics_updated_at: null,
+});
+const PEERS = [peer("AMD", "Advanced Micro Devices", 162.4), peer("AVGO", "Broadcom", 214.8), peer("MU", "Micron", 178.4), peer("TSM", "Taiwan Semiconductor", 186.2)];
 
 /** Deterministic walk; no Math.random so the page renders identically twice. */
 function candles(): Candle[] {
@@ -45,6 +72,10 @@ export default async function DevMarketsPage({
       />
 
       <PriceChart ticker="NVDA" candles={candles()} range={range} />
+
+      <StockPublications items={PUBLICATIONS} />
+      <StockFundamentals peRatio={52.1} marketCap={5.5e12} revenue={1.3e11} profitMargin={0.55} eps={2.94} />
+      <StockPeers peers={PEERS} coverage={{ AMD: 3, AVGO: 2, MU: 1, TSM: 0 }} />
     </article>
   );
 }

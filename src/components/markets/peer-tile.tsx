@@ -6,6 +6,7 @@ import { TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 import { useCartEnabled } from "@/components/interest-cart/gate";
 import { price } from "@/lib/format";
+import { coralPill } from "@/components/ui/chip";
 
 /**
  * One peer on a stock page. The whole tile is a link. While the Interest
@@ -34,7 +35,10 @@ export function PeerTile({
         </span>
         <DayChange percent={null} />
       </div>
-      <p className="markets-row-meta num mt-2">{publications} publications</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="markets-row-meta num whitespace-nowrap">{publications} {publications === 1 ? "publication" : "publications"}</p>
+        <span className={coralPill}>View</span>
+      </div>
     </>
   );
 

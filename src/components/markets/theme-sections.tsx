@@ -4,8 +4,7 @@ import { Band } from "@/components/ui/band";
 import { DayChange } from "@/components/markets/day-change";
 import { FollowTicker } from "@/components/markets/follow-control";
 import { FollowButton } from "@/components/follow-button";
-import { HeadlineRow, RowTag } from "@/components/today/headline-row";
-import { accessLabel } from "@/lib/today/format";
+import { HeadlineRow, PublicationRowTag } from "@/components/today/headline-row";
 import { price } from "@/lib/format";
 import { macroLevelLabel } from "@/lib/markets/instruments";
 import type { ThemePayload } from "@/lib/markets/build-theme";
@@ -61,7 +60,7 @@ export function ThemeHeader({ payload }: { payload: ThemePayload }) {
 export function ThemeNames({ payload }: { payload: ThemePayload }) {
   if (payload.names.length === 0) return null;
   return (
-    <Band title="The names" note="What the theme is made of.">
+    <Band title="The names" accent="names" block note="What the theme is made of.">
       <div className="mt-2">
         {payload.names.map((n) => (
           <div key={n.symbol} className="markets-row">
@@ -81,7 +80,7 @@ export function ThemeNames({ payload }: { payload: ThemePayload }) {
             <span className="markets-row-meta num">
               {n.publications} {n.publications === 1 ? "publication" : "publications"}
             </span>
-            <FollowTicker ticker={n.symbol} />
+            <FollowTicker ticker={n.symbol} solid />
           </div>
         ))}
       </div>
@@ -92,13 +91,13 @@ export function ThemeNames({ payload }: { payload: ThemePayload }) {
 export function ThemePublications({ payload }: { payload: ThemePayload }) {
   if (payload.publications.length === 0) return null;
   return (
-    <Band title="Publications about this theme" note="Views on its names, and commentary on them with no stance.">
+    <Band title="Publications about this theme" accent="Publications" block note="Views on its names, and commentary on them with no stance.">
       <div className="mt-2">
         {payload.publications.map((item) => (
           <HeadlineRow
             key={item.reportId}
             item={item}
-            tag={<RowTag tone={item.access === "free" ? "quiet" : "outline"}>{accessLabel(item.access, item.price)}</RowTag>}
+            tag={<PublicationRowTag item={item} />}
           />
         ))}
       </div>
@@ -109,7 +108,7 @@ export function ThemePublications({ payload }: { payload: ThemePayload }) {
 export function ThemeAnalysts({ payload, isAuthed }: { payload: ThemePayload; isAuthed: boolean }) {
   if (payload.analysts.length === 0) return null;
   return (
-    <Band title="Most active in this theme" note="Who publishes here most.">
+    <Band title="Most active in this theme" accent="active" block note="Who publishes here most.">
       <div className="mt-2">
         {payload.analysts.map((a) => (
           <div key={a.handle} className="markets-row">
