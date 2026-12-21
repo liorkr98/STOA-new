@@ -551,3 +551,23 @@ export async function listPublishedStancesSince(sinceIso: string, limit = 5000):
     return out;
   });
 }
+
+/**
+ * Publicly visible publications on these tickers since a date, newest first,
+ * with their authors. Markets reads it to list who covered a name before a
+ * move: never to grade anyone.
+ */
+export async function listCoverageOnTickers(tickers: string[], sinceIso: string, limit = 1500): Promise<Report[]> {
+  const symbols = [...new Set(tickers.map((t) => t.toUpperCase()))];
+  if (symbols.length === 0) return [];
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("reports")
+    .select(SELECT)
+    .eq("status", "published")
+    .in("ticker", symbols)
+    .gte("published_at", sinceIso)
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  return asReportRows(data).map(normalize);
+}

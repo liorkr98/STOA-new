@@ -2043,6 +2043,47 @@ says "over the past week". Today keeps the live quote's day change.
 - Helpers in `src/lib/markets/period.ts` (period words, thinning, latest session, line points)
   are tested by `npm run test:markets`.
 
+**Step 4: one theme in the spotlight.** The wall of theme cards is replaced by
+`<ThemeSpotlight>` (`theme-spotlight.tsx`): a row of theme chips (the picked one ink) and one
+theme at a time in a grey well. It shows the theme's move over the page's period with its names
+at equal weight (`basketChange`), a basket line built from their small lines (`basketLine`, each
+name's move from its own start, averaged; prices only, never stances; both tested in
+`period.test.ts`), each name with its own line, price and move, a plain coverage line ("4 Stoa
+publications this week, up from 1 last week") and the block's one coral pill, Open the theme.
+A theme with no listed names stays off the chips and is reachable from See all.
+
+**Step 5: biggest winners and losers.** `<MarketMovers>` (`market-movers.tsx`), right after the
+glance: the five biggest risers and the five biggest fallers over the page's period, in two
+columns, picked from every stock the page lists (`movers` in the Markets payload, built by
+`buildMoverPool` with each name's Stoa publications over the past 400 days through
+`listCoverageOnTickers` in `src/lib/db/reports.ts`). Each row says how many creators covered the
+name before the move and carries Follow, the row's one coral pill. Pointing at a row fills the
+panel with every creator who published on it before the period began, each once with their
+latest such piece, its type, date and stance (ink chip), and the line "Stoa lists everyone who
+covered it, any stance. It does not mark who was right." This is Bar's neutral choice
+(2026-12-20): nothing is graded, and "before the move" means before the period's start, counted
+back from now (`periodStart`, `coveredBefore` and `rankMovers` in `src/lib/markets/movers.ts`,
+tested). On a phone there is no panel; the row's count line stays.
+
+**Step 6: watch on these names.** Inside the winners and losers block, under the columns, up to
+four tiles with the newest Stoa video on any of the winners or losers that has one, in their
+order (`videosFor`, tested). The Markets payload carries `videos`: the newest video with a ready
+clip on each listed name (`newestVideos` in `build-explore.ts`, through
+`listReadyClipsForReports` and `reportsToPublications`). A tile shows the poster (`ClipThumb`),
+length, ticker, creator and headline, and opens the publication; its one coral pill is Watch.
+The strip hides when none of the names has a video.
+
+**Step 7: press and hold on a phone.** Bar's idea, like a share sheet's hold-to-pick. On a touch
+screen, a quick tap on a sector card still opens the sector. Holding it for 380ms
+(`HOLD_MS`) dims the page and pops its biggest companies up as bubbles above the finger
+(`useHoldToPick`, `sector-hold.tsx`, a portal on the body); sliding left or right picks one, with a
+short vibration on each change where the phone allows it, and a label with the company and its
+move; letting go opens that company's page. A finger that moves more than 10px before the hold
+is a scroll and cancels it; once holding, the page does not scroll. Native touch listeners
+(non-passive) carry it, since a pointer cancel can arrive mid-gesture. The bubbles grow in once
+and hold still under reduced motion. Layout maths (`bubbleCenters`, `nearestBubble`,
+`src/lib/markets/hold-pick.ts`) are tested. A mouse keeps the hover panel.
+
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
 one word of its heading in coral (`<Band accent="glance">`), and exactly one same-size filled

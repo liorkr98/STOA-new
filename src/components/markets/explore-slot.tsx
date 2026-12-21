@@ -3,12 +3,13 @@ import {
   ExploreCovered,
   ExploreEtfs,
   ExploreNewlyCovered,
-  ExploreThemes,
   ExploreUncovered,
   MarketTape,
 } from "@/components/markets/explore-bands";
 import { MarketTapeFallback } from "@/components/markets/market-tape-slot";
 import { SectorGlance } from "@/components/markets/sector-glance";
+import { ThemeSpotlight } from "@/components/markets/theme-spotlight";
+import { MarketMovers } from "@/components/markets/market-movers";
 
 /**
  * Markets bands, streamed so the page shell (title, search) can flush before
@@ -20,7 +21,8 @@ export async function ExploreSlot() {
     <>
       <MarketTape quotes={explore.tape} still explain />
       <SectorGlance sectors={explore.sectors} />
-      <ExploreThemes themes={explore.themes} />
+      <MarketMovers rows={explore.movers} videos={explore.videos} />
+      <ThemeSpotlight themes={explore.themes} />
       <ExploreCovered rows={explore.covered} />
       <ExploreNewlyCovered rows={explore.newlyCovered} />
       <ExploreEtfs rows={explore.etfs} />

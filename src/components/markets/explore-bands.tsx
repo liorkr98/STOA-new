@@ -5,8 +5,8 @@ import { PeriodChange } from "@/components/markets/market-period";
 import { FollowTicker } from "@/components/markets/follow-control";
 import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
-import type { EtfBandRow, CoveredRow, MarketRow, NewlyCoveredRow, ThemeCard } from "@/lib/markets/types";
-import { StanceChip, TickerChip, coralPill } from "@/components/ui/chip";
+import type { EtfBandRow, CoveredRow, MarketRow, NewlyCoveredRow } from "@/lib/markets/types";
+import { StanceChip, TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 
 function Px({ value }: { value: number | null }) {
@@ -15,65 +15,6 @@ function Px({ value }: { value: number | null }) {
 }
 
 export { MarketTape } from "@/components/markets/market-tape";
-
-/* -------------------------------------------------------------- themes --- */
-
-export function ExploreThemes({ themes: all }: { themes: ThemeCard[] }) {
-  // A theme with no listed names (a rates theme, say) has nothing to show on a
-  // card; it stays reachable from its own page and from See all.
-  const themes = all.filter((t) => t.constituents.length > 0);
-  if (themes.length === 0) return null;
-  return (
-    <Band
-      title="Themes"
-      accent="Themes"
-      block
-      note="Ways into the market that are not a ticker you already know."
-      seeAllHref="/explore"
-    >
-      <div className="markets-theme-grid">
-        {themes.map((theme) => (
-          <article key={theme.slug} className="markets-theme">
-            <h3 className="markets-theme-name">{theme.name}</h3>
-            <p className="markets-theme-deck">{theme.deck}</p>
-            <div className="markets-theme-list">
-              {theme.constituents.map((c) => (
-                <Link key={c.symbol} href={`/markets/${c.symbol}`} className="markets-theme-row focus-ring">
-                  <span className="num w-14 shrink-0 font-semibold">{c.symbol}</span>
-                  <span className="flex-1 text-right">
-                    <Px value={c.price} />
-                  </span>
-                  <PeriodChange symbol={c.symbol} today={c.changePercent} />
-                </Link>
-              ))}
-            </div>
-            {(theme.publicationsThisWeek > 0 || theme.publicationsLastWeek > 0) && (
-              <p className="markets-theme-foot">
-                {theme.publicationsThisWeek} Stoa {theme.publicationsThisWeek === 1 ? "publication" : "publications"}{" "}
-                this week
-                <span aria-hidden> · </span>
-                <span
-                  title="This week against last: coverage volume, never a stance"
-                  className={theme.publicationsThisWeek > theme.publicationsLastWeek ? "text-text" : "text-text-mute"}
-                >
-                  {theme.publicationsThisWeek > theme.publicationsLastWeek
-                    ? "▲"
-                    : theme.publicationsThisWeek < theme.publicationsLastWeek
-                      ? "▼"
-                      : "="}{" "}
-                  vs {theme.publicationsLastWeek} last week
-                </span>
-              </p>
-            )}
-            <Link href={`/markets/theme/${theme.slug}`} className={`${coralPill} mt-3 self-start`}>
-              Open the theme
-            </Link>
-          </article>
-        ))}
-      </div>
-    </Band>
-  );
-}
 
 /* ------------------------------------------------------------- covered --- */
 

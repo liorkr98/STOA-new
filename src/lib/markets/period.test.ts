@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isMarketPeriod, lastSession, periodWords, sparkPoints, thin } from "./period";
+import { basketChange, basketLine, isMarketPeriod, lastSession, periodWords, sparkPoints, thin } from "./period";
 
 test("only the four switch values are periods", () => {
   assert.equal(isMarketPeriod("1W"), true);
@@ -42,4 +42,29 @@ test("sparkPoints spans the box, highest value at the top", () => {
   assert.equal(pts[1], "20.0,0.0");
   assert.equal(pts[2], "40.0,5.0");
   assert.equal(sparkPoints([1], 40, 10), "");
+});
+
+test("basketLine averages each member's move from its own start", () => {
+  const line = basketLine([
+    [100, 110],
+    [50, 45],
+  ]);
+  assert.equal(line.length, 2);
+  assert.equal(line[0], 0);
+  assert.ok(Math.abs(line[1] - 0) < 1e-9);
+  assert.deepEqual(basketLine([[1]]), []);
+});
+
+test("basketLine aligns members of different lengths at the end", () => {
+  const line = basketLine([
+    [100, 100, 100, 120],
+    [10, 11],
+  ]);
+  assert.equal(line.length, 2);
+  assert.ok(Math.abs(line[1] - 15) < 1e-9);
+});
+
+test("basketChange ignores unknown moves", () => {
+  assert.equal(basketChange([2, null, 4]), 3);
+  assert.equal(basketChange([null]), null);
 });

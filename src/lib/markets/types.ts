@@ -1,4 +1,4 @@
-import type { Direction } from "@/lib/types";
+import type { ContentType, Direction } from "@/lib/types";
 
 /** A ticker as it appears in any Explore list. */
 export interface MarketRow {
@@ -77,6 +77,38 @@ export interface EtfBandRow {
   changePercent: number | null;
 }
 
+/** One Stoa publication on a name, for "covered before the move". Never a grade. */
+export interface CoverNote {
+  reportId: string;
+  handle: string;
+  name: string;
+  avatarUrl: string | null;
+  stance: Direction | null;
+  type: ContentType;
+  publishedAt: string;
+}
+
+/** A name that can show up among the biggest winners and losers. */
+export interface MoverRow {
+  symbol: string;
+  company: string;
+  price: number | null;
+  changePercent: number | null;
+  /** Its Stoa publications over the past year and a bit, newest first. */
+  covers: CoverNote[];
+}
+
+/** A recent Stoa video on a name the page lists, for "Watch on these names". */
+export interface MarketVideo {
+  reportId: string;
+  ticker: string;
+  headline: string;
+  thumbnailUrl: string | null;
+  durationSeconds: number;
+  analyst: { id: string; displayName: string };
+  publishedAt: string;
+}
+
 export interface ExplorePayload {
   tape: TapeQuote[];
   themes: ThemeCard[];
@@ -85,4 +117,6 @@ export interface ExplorePayload {
   sectors: SectorTile[];
   uncovered: MarketRow[];
   etfs: EtfBandRow[];
+  movers: MoverRow[];
+  videos: MarketVideo[];
 }
