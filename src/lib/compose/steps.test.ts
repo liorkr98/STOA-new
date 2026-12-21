@@ -59,10 +59,6 @@ describe("advanceFor on the spine", () => {
       label: "Continue",
       blocker: null,
     });
-    assert.deepEqual(advanceFor("thesis", "tags", { ...empty, primaryTag: "semis" }), {
-      label: "Continue",
-      blocker: null,
-    });
   });
 
   it("caps a brief", () => {

@@ -60,6 +60,7 @@ import { UNIVERSE } from "@/lib/universe";
 import { CardTray } from "@/components/compose/card-tray";
 import { CardLibrary } from "@/components/compose/card-library";
 import { CardsScreen } from "@/components/compose/cards-screen";
+import { ItsLive } from "@/components/compose/its-live";
 import { CardEditorDialog } from "@/components/compose/card-editor";
 import {
   AiAssistant,
@@ -412,6 +413,8 @@ export function StudioEditor({
   // this, a tick landing mid-publish can write status:"draft" and a stale body
   // over a row publishReport just (or is concurrently) flipping to "published".
   const isPublishingRef = useRef(false);
+  /** Set once the piece is out: the workspace gives way to the "It's live" screen. */
+  const [live, setLive] = useState<{ id: string; videoProcessing: boolean } | null>(null);
 
   const hasCard = true;
   const bodyJson = useMemo(() => JSON.stringify(docJson), [docJson]);
@@ -804,7 +807,7 @@ export function StudioEditor({
         pendingVideo
           ? "Saved. The video is processing and appears when it is ready."
           : (res.sections?.length ?? 0) > 0
-            ? "Saved. The publication now shows an EDITED marker."
+            ? "Saved. The publication now shows an edited mark."
             : "Nothing had changed, so nothing was recorded.",
       );
     } catch (e) {
@@ -1104,7 +1107,8 @@ export function StudioEditor({
       halfDone: blocker,
       // A live publication's stance is frozen with its ticker: it opens to
       // be read, never to be changed, and cannot be added after the fact.
-      locked: editingPublished && def.key === "stance" && !added,
+      // Boosting a live piece is done from the piece in Studio, not by an edit.
+      locked: editingPublished && ((def.key === "stance" && !added) || def.key === "boost"),
     };
   });
 
@@ -1220,7 +1224,7 @@ export function StudioEditor({
               views_certified: disclosure.viewsCertified,
             }
           : {}),
-      }, !pendingVideo);
+      }, !author && !pendingVideo);
 
       if (!published || "error" in published) {
         const reason = published && "error" in published ? published.error : "Could not publish.";
@@ -1242,8 +1246,12 @@ export function StudioEditor({
             onProgress: (pct) => setCaptureStatus(`Uploading video... ${Math.round(pct)}%`),
           });
           videoFileRef.current = null;
-          toast.success("Published. The video is processing and appears when it is ready.");
-          window.location.href = `/report/${published.id}`;
+          if (author) {
+            setCaptureStatus(null);
+            setLive({ id: published.id, videoProcessing: true });
+          } else {
+            window.location.href = `/report/${published.id}`;
+          }
         } catch (err) {
           // The report is already locked, so this must not read as a failed
           // publish: the clip can be attached again from the publication. Hold
@@ -1256,6 +1264,9 @@ export function StudioEditor({
           toast.error(reason);
           isPublishingRef.current = false;
         }
+      } else if (published.id) {
+        setCaptureStatus(null);
+        setLive({ id: published.id, videoProcessing: false });
       }
     } catch (e) {
       if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) {
@@ -1266,6 +1277,7 @@ export function StudioEditor({
       }
     }
   }, [
+    author,
     draftId,
     type,
     title,
@@ -1379,15 +1391,15 @@ export function StudioEditor({
   const heading: { title: string; accent: string } = (() => {
     switch (stepKey) {
       case "video":
-        return { title: "Add your video", accent: "video" };
+        return videoChosen || editingPublished
+          ? { title: "Your video", accent: "video" }
+          : { title: "Add your video", accent: "video" };
       case "brief":
         return { title: "Write your take", accent: "take" };
       case "thesis":
         return role === "feature"
           ? { title: "Add a thesis", accent: "thesis" }
           : { title: "Write your report", accent: "report" };
-      case "tags":
-        return { title: "Where it shows up", accent: "shows up" };
       case "stance":
         return { title: "Your stance", accent: "stance" };
       case "cards":
@@ -1395,6 +1407,7 @@ export function StudioEditor({
       case "boost":
         return { title: "Boost it", accent: "Boost" };
       case "publish":
+        if (editingPublished) return { title: "Edit what's live", accent: "live" };
         return stepFacts.readyToPublish
           ? { title: "Ready to publish", accent: "publish" }
           : { title: "Almost ready to publish", accent: "publish" };
@@ -1473,6 +1486,26 @@ export function StudioEditor({
       )}
     </>
   );
+
+  if (live && author) {
+    return (
+      <ItsLive
+        reportId={live.id}
+        videoProcessing={live.videoProcessing}
+        preview={{
+          author,
+          type: contentTypeFor(pubType),
+          headline: title,
+          deck: summary,
+          excerpt: isBrief ? null : plainText.slice(0, 600),
+          ticker: hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null,
+          direction: hasStance ? direction : null,
+          access,
+          readMinutes: isBrief ? null : readMinutesFor(plainText),
+        }}
+      />
+    );
+  }
 
   return (
     // The class height is only the guess for the server-rendered paint; the
@@ -1573,21 +1606,26 @@ export function StudioEditor({
                 before they type. Brass, not rust: correcting yourself in the
                 open is the right thing to do. */}
             {editingPublished ? (
-              <div className="mb-6 rounded-panel border border-[var(--notice-edge)] bg-[var(--notice-soft)] p-3.5">
-                <p className="num text-ticker text-text-mute">
-                  This publication is live
-                </p>
-                <p className="mt-1.5 text-ticker leading-relaxed text-text">
-                  You can change the headline, the standfirst, the text, the cards and
-                  the tags. Saving records an EDITED marker on the publication showing what
-                  changed and when, which readers can open.
-                </p>
-                <p className="mt-1.5 text-ticker leading-relaxed text-text-mute">
-                  The type, the stance, the pricing and the access setting cannot change.
-                  {videoReplaceable
-                    ? " There is no playable clip yet. Attach one on the video step, then save."
-                    : null}
-                </p>
+              <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-inner bg-surface-2 px-3.5 py-2.5 text-ticker">
+                <span className="rounded-chip bg-coral px-2.5 py-0.5 font-semibold">Live</span>
+                <span className="text-text">Edits show an edited mark</span>
+                <span className="num text-text-mute">
+                  Locked:{" "}
+                  {[
+                    hasStance && ticker.trim()
+                      ? `${ticker.trim().toUpperCase()}${direction ? ` ${direction[0]!.toUpperCase()}${direction.slice(1)}` : ""}`
+                      : null,
+                    typeDef.label,
+                    access === "free" ? "Free" : access === "paid" ? "One-time unlock" : "Premium",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                {videoReplaceable ? (
+                  <span className="w-full text-text-mute">
+                    No playable clip yet. Attach one on the video step, then save.
+                  </span>
+                ) : null}
               </div>
             ) : null}
 
@@ -1603,7 +1641,7 @@ export function StudioEditor({
                 editingPublished && stepKey === "video"
                   ? videoReplaceable
                     ? "There is no playable clip on this publication yet. Choose one here, then save."
-                    : "The clip and what is placed on it are the record. They open here to be read."
+                    : "The clip and what is on it can't change."
                   : current.blurb
               }
               back={back}
@@ -1822,6 +1860,7 @@ export function StudioEditor({
                       />
                     </Band>
                     <FeaturesMenu typeNoun={typeDef.key} rows={featureRows} onOpen={goStep} />
+                    {editingPublished ? null : (
                     <PublishPanel
                       ticker={ticker}
                       access={access}
@@ -1838,6 +1877,7 @@ export function StudioEditor({
                       disclosure={disclosure}
                       onDisclosure={setDisclosure}
                     />
+                    )}
                     {hasWriter && plainText.trim() ? (
                       <FactCheckerPanel
                         text={plainText}
@@ -1875,14 +1915,25 @@ export function StudioEditor({
                     >
                       Open the full preview
                     </button>
-                    <PublishButton
-                      label={`Publish ${typeDef.key}`}
-                      disabledReason={publishBlockedBy}
-                      onPublish={onPublishClick}
-                      pending={pending}
-                      busyLabel={captureStatus}
-                      error={error}
-                    />
+                    {editingPublished ? (
+                      <PublishButton
+                        label="Save changes"
+                        disabledReason={tags.primary ? null : "Choose a primary tag."}
+                        onPublish={() => startDraft(() => persistEdit())}
+                        pending={savingDraft}
+                        busyLabel="Saving..."
+                        error={error}
+                      />
+                    ) : (
+                      <PublishButton
+                        label={`Publish ${typeDef.key}`}
+                        disabledReason={publishBlockedBy}
+                        onPublish={onPublishClick}
+                        pending={pending}
+                        busyLabel={captureStatus}
+                        error={error}
+                      />
+                    )}
                   </div>
                 </div>
                 </StepErrorBoundary>

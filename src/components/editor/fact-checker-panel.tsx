@@ -135,8 +135,7 @@ export function FactCheckerPanel({
 
       {!result && !pending && (
         <p className="t-meta text-ticker">
-          Optional, and worth the credits: claims are classified and checked against live market
-          data, and readers see the result on the published piece.
+          Optional. Readers see the result.
         </p>
       )}
 

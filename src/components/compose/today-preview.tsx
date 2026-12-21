@@ -29,6 +29,8 @@ export function TodayPreview({
   access,
   readMinutes,
   className,
+  title = "How it looks on Today",
+  accent = "Today",
 }: {
   author: PreviewAuthor;
   type: ContentType;
@@ -41,6 +43,8 @@ export function TodayPreview({
   access: AccessType;
   readMinutes: number | null;
   className?: string;
+  title?: string;
+  accent?: string;
 }) {
   const [now] = useState(() => new Date().toISOString());
   const analyst: TodayAnalyst = {
@@ -54,7 +58,7 @@ export function TodayPreview({
     type,
     ticker: ticker || null,
     direction: ticker ? direction : null,
-    contentBadge: type === "research" ? ["Thesis"] : [],
+    contentBadge: type === "research" ? ["Thesis"] : type === "video" ? ["Video"] : [],
     headline: headline.trim() || "Your headline",
     deck: deck?.trim() || null,
     author: analyst,
@@ -68,7 +72,7 @@ export function TodayPreview({
     locked: false,
   };
   return (
-    <Band block className={className ?? "band-flush md:!px-5 md:!pb-5 md:!pt-4"} title="How it looks on Today" accent="Today">
+    <Band block className={className ?? "band-flush md:!px-5 md:!pb-5 md:!pt-4"} title={title} accent={accent}>
       <div className="rounded-inner bg-surface-2 p-3">
         <div inert className="pointer-events-none select-none">
           <FeedCard item={item} move={null} />

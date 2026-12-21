@@ -1844,7 +1844,10 @@ button, **Publish {type}** (`<PublishButton>`), with what still blocks it under 
    belongs to the publication rather than to composing it, so the same panel is reachable after
    publish from the item in Studio.
 Disclosures gate the button, and so does the primary tag. Publish is one press, with no
-confirmation modal and no ceremony.
+confirmation modal and no ceremony. It lands on the **"It's live" screen** (`<ItsLive>`): "It's
+live" with one coral word, the piece in an "On Today now" block, a coral Share, Open it and Write
+another. On a live piece the screen is "Edit what's live": no access, no disclosures, and Save
+changes in place of Publish (docs/COMPOSE.md, Saving).
 
 **Pre-publish fact-check panel:** a "Run fact-check" button; while running, a calm inline loading
 state; once complete, the claim-by-claim breakdown with an inline "Add source" input on each

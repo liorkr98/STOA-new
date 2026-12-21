@@ -1565,10 +1565,11 @@ export function VideoRung({
           onText={(id, text) => patch(id, { text })}
         />
         {frozen ? (
-          <p className="mt-2 text-ticker leading-snug text-text-mute">
-            {hasClip && !src ? "The saved clip plays here once it has been processed. " : null}
-            This clip and what is placed on it are the record of the publication. They cannot change.
-          </p>
+          hasClip && !src ? (
+            <p className="mt-2 text-ticker leading-snug text-text-mute">
+              The saved clip plays here once it has been processed.
+            </p>
+          ) : null
         ) : !src ? (
           <p className="num mt-2 text-ticker text-text-mute">
             {hasClip ? "The saved clip plays here once it has been processed" : "No video loaded"} · the stage runs a{" "}

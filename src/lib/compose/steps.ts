@@ -23,7 +23,7 @@
 import type { PublicationType } from "@/lib/compose/modes";
 import type { Direction } from "@/lib/types";
 
-export type StepKey = "video" | "brief" | "thesis" | "stance" | "cards" | "boost" | "tags" | "publish";
+export type StepKey = "video" | "brief" | "thesis" | "stance" | "cards" | "boost" | "publish";
 
 export type FeatureKey = "stance" | "cards" | "thesis" | "boost";
 
@@ -41,7 +41,6 @@ const SPINE_STEPS: Record<Exclude<StepKey, "stance" | "cards" | "boost" | "publi
   video: { key: "video", label: "Video" },
   brief: { key: "brief", label: "The take" },
   thesis: { key: "thesis", label: "The report" },
-  tags: { key: "tags", label: "Tags" },
 };
 
 export const PUBLISH_STEP: StepDef = { key: "publish", label: "Publish" };
@@ -150,8 +149,6 @@ export function stepState(key: StepKey, f: StepFacts, role: StepRole = "spine"):
       return f.cardCount > 0 ? "done" : "empty";
     case "boost":
       return f.boosted ? "done" : "empty";
-    case "tags":
-      return f.hasTags ? "done" : "empty";
     case "publish":
       return f.readyToPublish ? "done" : "empty";
   }
@@ -274,8 +271,6 @@ export function advanceFor(type: PublicationType, key: StepKey, s: AdvanceInput)
     }
     case "boost":
       return s.boosted ? done() : skip;
-    case "tags":
-      return s.primaryTag ? go() : go("Choose a primary tag.");
     case "publish":
       return go();
   }

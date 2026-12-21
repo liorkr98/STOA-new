@@ -225,12 +225,13 @@ missing). Overlays are stored
 with the publication (`reports.video_edit`) and drawn by Stoa's player over
 the clip, from the same renderer as "Preview as it will publish". They are
 not composited into the video file: a clip shared or downloaded elsewhere
-plays without them, and the editor says so under the timeline.
+plays without them. "Add overlay" is a coral pill, and the selected
+overlay's settings and the Cover sit in grey wells.
 
 On a live publication the video screen opens to be read (`frozen` on
 `VideoRung`): the picture plays as it publishes, and there is no Record,
-Replace or Remove, no trim, no toolbar and no inspector. A line under the
-picture says the clip and what is placed on it are the record. Saving an edit
+Replace or Remove, no trim, no toolbar and no inspector; the heading reads
+"Your video" and one line says the clip can't change. Saving an edit
 to a live piece never sends the video edit, so offering those controls would
 have been a lie.
 
@@ -240,10 +241,17 @@ There is no Save draft button. The draft saves itself: every thirty seconds
 while there are unsaved changes, on every screen change, when the tab goes
 to the background, when a card's editor closes with Done, and before leaving
 through the dialog below. The true state sits in the header on a desktop
-(`DRAFT · SAVED JUST NOW`) and beside the forward button on a phone, and it
+("Saved just now") and beside the forward button on a phone, and it
 never goes quiet: "Unsaved changes", "Saving…", "Saved just now" (then
 "Saved 3 min ago"), or "Not saved: <reason>" in rust when the server refused.
 Any change counts, not only words.
+
+**After Publish** the workspace gives way to the "It's live" screen
+(`<ItsLive>`, `src/components/compose/its-live.tsx`): the piece as it now
+sits on Today ("On Today now"), a coral Share (the share sheet, or the link
+copied), Open it, and Write another. A video still processing says so in one
+line. Publish therefore no longer redirects to the report page; it only does
+when there is no author to draw the preview with.
 
 Leaving with unsaved work is never silent. A reload, a closed tab or a typed
 address gets the browser's own prompt. One of the app's own links opens a
@@ -252,7 +260,11 @@ Publishing navigates on purpose and is never interrupted.
 
 Editing a live publication is the one place a button stays: **Save changes**
 in the header, because an edit files a public EDITED marker and must be
-meant. The stance is frozen with the ticker and cannot change; its row on
+meant. Every screen opens with one grey-well line: a coral Live chip, "Edits
+show an edited mark", and what is locked (the stance, the type, the access).
+The publish screen becomes "Edit what's live": tags, the features menu and
+the preview, with Save changes as its one coral button; who can read it and
+the disclosures are not shown, because neither can change. The stance is frozen with the ticker and cannot change; its row on
 the features menu opens to be read, and a live piece with no stance cannot
 gain one. A live clip cannot change either, unless the piece has none that
 plays.
