@@ -146,6 +146,7 @@ function SectorCard({
       <Link
         href={sectorHref(sector.name)}
         className="markets-glance-head focus-ring"
+        draggable={false}
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse") onSector();
         }}
@@ -172,6 +173,7 @@ function SectorCard({
                 key={l.symbol}
                 href={`/markets/${encodeURIComponent(l.symbol)}`}
                 className={on ? "markets-glance-box is-active focus-ring" : "markets-glance-box focus-ring"}
+                draggable={false}
                 style={{
                   flexGrow: Math.max(share, 0.04),
                   background: tint(l.changePercent, view.scale),
