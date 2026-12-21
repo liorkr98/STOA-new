@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { bubbleCenters, HOLD_MS, HOLD_SLOP_PX, nearestBubble } from "@/lib/markets/hold-pick";
+import { bubbleCenters, bubbleTop, HOLD_MS, HOLD_SLOP_PX, nearestBubble, pickAt } from "@/lib/markets/hold-pick";
 import type { SectorLeader } from "@/lib/markets/types";
 
 interface Picker {
   centers: number[];
   y: number;
+  /** The bubble under the finger, or -1 when the finger slid away to cancel. */
   index: number;
   /** The phone took the touch away mid-hold: the bubbles stay up and are tapped instead. */
   open?: boolean;
@@ -77,9 +78,9 @@ export function useHoldToPick(leaders: SectorLeader[]) {
       e.preventDefault();
       const p = current.current;
       if (!p) return;
-      const index = nearestBubble(t.clientX, p.centers);
+      const index = pickAt(t.clientX, t.clientY, p.y, p.centers);
       if (index !== p.index) {
-        buzz(6);
+        if (index >= 0) buzz(6);
         show({ ...p, index });
       }
     };
@@ -95,7 +96,8 @@ export function useHoldToPick(leaders: SectorLeader[]) {
     const onCancel = () => {
       clear();
       const p = current.current;
-      if (held.current && p) show({ ...p, open: true });
+      if (held.current && p && p.index >= 0) show({ ...p, open: true });
+      else show(null);
       held.current = false;
     };
     el.addEventListener("touchstart", onStart, { passive: true });
@@ -163,7 +165,7 @@ function HoldBubbles({
   onClose: () => void;
 }) {
   const chosen = leaders[picker.index];
-  const top = Math.max(picker.y - 96, 72);
+  const top = bubbleTop(picker.y);
   const change = chosen?.changePercent;
   return (
     <div
@@ -171,6 +173,14 @@ function HoldBubbles({
       aria-hidden={!picker.open}
       onClick={picker.open ? onClose : undefined}
     >
+      {picker.index < 0 && !picker.open && (
+        <p
+          className="markets-hold-label"
+          style={{ top: top - 44, left: (picker.centers[0]! + picker.centers[picker.centers.length - 1]!) / 2 }}
+        >
+          <span className="font-semibold text-text">Let go to cancel</span>
+        </p>
+      )}
       {chosen && (
         <p className="markets-hold-label" style={{ top: top - 44, left: picker.centers[picker.index] }}>
           <span className="font-semibold text-text">{chosen.company}</span>
