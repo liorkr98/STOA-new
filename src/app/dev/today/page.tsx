@@ -37,6 +37,11 @@ import type {
  */
 
 const NOW = Date.parse("2026-08-18T14:00:00Z");
+
+const XOM_THESIS =
+  "For twenty years Exxon was a refiner with an exploration habit. Guyana turns that around. By 2027 a third of upstream cash flow comes from one basin with a breakeven below $35, and the market still prices the whole group on the refining cycle. The Stabroek block is adding a floating production vessel almost every year, and each one pays back in under two years at today's prices.";
+const CAT_THESIS =
+  "Caterpillar's order book is being read as a construction cycle. Look at what is in it: power generation for data centres, turbines and the switchgear around them. That backlog runs past the next downturn, and the screen that sorts Caterpillar with the cyclicals misses it.";
 const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
 
 // Fixture ids are the handle: stable, so the placeholder colour is stable here too.
@@ -85,7 +90,7 @@ const lead = item("t-lead", LENA, "research", "Nvidia: power, not wafers, is gat
   ticker: "NVDA", direction: "long", sector: "Semiconductors", secs: 22, hours: 2, stageMarker: "TRENDING",
 });
 const secondary = [
-  item("t-s1", KAI, "research", "Exxon: Guyana's breakeven is below the number the sector multiple implies", null, { ticker: "XOM", direction: "long", sector: "Energy", hours: 4 }),
+  item("t-s1", KAI, "research", "Exxon: Guyana's breakeven is below the number the sector multiple implies", null, { ticker: "XOM", direction: "long", sector: "Energy", hours: 4, readMinutes: 11, excerpt: XOM_THESIS }),
   item("t-s2", PRIYA, "short_post", "PayPal: branded checkout stopped shrinking, which is the only fact I needed", null, { ticker: "PYPL", direction: "long", sector: "Financials", secs: 40, hours: 5 }),
   item("t-s3", MARCUS, "research", "Tesla: energy storage cannot carry the auto multiple", null, { ticker: "TSLA", direction: "short", sector: "Autos", hours: 7 }),
 ];
@@ -93,7 +98,7 @@ const trending: TodayItem[] = [
   item("tr1", NOOR, "research", "Eaton: the transformer backlog is a decade, not a cycle", null, { ticker: "ETN", direction: "long", sector: "Industrials", secs: 210, hours: 6 }),
   item("tr2", DANA, "research", "Tower: specialty foundry utilisation turned before the commentary did", null, { ticker: "TSEM.TA", direction: "long", sector: "Semiconductors", secs: 36, hours: 9, stageMarker: "NEW" }),
   item("tr3", KAI, "short_post", "Chevron: the Hess integration is the work, and it is not done", null, { ticker: "CVX", direction: "hold", sector: "Energy", secs: 40, hours: 10 }),
-  item("tr4", MARCUS, "research", "Caterpillar: the order book is a grid story that the cycle screen misses", null, { ticker: "CAT", direction: "long", sector: "Industrials", hours: 12 }),
+  item("tr4", MARCUS, "research", "Caterpillar: the order book is a grid story that the cycle screen misses", null, { ticker: "CAT", direction: "long", sector: "Industrials", hours: 12, readMinutes: 8, excerpt: CAT_THESIS }),
   item("tr5", PRIYA, "research", "Visa: value-added services are the line that regulation does not touch", null, { ticker: "V", direction: "long", sector: "Financials", secs: 200, hours: 14 }),
   item("tr6", LENA, "research", "TSMC: the N2 ramp is a utilisation story, not a demand story", null, { ticker: "TSM", direction: "long", sector: "Semiconductors", secs: 210, hours: 20 }),
   item("tr7", NOOR, "research", "Deere: the agriculture downcycle is the one the screen sees", null, { ticker: "DE", direction: "long", sector: "Industrials", hours: 22 }),
@@ -109,6 +114,8 @@ const more: TodayItem[] = [
   item("d3", KAI, "short_post", "SLB: international rigs are rolling over, and the guide still assumes they are not", null, { ticker: "SLB", direction: "short", sector: "Energy", secs: 48, hours: 11 }),
   item("d4", NOOR, "research", "Eaton: the transformer backlog is a decade, not a cycle", null, { ticker: "ETN", direction: "long", sector: "Industrials", secs: 130, hours: 19 }),
   item("d5", MARCUS, "research", "JPMorgan: nothing wrong with it, and nothing to add", null, { ticker: "JPM", direction: "hold", sector: "Financials", secs: 42, hours: 27 }),
+  item("l1", DANA, "research", "Israeli banks: the deposit number nobody models", null, { ticker: "LUMI.TA", direction: "long", sector: "Financials", hours: 3, access: "subscribers", locked: true }),
+  item("l2", LENA, "research", "ASML: the High-NA order book, line by line", null, { ticker: "ASML", direction: "long", sector: "Semiconductors", secs: 400, hours: 19, access: "paid", price: 12, locked: true }),
 ];
 // The feed, the way the real page ranks it.
 const feed: TodayItem[] = [lead, ...secondary, ...trending, ...more];
@@ -221,15 +228,14 @@ function storiesFor(people: TodayFace[], signedOut: boolean): Record<string, Fee
 }
 
 /**
- * The publication behind each post with a clip, for the tap overlay: a Feed
- * fixture's clip under the post's own words and analyst. Signed out, gated.
+ * The publication behind each post, for the tap overlay: a Feed fixture's
+ * clip under the post's own words and analyst, or no clip for written work.
+ * Signed out, clips are gated.
  */
 function watchFor(items: TodayItem[], signedOut: boolean): Record<string, FeedPublication> {
   const clips = fixturePublications().filter((p) => p.clipId);
   const out: Record<string, FeedPublication> = {};
-  items
-    .filter((it) => it.thumb)
-    .forEach((it, i) => {
+  items.forEach((it, i) => {
       const base = clips[i % clips.length];
       const pub: FeedPublication = {
         ...base,
@@ -244,9 +250,21 @@ function watchFor(items: TodayItem[], signedOut: boolean): Record<string, FeedPu
         publishedAt: it.publishedAt ?? base.publishedAt,
         followingAnalyst: false,
       };
-      out[it.reportId] = signedOut
-        ? { ...pub, clipId: null, embedUrl: null, playbackUrl: null, captionUrl: null, watchGated: true }
-        : pub;
+      const written: FeedPublication = {
+        ...pub,
+        clipId: null,
+        embedUrl: null,
+        playbackUrl: null,
+        thumbnailUrl: null,
+        captionUrl: null,
+        durationSeconds: 0,
+        videoEdit: null,
+      };
+      out[it.reportId] = !it.thumb
+        ? written
+        : signedOut
+          ? { ...pub, clipId: null, embedUrl: null, playbackUrl: null, captionUrl: null, watchGated: true }
+          : pub;
     });
   return out;
 }

@@ -42,6 +42,7 @@ import type {
   TodayTickerRow,
 } from "@/lib/today/types";
 import { stanceChips } from "@/lib/db/publication-row";
+import { bodyWords, readMinutes } from "@/lib/reports/reading";
 
 
 function toAnalyst(profile: Profile): TodayAnalyst {
@@ -111,7 +112,21 @@ function toItem(report: Report, ctx: Ctx): TodayItem | null {
       return sym ? ctx.sectorByTicker.get(sym) ?? null : null;
     })(),
     stageMarker: pubMarker === "TRENDING" || authorMarker === "TRENDING" ? "TRENDING" : (pubMarker ?? authorMarker),
+    readMinutes: report.type === "research" ? readMinutes(report.body) : null,
+    excerpt: report.type === "research" && report.access === "free" ? excerptOf(report.body) : null,
   };
+}
+
+/** How much of a free thesis Today carries: enough for a card and the words beside a clip. */
+const EXCERPT_CHARS = 900;
+
+/** The opening of a body as plain text, cut at a word, or null when there is none. */
+export function excerptOf(body: string | null | undefined): string | null {
+  const words = bodyWords(body).replace(/\s+/g, " ").trim();
+  if (!words) return null;
+  if (words.length <= EXCERPT_CHARS) return words;
+  const cut = words.slice(0, EXCERPT_CHARS);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), EXCERPT_CHARS - 40)).trimEnd()}…`;
 }
 
 function sampleFor(report: Report): AttentionSample {
@@ -345,6 +360,15 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     if (feed.length >= 48) break;
   }
 
+  // Paid and members-only work the reader has not joined shows its headline
+  // only, and carries none of its words.
+  const joined = new Set(subscribedIds);
+  const lockFor = (it: TodayItem): TodayItem =>
+    it.access !== "free" && !joined.has(it.author.id) && it.author.id !== userId
+      ? { ...it, locked: true, excerpt: null, deck: null }
+      : it;
+  for (let i = 0; i < feed.length; i++) feed[i] = lockFor(feed[i]);
+
   // The faces: everyone who posted in the last 24 hours, newest first. On a
   // quiet day the most recent posters, so the row is never a promise of
   // "today" that the data cannot keep. Signed in, only the analysts the reader
@@ -416,7 +440,8 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   // feed's ranking. Ready posters only.
   const clipRanked = ranked
     .map((r) => items.get(r.id))
-    .filter((it): it is TodayItem => Boolean(it && it.thumb && !it.thumb.processing));
+    .filter((it): it is TodayItem => Boolean(it && it.thumb && !it.thumb.processing))
+    .map(lockFor);
   const trending = [
     ...clipRanked.filter((it) => it.stageMarker === "TRENDING"),
     ...clipRanked.filter((it) => it.stageMarker !== "TRENDING"),

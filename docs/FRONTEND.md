@@ -906,7 +906,7 @@ block on top and then a single masonry of posts that reveal as they scroll in, w
 blocks between the posts. The Direction B page of 2026-09-27 (lead, Worth your next minute, Your
 desk, More on, Worth reading) is gone, and so is the rail (Bar's decision, 2026-12-20: no rail on
 Today; its lists, the faces row and market news became blocks in the feed). Tapping a clip opens
-it over Today (below). Still to come: theses and members-only posts in the feed (step 4).
+it over Today (below), and so does tapping any post's headline.
 
 Files: `<TodayPage>` (`src/components/today/today-page.tsx`); the ETF block in `today-etf.tsx`
 (`<TodayEtfSlot>` streams it, `<TodayEtf>` draws it); the feed in `today-feed.tsx` (client) and
@@ -939,7 +939,11 @@ widening of the one-coral-per-view rule for Today's blocks.
    then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip with a 4:5, 1:1
    or 3:4 picture, the ticker and stance on the picture, the duration and a play mark), **headline**
    (a thesis with a clip: a 16:10 picture and the headline as a title, some taking two columns),
-   and **text** (no clip: the headline, the deck and the stance). Each shows the face, name, time
+   **text** (no clip: the headline, the deck and the stance; a free thesis shows its opening
+   paragraph instead of the deck, six lines at most, and says `Thesis · 11 min read`), and
+   **locked** (paid or members-only work the reader has not joined: the headline only, three
+   blurred bars standing in for the words, and a coral `Join to read`, with the price when it is a
+   one-off purchase; its picture and words never reach the page). Each shows the face, name, time
    and kind (Video, Brief, Thesis, Thesis with video, Note), Trending or New when the lifecycle
    says so, and a **tag** in the footer: the ticker with its day move (green or red, ▲/▼), else its
    sector or theme. 4 columns from 1000px, 3 from 720px, 2 from 520px, 1 on a phone. Every gap,
@@ -1022,13 +1026,20 @@ gated for a signed-out reader like the faces. It plays in the Feed's own player 
 as a host, `.feed-snap-watch`), sound off at first, each clip carrying on to the next.
 - **Desktop:** an overlay on a dimmed Today: the player on the left and, beside it, the analyst
   with a coral `Follow`, the kind, time and length, the title and deck, the ticker and stance,
-  `Open the full page`, and **Up next** (three clips; picking one jumps to it). Arrow keys move
+  `Open the full page`, and **Up next**. A free thesis adds its opening (up to 900 characters,
+  plain text, `excerpt` in the payload) and `Read the whole thesis · 11 min`; a locked post shows
+  its title, the blurred bars, "For members of Noa." and a coral `Join to read` in place of any
+  words. A written piece plays as the Feed's readable card on the left (three clips; picking one jumps to it). Arrow keys move
   through the queue; Escape, the X or Back returns to Today.
 - **Phone:** a temporary Feed that fills the screen, starting at the tapped clip, under a bar with
   `← Today` and `1 of 13 · pull down to go back`. Scrolling down carries on through the queue;
   pulling down from the first clip (already at the top) returns to Today, as do the button and
   Back. Opening pushes one history entry (`stoaWatch`), so Back closes it.
 A cmd-, ctrl- or shift-click still opens the publication's page, since the picture is a link.
+The queue starts at whatever was tapped (a clip, a thesis or a locked post) and carries on through
+the clips after it. **Locked** is decided on the server (`buildTodayPage`): `access` is not free,
+the reader is not a member of the analyst and is not the analyst. A one-off purchase the reader
+already made still shows locked on Today (purchases are not read there); its page opens it.
 
 **Rules.** Every image and card is rounded (`rounded-panel`, `rounded-inner` inside). The only
 mono is the ticker. Coral follows the block rule above; green and red only on price moves (with the Interest Cart on, the stance is ink). A post
