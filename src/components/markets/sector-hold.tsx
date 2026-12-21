@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { shortName } from "@/lib/extension/names";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { bubbleCenters, HOLD_MS, HOLD_SLOP_PX, nearestBubble } from "@/lib/markets/hold-pick";
+import { bubbleCenters, bubbleTop, HOLD_MS, HOLD_SLOP_PX, nearestBubble, pickAt } from "@/lib/markets/hold-pick";
 import type { SectorLeader } from "@/lib/markets/types";
 
 interface Picker {
   centers: number[];
   y: number;
+  /** The bubble under the finger, or -1 when the finger slid away to cancel. */
   index: number;
   /** The phone took the touch away mid-hold: the bubbles stay up and are tapped instead. */
   open?: boolean;
@@ -77,9 +79,9 @@ export function useHoldToPick(leaders: SectorLeader[]) {
       e.preventDefault();
       const p = current.current;
       if (!p) return;
-      const index = nearestBubble(t.clientX, p.centers);
+      const index = pickAt(t.clientX, t.clientY, p.y, p.centers);
       if (index !== p.index) {
-        buzz(6);
+        if (index >= 0) buzz(6);
         show({ ...p, index });
       }
     };
@@ -95,7 +97,8 @@ export function useHoldToPick(leaders: SectorLeader[]) {
     const onCancel = () => {
       clear();
       const p = current.current;
-      if (held.current && p) show({ ...p, open: true });
+      if (held.current && p && p.index >= 0) show({ ...p, open: true });
+      else show(null);
       held.current = false;
     };
     el.addEventListener("touchstart", onStart, { passive: true });
@@ -151,6 +154,13 @@ export function useHoldToPick(leaders: SectorLeader[]) {
   return { ref, handlers, overlay };
 }
 
+/** Keep the label on screen: near an edge it hangs inward from the bubble instead of centring on it. */
+function labelStyle(top: number, x: number): React.CSSProperties {
+  const w = typeof window === "undefined" ? 390 : window.innerWidth;
+  const shift = x < w * 0.3 ? "-24px" : x > w * 0.7 ? "calc(-100% + 24px)" : "-50%";
+  return { top, left: x, transform: `translateX(${shift})` };
+}
+
 function HoldBubbles({
   leaders,
   picker,
@@ -163,7 +173,7 @@ function HoldBubbles({
   onClose: () => void;
 }) {
   const chosen = leaders[picker.index];
-  const top = Math.max(picker.y - 96, 72);
+  const top = bubbleTop(picker.y);
   const change = chosen?.changePercent;
   return (
     <div
@@ -171,9 +181,17 @@ function HoldBubbles({
       aria-hidden={!picker.open}
       onClick={picker.open ? onClose : undefined}
     >
+      {picker.index < 0 && !picker.open && (
+        <p
+          className="markets-hold-label"
+          style={labelStyle(top - 44, (picker.centers[0]! + picker.centers[picker.centers.length - 1]!) / 2)}
+        >
+          <span className="font-semibold text-text">Let go to cancel</span>
+        </p>
+      )}
       {chosen && (
-        <p className="markets-hold-label" style={{ top: top - 44, left: picker.centers[picker.index] }}>
-          <span className="font-semibold text-text">{chosen.company}</span>
+        <p className="markets-hold-label" style={labelStyle(top - 44, picker.centers[picker.index]!)}>
+          <span className="font-semibold text-text">{shortName(chosen.symbol, chosen.company)}</span>
           {change != null && (
             <span className={change >= 0 ? "text-gain" : "text-loss"}>
               {" "}

@@ -16,6 +16,7 @@ import type { CoverNote, MarketVideo, MoverRow } from "@/lib/markets/types";
 import { ClipThumb } from "@/components/ui/clip-thumb";
 import { coralPill } from "@/components/ui/chip";
 import type { ContentType } from "@/lib/types";
+import { shortName } from "@/lib/extension/names";
 
 type Ranked = MoverRow & { change: number | null; before: CoverNote[] };
 
@@ -110,7 +111,7 @@ function MoverColumn({
               <Link href={`/markets/${encodeURIComponent(r.symbol)}`} className="markets-mover-main focus-ring">
                 <span className="flex items-center gap-2">
                   <TickerChip ticker={r.symbol} />
-                  <span className="min-w-0 flex-1 truncate text-body text-text">{r.company}</span>
+                  <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(r.symbol, r.company)}</span>
                   <DayChange percent={r.change} />
                 </span>
                 <span className="mt-1 block text-ticker text-text-mute">{coverLine(r.before.length)}</span>
@@ -129,7 +130,7 @@ function MoverPanel({ row, words }: { row: Ranked; words: string }) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <TickerChip ticker={row.symbol} />
-        <span className="font-display text-title font-bold text-text">{row.company}</span>
+        <span className="font-display text-title font-bold text-text">{shortName(row.symbol, row.company)}</span>
       </div>
       <p className="mt-2 text-body text-text">
         {row.change != null && (

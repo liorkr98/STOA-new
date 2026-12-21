@@ -8,6 +8,7 @@ import { compact, price } from "@/lib/format";
 import type { EtfBandRow, CoveredRow, MarketRow, NewlyCoveredRow } from "@/lib/markets/types";
 import { StanceChip, TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
+import { shortName } from "@/lib/extension/names";
 
 function Px({ value }: { value: number | null }) {
   if (value == null) return <span className="markets-pending">No price</span>;
@@ -33,7 +34,7 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
           <div key={r.symbol} className="markets-row">
             <Link href={`/markets/${r.symbol}`} className="markets-row-name focus-ring">
               <TickerChip ticker={r.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{r.company}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(r.symbol, r.company)}</span>
             </Link>
             <CartTap ticker={r.symbol} />
             <Px value={r.price} />
@@ -72,7 +73,7 @@ export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
           <div key={r.symbol} className="markets-row">
             <Link href={`/markets/${r.symbol}`} className="markets-row-name focus-ring">
               <TickerChip ticker={r.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{r.company}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(r.symbol, r.company)}</span>
             </Link>
             <CartTap ticker={r.symbol} />
             <Link
@@ -151,7 +152,7 @@ export function ExploreUncovered({ rows }: { rows: MarketRow[] }) {
           <div key={r.symbol} className="markets-row">
             <Link href={`/markets/${r.symbol}`} className="markets-row-name focus-ring">
               <TickerChip ticker={r.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{r.company}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(r.symbol, r.company)}</span>
             </Link>
             <CartTap ticker={r.symbol} />
             <span className="num tabular-nums text-text-mute">

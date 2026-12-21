@@ -9,6 +9,7 @@ import { price } from "@/lib/format";
 import type { SectorAnalyst, SectorName, SectorPayload } from "@/lib/markets/build-sector";
 import { TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
+import { shortName } from "@/lib/extension/names";
 
 export function SectorHeader({ payload }: { payload: SectorPayload }) {
   return (
@@ -62,7 +63,7 @@ export function SectorNames({ names }: { names: SectorName[] }) {
           <div key={n.symbol} className="markets-row">
             <Link href={`/markets/${n.symbol}`} className="markets-row-name focus-ring">
               <TickerChip ticker={n.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{n.company}</span>
+              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(n.symbol, n.company)}</span>
             </Link>
             <CartTap ticker={n.symbol} />
             <span className="num tabular-nums text-text">
