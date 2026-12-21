@@ -2174,6 +2174,13 @@ its quieter cards. Done: stock, sector, theme and fund pages, the creator profil
 publication's evidence cards, Following, Library, Inbox, Search, Subscriptions, Watchlist,
 Portfolio and Screener. Fixtures: `/dev/markets` (stock page), `/dev/reader?view=following|library|inbox`.
 
+Second pass (same day): Studio (Publications with a Continue or View pill per row, Insights,
+Audience, Storefront, Earnings, Boost), Wallet and Settings (each section a block; the danger zone
+stays a plain card, since coral never marks a destructive action), and the website pages (Pricing
+as two blocks with Join free and Start publishing, About, Contact, Apply to publish, and every
+legal page through `LegalPageShell`). Sign-in and sign-up keep their form layout. The landing
+page's Today preview follows Today's own rebuild.
+
 ---
 
 ## PART 7 — IMPLEMENTATION HANDOFF NOTES

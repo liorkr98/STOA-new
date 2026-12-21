@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { compact } from "@/lib/format";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
+import { coralPill } from "@/components/ui/chip";
 
 export type InsightClip = {
   id: string;
@@ -23,7 +26,7 @@ export type InsightTotals = {
 
 function Metric({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="rounded-panel bg-surface-2 px-5 py-4">
+    <div className="rounded-inner bg-surface-2 px-5 py-4">
       <div className="num text-ticker text-text-mute">{label}</div>
       <div className="num mt-2.5 text-headline font-semibold tracking-tight">{value}</div>
       <p className="mt-2 text-ticker leading-snug text-text-mute">{note}</p>
@@ -44,10 +47,7 @@ function rate(part: number, whole: number): string {
 export function InsightsView({ rows, totals }: { rows: InsightClip[]; totals: InsightTotals }) {
   return (
     <div className="mx-auto flex w-full max-w-[var(--w-wide)] flex-col gap-10">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Insights</h1>
-        <p className="t-body mt-2">Plays on your clips, and opens of the written page. Two different counts.</p>
-      </div>
+      <PageHead title="Insights" sub="Plays on your clips, and opens of the written page. Two different counts." />
 
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3.5">
         <Metric
@@ -72,10 +72,7 @@ export function InsightsView({ rows, totals }: { rows: InsightClip[]; totals: In
         />
       </div>
 
-      <section className="flex flex-col gap-4">
-        <div className="text-body font-semibold text-text">
-          By video
-        </div>
+      <Band title="By video" accent="video" block className="band-flush">
         {rows.length === 0 ? (
           <p className="t-meta">No clips yet. Publish a video and plays land here.</p>
         ) : (
@@ -104,9 +101,14 @@ export function InsightsView({ rows, totals }: { rows: InsightClip[]; totals: In
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-border">
                     <td className="py-3 pr-4">
-                      <Link href={r.href} className="text-body font-medium text-text hover:underline">
-                        {r.title}
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Link href={r.href} className="text-body font-medium text-text hover:underline">
+                          {r.title}
+                        </Link>
+                        <Link href={r.href} className={coralPill}>
+                          View
+                        </Link>
+                      </div>
                       {r.status !== "ready" ? (
                         <p className="num mt-0.5 text-ticker text-text-mute">
                           {r.status === "processing" ? "Processing" : "Failed"}
@@ -125,7 +127,7 @@ export function InsightsView({ rows, totals }: { rows: InsightClip[]; totals: In
             </table>
           </div>
         )}
-      </section>
+      </Band>
     </div>
   );
 }

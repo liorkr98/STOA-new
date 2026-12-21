@@ -10,16 +10,10 @@ import { MarketingOptInToggle } from "@/components/settings/marketing-opt-in-tog
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Band } from "@/components/ui/band";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Settings" };
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-body font-semibold text-text">
-      {children}
-    </div>
-  );
-}
 
 export default async function SettingsPage() {
   const profile = await getSessionProfile();
@@ -33,21 +27,18 @@ export default async function SettingsPage() {
 
   return (
     <div className="mx-auto flex max-w-[var(--w-reading)] flex-col gap-10">
-      <div>
-        <h1 className="font-display text-headline font-semibold tracking-tight">Settings</h1>
-        <p className="t-body mt-2">Your account and identity.</p>
-      </div>
+      <PageHead title="Settings" sub="Your account and identity." />
 
       {/* Profile */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Profile</SectionLabel>
-        <ProfileSettingsForm profile={profile} />
-      </section>
+      <Band title="Your profile" accent="profile" block className="band-flush">
+        <div className="mt-2">
+          <ProfileSettingsForm profile={profile} />
+        </div>
+      </Band>
 
       {/* Account */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Account</SectionLabel>
-        <Card className="flex flex-col gap-4 p-6">
+      <Band title="Account" accent="Account" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4 text-body">
             <span className="text-text-mute">Email</span>
             <span className="num">{email}</span>
@@ -66,51 +57,48 @@ export default async function SettingsPage() {
               Managed by your sign-in provider
             </span>
           </div>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
       {/* Display */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Display</SectionLabel>
-        <Card className="flex flex-col gap-5 p-6">
+      <Band title="Display" accent="Display" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-5">
           <DensityToggle />
           <div className="h-px bg-border" />
           <div className="flex items-center justify-between gap-4">
             <span className="text-body">Theme</span>
             <ThemeToggle />
           </div>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
       {/* Privacy */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Privacy</SectionLabel>
-        <Card className="flex flex-col gap-3 p-6">
+      <Band title="Privacy" accent="Privacy" block className="band-flush">
+        <div className="mt-2 flex flex-col gap-3">
           <PrivacyToggle label="Show who I follow on my public page" defaultOn={false} />
           <div className="h-px bg-border" />
           <MarketingOptInToggle defaultOn={Boolean(profile.marketing_opt_in)} />
           <p className="num text-ticker text-text-mute">
             Your purchases and library are always private.
           </p>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
       {/* Your data */}
-      <section className="flex flex-col gap-4">
-        <SectionLabel>Your data</SectionLabel>
-        <Card className="p-6">
+      <Band title="Your data" accent="data" block className="band-flush">
+        <div className="mt-2 ">
           <p className="t-body text-text-mute">
             Download a JSON copy of your profile, consents, subscriptions, and authored reports.
           </p>
           <a href="/api/account/export" className={buttonClass("ghost", "sm", "mt-4 inline-flex")} download>
             Export my data
           </a>
-        </Card>
-      </section>
+        </div>
+      </Band>
 
       {/* Danger zone */}
       <section className="flex flex-col gap-4">
-        <SectionLabel>Danger zone</SectionLabel>
+        <h2 className="t-title">Danger zone</h2>
         <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
             <p className="text-body font-medium">Deactivate account</p>

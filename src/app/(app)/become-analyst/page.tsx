@@ -6,6 +6,7 @@ import { submitAnalystApplication } from "@/app/actions/profile";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageHead } from "@/components/ui/page-head";
 
 export const metadata: Metadata = { title: "Apply to publish" };
 
@@ -61,11 +62,10 @@ export default async function BecomeAnalystPage({
 
   return (
     <div className="mx-auto max-w-[var(--w-reading)] py-8">
-      <h1 className="t-headline">Apply to publish research</h1>
-      <p className="t-body mt-2 text-text-mute">
-        Stoa is invite quality. We review every application to keep the signal high. Once
-        approved you can publish videos, reports and short notes.
-      </p>
+      <PageHead
+        title="Apply to publish research"
+        sub="Stoa is invite quality. We review every application to keep the signal high. Once approved you can publish videos, reports and short notes."
+      />
 
       <form action={submitAnalystApplication} className="mt-8 flex flex-col gap-6">
         <fieldset className="flex flex-col gap-5">

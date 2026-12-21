@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/ui/page-head";
 import { showLegalPlaceholderBanner } from "@/lib/legal/constants";
 
 export function LegalPlaceholderBanner() {
@@ -22,7 +23,7 @@ export function LegalPageShell({ title, children }: LegalPageShellProps) {
   return (
     <div className="mx-auto max-w-[var(--w-reading)] gutter-x py-16">
       <LegalPlaceholderBanner />
-      <h1 className="t-headline">{title}</h1>
+      <PageHead title={title} />
       <div className="mt-8 flex flex-col gap-6">{children}</div>
     </div>
   );
