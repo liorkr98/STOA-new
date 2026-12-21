@@ -215,7 +215,7 @@ in grey and apart, side by side with a gap, because two grey silhouettes overlap
 shape at nav size. It is absent on Compose.
 
 **Layout from `md` up (2026-12-21).** Three columns: the wordmark on the left with the Stoa ETF
-pill right beside it (from `lg`), the four destinations centred in the bar, and the right cluster
+pill right beside it (from `lg`), the three destinations (Today, Explore or Communities, Markets) centred in the bar, and the right cluster
 (search, cart mark, Compose, bell, avatar) on the right. The search icon opens leftward over the
 bar, so the centred links never shift.
 
@@ -223,11 +223,11 @@ bar, so the centred links never shift.
 and the avatar on the right. **There is no overflow menu.** Today, Create, Explore (or
 Communities) and Markets live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
 the profile area, which the avatar leads to, so a drawer had nothing of its own left to hold.
-Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the four surfaces
+Signed out, Sign in and Join sit in the bar directly. Desktop is unchanged: the three surfaces
 stay in the top row and the right zone keeps its full-width Compose button and bell.
 
 **`AppTabs` — the bottom tab bar.** A rounded pill, inset from the bottom and sides, floating
-over the page rather than welded to the edge, capped at `30rem` and centred. Five destinations,
+over the page rather than welded to the edge, capped at `30rem` and centred. Four destinations,
 always labelled. Its proportions and its motion are copied from the iOS 26 tab bar, measured
 in pixels off the Investing.com recording of 2026-09-09 (a 440pt screen at 3x): `20px` side
 insets, a `58px` pill, the row of items inset `3px` from its round ends, a highlight of the
