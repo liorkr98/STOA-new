@@ -3274,6 +3274,25 @@ a.stock-peer:hover {
   }
 }
 
+/* A locked post's stand-in for its words: three soft bars, never the text itself. */
+.today-locked-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.today-locked-lines > span {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  filter: blur(1.5px);
+}
+.today-locked-lines > span:nth-child(2) {
+  width: 86%;
+}
+.today-locked-lines > span:nth-child(3) {
+  width: 62%;
+}
+
 
 /* Evidence cards inside a publication take the block rule (Bar, 2026-12-21):
  * the 6px coral top edge and the label set as a heading with one coral word.

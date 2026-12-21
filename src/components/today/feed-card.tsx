@@ -13,14 +13,18 @@ import type { TodayItem } from "@/lib/today/types";
 import { openOnPlainClick, useTodayWatch } from "@/components/today/today-watch";
 
 /**
- * The three kinds of post in Today's feed:
+ * The kinds of post in Today's feed:
  * - "headline": a thesis with a clip. The picture on top, the headline under it.
  * - "media": a clip with a line of text. The text first, the picture under it.
- * - "text": nothing to watch. The words are the post.
+ * - "text": nothing to watch. The words are the post; a free thesis shows its
+ *   opening paragraph.
+ * - "locked": paid or members-only work the reader has not joined. The
+ *   headline only, a few blurred lines and a coral Join to read.
  */
-export type FeedCardKind = "headline" | "media" | "text";
+export type FeedCardKind = "headline" | "media" | "text" | "locked";
 
 export function feedCardKind(item: TodayItem): FeedCardKind {
+  if (item.locked) return "locked";
   if (!item.thumb) return "text";
   return item.type === "research" ? "headline" : "media";
 }
@@ -39,10 +43,11 @@ function ratioFor(item: TodayItem, kind: FeedCardKind): string {
 export function postLabel(item: TodayItem): string {
   const video = item.contentBadge.includes("Video");
   const thesis = item.contentBadge.includes("Thesis");
-  if (thesis && video) return "Thesis with video";
-  if (thesis) return "Thesis";
-  if (video) return "Video";
-  return item.type === "short_post" ? "Brief" : "Note";
+  const base =
+    thesis && video ? "Thesis with video" : thesis ? "Thesis" : video ? "Video" : item.type === "short_post" ? "Brief" : "Note";
+  if (item.locked) return `${base} · for members`;
+  if (thesis && !video && item.readMinutes) return `${base} · ${item.readMinutes} min read`;
+  return base;
 }
 
 /**
@@ -67,6 +72,31 @@ export function FeedCard({
   const open = useTodayWatch();
   const playable = Boolean(item.thumb && !item.thumb.processing);
   const short = item.headline.length <= 72;
+  const tap = openOnPlainClick(open, item.reportId);
+
+  if (kind === "locked") {
+    return (
+      <article className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-surface px-4 pb-3.5 pt-3.5">
+        <Header item={item} />
+        <h3 className="t-title mt-2.5 text-text">
+          <Link href={href} onClick={tap} className="focus-ring rounded-inner">
+            {item.headline}
+          </Link>
+        </h3>
+        <span aria-hidden className="today-locked-lines mt-3">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span aria-hidden className={cn(stretch > 0 ? "flex-1" : "hidden")} />
+        <Link href={href} onClick={tap} className="today-pill today-pill--coral focus-ring mt-3 self-start">
+          {item.access === "paid" && item.price != null ? `Join to read · $${item.price}` : "Join to read"}
+        </Link>
+        <Footer item={item} move={move} />
+      </article>
+    );
+  }
+  const thesisText = kind === "text" && item.excerpt ? item.excerpt : null;
 
   const picture = item.thumb ? (
     <Link
@@ -109,7 +139,7 @@ export function FeedCard({
         {kind === "headline" ? (
           <>
             <h3 className="t-title mt-2.5 text-text">
-              <Link href={href} className="focus-ring rounded-inner">
+              <Link href={href} onClick={tap} className="focus-ring rounded-inner">
                 {item.headline}
               </Link>
             </h3>
@@ -117,12 +147,16 @@ export function FeedCard({
           </>
         ) : (
           <>
-            <p className={cn("mt-2.5 text-text", kind === "text" && short ? "t-title" : "text-body")}>
-              <Link href={href} className="focus-ring rounded-inner">
+            <p className={cn("mt-2.5 text-text", kind === "text" && (short || thesisText) ? "t-title" : "text-body")}>
+              <Link href={href} onClick={tap} className="focus-ring rounded-inner">
                 {item.headline}
               </Link>
             </p>
-            {kind === "text" && item.deck ? <p className="mt-1.5 line-clamp-4 text-body text-text-mute">{item.deck}</p> : null}
+            {thesisText ? (
+              <p className="user-copy mt-2 line-clamp-6 text-body text-text-mute">{thesisText}</p>
+            ) : kind === "text" && item.deck ? (
+              <p className="mt-1.5 line-clamp-4 text-body text-text-mute">{item.deck}</p>
+            ) : null}
             {item.ticker && kind === "text" ? (
               <span className="mt-2.5 flex">
                 <StanceTag item={item} />
