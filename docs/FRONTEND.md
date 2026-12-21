@@ -2136,6 +2136,27 @@ No per-stock creator count, long/short split or tally anywhere. No buy or trade 
 `getStoaEtf()` in `src/lib/stoa-etf/build.ts`, cached a minute; the method is `method.ts`, the
 pricing `level.ts`, both tested by `npm run test:etf`.
 
+### 6.13 The Today and Markets line on every reader page (2026-12-21)
+
+Bar asked for the design line of Today and Markets on every page, reader pages first. Three parts,
+all from shared primitives:
+
+- **The page opens** with `<PageHead>` (`src/components/ui/page-head.tsx`): the title at display
+  size, one muted line under it, and any page-wide control on the right of that line.
+- **Each section is a block**: `<Band block accent="word">`, a white card with a hairline, the 6px
+  coral top edge and one word of its heading in coral. In a flex column with its own gap, pass
+  `className="band-flush"` so the band's own top margin does not double it.
+- **Each tile is a grey well** (`bg-surface-2`, `rounded-inner`) with exactly one filled coral pill
+  (`coralPill` from `ui/chip.tsx`) for its action or what is new: Read, Watch, Unlock, Follow,
+  Manage, See their work, View. Nothing else in the block is coral; prices stay green and red.
+
+Publication rows inside a block take `<PublicationRowTag>` (`today/headline-row.tsx`): the access
+label, quiet, over a Watch (video) or Read pill. Evidence cards inside a publication
+(`.report-card-slot`) take the coral top edge and a coral key word in their label; the Feed keeps
+its quieter cards. Done: stock, sector, theme and fund pages, the creator profile's archive, the
+publication's evidence cards, Following, Library, Inbox, Search, Subscriptions, Watchlist,
+Portfolio and Screener. Fixtures: `/dev/markets` (stock page), `/dev/reader?view=following|library|inbox`.
+
 ---
 
 ## PART 7 — IMPLEMENTATION HANDOFF NOTES
