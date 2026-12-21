@@ -3270,3 +3270,20 @@ a.stock-peer:hover {
   }
 }
 
+
+/* Evidence cards inside a publication take the block rule (Bar, 2026-12-21):
+ * the 6px coral top edge and the label set as a heading with one coral word.
+ * The Feed keeps its quieter cards, since the clip is the subject there. */
+.report-card-slot .evidence-card {
+  border-top: 6px solid var(--coral);
+}
+.report-card-slot .evidence-card-head {
+  font-family: var(--font-display);
+  font-size: var(--type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+.report-card-slot .evidence-card-word {
+  color: var(--coral-text);
+}
