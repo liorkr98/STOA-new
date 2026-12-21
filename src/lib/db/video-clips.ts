@@ -172,16 +172,18 @@ export async function listClipsByCreator(creatorId: string): Promise<VideoClip[]
 
 /** Every published, ready clip by one creator, newest first (profile shelves). */
 export async function listReadyClipsByCreator(creatorId: string): Promise<VideoClip[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("video_clips")
-    .select(READ_COLUMNS)
-    .eq("creator_id", creatorId)
-    .eq("status", "ready")
-    .not("published_at", "is", null)
-    .order("published_at", { ascending: false });
-  if (error || !data) return [];
-  return withMedia(data as unknown as VideoClip[]);
+  return cachedPage(`clips-ready:creator:${creatorId}`, 20, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("video_clips")
+      .select(READ_COLUMNS)
+      .eq("creator_id", creatorId)
+      .eq("status", "ready")
+      .not("published_at", "is", null)
+      .order("published_at", { ascending: false });
+    if (error || !data) return [];
+    return withMedia(data as unknown as VideoClip[]);
+  });
 }
 
 /** Which of these reports have a ready, published clip. One query, not one per report. */
@@ -230,29 +232,27 @@ export async function listReadyClipsForReports(reportIds: string[]): Promise<Map
  * if a publication somehow carries more than one.
  */
 export async function getReadyClipForReport(reportId: string): Promise<VideoClip | null> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("video_clips")
-    .select(READ_COLUMNS)
-    .eq("report_id", reportId)
-    .eq("status", "ready")
-    .not("published_at", "is", null)
-    .order("published_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error || !data) return null;
-  const [clip] = await withMedia([data as unknown as VideoClip]);
-  return clip;
+  return cachedPage(`clip-ready:${reportId}`, 20, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("video_clips")
+      .select(READ_COLUMNS)
+      .eq("report_id", reportId)
+      .eq("status", "ready")
+      .not("published_at", "is", null)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return null;
+    const [clip] = await withMedia([data as unknown as VideoClip]);
+    return clip;
+  });
 }
 
 /** Published, ready clips for the Feed and the Explore wall. */
 export async function listVideoClipCards(limit = 36): Promise<VideoClipCard[]> {
-  // Signed after the cache, so a cached row never carries a link past its life.
-  return withMedia(await listVideoClipCardRows(limit));
-}
-
-function listVideoClipCardRows(limit: number): Promise<VideoClipCard[]> {
-  return cachedPage(`video-cards:media-signed:${limit}`, 20, async () => {
+  // Signed links last four hours. A 20s cache cannot hand out an expired link.
+  return cachedPage(`video-cards:signed:${limit}`, 20, async () => {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("video_clips")
@@ -262,9 +262,10 @@ function listVideoClipCardRows(limit: number): Promise<VideoClipCard[]> {
       .order("published_at", { ascending: false })
       .limit(limit);
     if (error || !data) return [];
-    return (data as unknown as Record<string, unknown>[])
+    const rows = (data as unknown as Record<string, unknown>[])
       .map(normalizeCard)
       .filter((c) => c.report && c.report.status === "published");
+    return withMedia(rows);
   });
 }
 

@@ -5,23 +5,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { FeedSurface } from "@/components/feed/feed-surface";
 import { VisitorFeed } from "@/components/feed/visitor-feed";
-import { clipsToPublications, attachViewerSocial } from "@/lib/feed/build-publications";
+import { attachViewerSocial } from "@/lib/feed/build-publications";
 import { postFeedComment } from "@/app/actions/feed";
-import { getClipCardForReport, listVideoClipCards } from "@/lib/db/video-clips";
 import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/db/auth";
-import { recordRankingImpressions } from "@/lib/db/ranking";
 import { loadViewerContext } from "@/lib/ranking/context";
-import { pinRequestedReport, rankClips } from "@/lib/ranking/rank";
+import { loadFeedPage, recordFeedImpressions } from "@/lib/feed/assemble-feed";
 
 export const metadata: Metadata = { title: "Feed" };
-
-/** First page of the Feed. Comments load when Discuss opens. */
-const FEED_PAGE_SIZE = 30;
-/** Ranker pool: larger than the session so scoring and file-uniqueness see more than the newest 30. */
-const FEED_CANDIDATE_POOL = 120;
-/** What a signed-out visitor may watch before the wall. Only these are sent. */
-const VISITOR_FREE_VIDEOS = 3;
 
 /**
  * The Feed: the only video discovery surface in the product.
@@ -52,51 +43,18 @@ export default async function FeedPage({
   const sessionId = crypto.randomUUID();
   const [atParams, userId] = await Promise.all([searchParams, getSessionUserId()]);
   const { at } = atParams;
-  // ?t=: seconds into the requested video to start from (a cart reference).
   const startSeconds = at && /^\d{1,5}$/.test(atParams.t ?? "") ? Number(atParams.t) : null;
 
-  // Comments wait until Discuss opens.
-  const [pool, viewer] = await Promise.all([
-    listVideoClipCards(FEED_CANDIDATE_POOL),
-    loadViewerContext(),
-  ]);
-  // A link to one publication (?at=) must open that publication. One older
-  // than the candidate pool is fetched on its own; one with no video (a
-  // written piece) has nothing to play here, so it opens on its own page.
-  let clips = pool;
-  if (at && /^[0-9a-f-]{36}$/i.test(at) && !pool.some((c) => c.report_id === at)) {
-    const requested = await getClipCardForReport(at);
-    if (!requested) redirect(`/report/${at}`);
-    clips = [requested, ...pool];
-  }
+  const assembled = await loadFeedPage({ userId, at });
+  if (assembled.missingRequested && at) redirect(`/report/${at}`);
 
-  const limit = userId ? FEED_PAGE_SIZE : VISITOR_FREE_VIDEOS;
-  const { ranked: scored, sectors } = await rankClips(clips, viewer, "feed");
-  const pinned = pinRequestedReport(scored, clips, at);
-  // A requested publication ranked past the cut would be sliced away and the
-  // link would open somewhere else, so it moves up to lead instead.
-  const atIndex = at ? pinned.findIndex((r) => r.reportId === at) : -1;
-  const ranked = (
-    atIndex >= limit ? [pinned[atIndex], ...pinned.slice(0, atIndex), ...pinned.slice(atIndex + 1)] : pinned
-  ).slice(0, limit);
-  const publications = ranked.length > 0 ? await clipsToPublications(ranked.map((r) => r.item), sectors) : [];
-  const withSocial = await attachViewerSocial(publications, userId, [...viewer.followedAnalystIds]);
-  const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
-  for (const pub of withSocial) pub.rankReasons = reasonsByReport.get(pub.id);
-
-  void recordRankingImpressions({
-    sessionId,
+  const viewer = userId ? await loadViewerContext() : null;
+  const withSocial = await attachViewerSocial(
+    assembled.publications,
     userId,
-    surface: "feed",
-    rows: ranked.map((r, i) => ({
-      videoId: r.videoId,
-      reportId: r.reportId,
-      analystId: r.analystId,
-      position: i,
-      score: r.score,
-      reasons: r.reasons,
-    })),
-  });
+    viewer ? [...viewer.followedAnalystIds] : undefined,
+  );
+  recordFeedImpressions(sessionId, userId, assembled);
 
   if (withSocial.length === 0) {
     return (
@@ -126,10 +84,6 @@ export default async function FeedPage({
   }
 
   return (
-    // The Feed is the viewport. This cancels the app layout's gutter and vertical
-    // padding so the stage is measured against the window, not against a column,
-    // and the tab-bar clearance too: the clip runs underneath the floating pill
-    // and the caption block pads itself clear of it.
     <div className="breakout-main breakout-under-tabs h-full min-h-0">
       <FeedSurface
         publications={withSocial}

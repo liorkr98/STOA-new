@@ -1,4 +1,5 @@
 import { createPublicClient } from "@/lib/supabase/public";
+import { cachedPage } from "@/lib/cache/page";
 
 /** The parts of a publication an edit can touch. */
 export type EditSection = "headline" | "dek" | "thesis" | "cards" | "tags";
@@ -40,18 +41,20 @@ function toEdit(row: Record<string, unknown>): ReportEdit {
  * so the marker simply does not render until migration 0063 is applied.
  */
 export async function listReportEdits(reportId: string): Promise<ReportEdit[]> {
-  try {
-    const db = createPublicClient();
-    const { data, error } = await db
-      .from("report_edits")
-      .select("id, edited_at, sections, title_before, title_after, dek_before, dek_after")
-      .eq("report_id", reportId)
-      .order("edited_at", { ascending: false });
-    if (error || !data) return [];
-    return (data as Record<string, unknown>[]).map(toEdit);
-  } catch {
-    return [];
-  }
+  return cachedPage(`report-edits:${reportId}`, 20, async () => {
+    try {
+      const db = createPublicClient();
+      const { data, error } = await db
+        .from("report_edits")
+        .select("id, edited_at, sections, title_before, title_after, dek_before, dek_after")
+        .eq("report_id", reportId)
+        .order("edited_at", { ascending: false });
+      if (error || !data) return [];
+      return (data as Record<string, unknown>[]).map(toEdit);
+    } catch {
+      return [];
+    }
+  });
 }
 
 /**

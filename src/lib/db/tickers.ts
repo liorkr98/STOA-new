@@ -96,7 +96,11 @@ async function loadTickerRow(sym: string): Promise<TickerRow | null> {
 export async function listTickerRows(symbols: string[]): Promise<TickerRow[]> {
   const wanted = [...new Set(symbols.map((s) => s.toUpperCase()))];
   if (wanted.length === 0) return [];
+  const key = [...wanted].sort().join(",");
+  return cachedPage(`ticker-rows:${key}`, 300, () => loadTickerRows(wanted));
+}
 
+async function loadTickerRows(wanted: string[]): Promise<TickerRow[]> {
   let rows: TickerRow[] = [];
   try {
     const db = createPublicClient();

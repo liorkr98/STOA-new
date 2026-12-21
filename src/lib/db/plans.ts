@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 /**
  * Subscription plans (Part C). The only place plans are read/written. RLS scopes
@@ -45,7 +46,7 @@ export async function listPlansForCreator(
   creatorId: string,
   opts: { includeArchived?: boolean } = {},
 ): Promise<Plan[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   let query = supabase
     .from("plans")
     .select(COLUMNS)

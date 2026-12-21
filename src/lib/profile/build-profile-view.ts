@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { format } from "date-fns";
 import { getProfileByHandle } from "@/lib/db/profiles";
-import { listByAuthor } from "@/lib/db/reports";
+import { listPublishedByAuthor } from "@/lib/db/reports";
+import { cachedPage } from "@/lib/cache/page";
 import { listReadyClipsByCreator } from "@/lib/db/video-clips";
 import { listPendingClipsByCreator } from "@/lib/db/video-clips";
 import { getSessionUserId } from "@/lib/db/auth";
@@ -151,30 +152,27 @@ const TYPE_ORDER: ProfilePublication["typeLabel"][] = ["VIDEO", "BRIEF", "THESIS
  * (/profile, rendered inside the private shell's sidebar), so both surfaces
  * render exactly the same storefront from one source.
  */
-export async function buildProfileView(
-  handle: string,
-): Promise<AnalystProfileViewProps | null> {
+type PublicProfileView = Omit<
+  AnalystProfileViewProps,
+  "isSelf" | "initialFollowing" | "subscribed" | "isAuthed" | "balance" | "audienceLine"
+> & {
+  showMembers: boolean;
+  audienceBase: string;
+};
+
+async function buildPublicProfileView(handle: string): Promise<PublicProfileView | null> {
   const profile = await getProfileByHandle(handle);
   if (!profile) return null;
 
-  const [reports, clips, pendingClips, userId, plans] = await Promise.all([
-    listByAuthor(profile.id, { status: "published", limit: 500 }),
+  const [reports, clips, pendingClips, plans] = await Promise.all([
+    listPublishedByAuthor(profile.id, 500),
     listReadyClipsByCreator(profile.id),
     listPendingClipsByCreator(profile.id),
-    getSessionUserId(),
     listActivePlans(profile.id),
   ]);
 
-  const isSelf = userId === profile.id;
   const config = profile.profile_config ?? {};
   const showMembers = config.show_member_count === true;
-
-  const [following, subscribed, wallet, members] = await Promise.all([
-    userId ? isFollowing(userId, profile.id) : Promise.resolve(false),
-    userId && !isSelf ? isSubscribed(userId, profile.id) : Promise.resolve(false),
-    userId ? getWallet(userId) : Promise.resolve(null),
-    showMembers ? subscriberCount(profile.id) : Promise.resolve(0),
-  ]);
 
   // The storefront's own style (the Storefront editor's Style tab): the
   // headline face and the optional paper texture, on the profile subtree only.
@@ -182,16 +180,14 @@ export async function buildProfileView(
   const name = profile.display_name;
   const firstName = name.split(/\s+/)[0] || name;
 
-  // The only two audience numbers shown anywhere on the platform. Followers is
-  // always present; members (paying subscribers) only when the analyst opted in
-  // from the Storefront.
-  const audienceLine = [
+  // Followers is always present. Members are overlaid after the cache: the
+  // count is RLS-scoped to the analyst, so it cannot live in a public payload.
+  const audienceBase = [
     `@${profile.handle}`,
     `${compact(profile.followers_count)} ${profile.followers_count === 1 ? "follower" : "followers"}`,
-    ...(showMembers ? [`${compact(members)} ${members === 1 ? "member" : "members"}`] : []),
   ].join(" · ");
 
-  const cardIds = await reportIdsWithCards(reports.map((r) => r.id));
+  const cardIds = await reportIdsWithCards(reports.map((r) => r.id), { sessionless: true });
   const publications = buildPublications({
     reports,
     clips,
@@ -214,17 +210,45 @@ export async function buildProfileView(
     verified: profile.verified,
     specialty: profile.headline?.trim() || "Independent analyst on Stoa",
     bio: profile.bio,
-    isSelf,
-    audienceLine,
+    showMembers,
+    audienceBase,
     ...ordered,
     analystId: profile.id,
+    subscribeLabel,
+    plans,
+    storefrontStyle,
+    texture: Boolean(config.texture),
+  };
+}
+
+export async function buildProfileView(
+  handle: string,
+): Promise<AnalystProfileViewProps | null> {
+  const publicView = await cachedPage(`profile-view:${handle}`, 20, () => buildPublicProfileView(handle));
+  if (!publicView) return null;
+
+  const userId = await getSessionUserId();
+  const isSelf = userId === publicView.analystId;
+  const [following, subscribed, wallet, members] = await Promise.all([
+    userId ? isFollowing(userId, publicView.analystId) : Promise.resolve(false),
+    userId && !isSelf ? isSubscribed(userId, publicView.analystId) : Promise.resolve(false),
+    userId ? getWallet(userId) : Promise.resolve(null),
+    publicView.showMembers ? subscriberCount(publicView.analystId) : Promise.resolve(0),
+  ]);
+
+  const { showMembers, audienceBase, ...storefront } = publicView;
+  const audienceLine = [
+    audienceBase,
+    ...(showMembers ? [`${compact(members)} ${members === 1 ? "member" : "members"}`] : []),
+  ].join(" · ");
+
+  return {
+    ...storefront,
+    audienceLine,
+    isSelf,
     initialFollowing: following,
     subscribed,
     isAuthed: Boolean(userId),
-    subscribeLabel,
-    plans,
     balance: wallet?.balance ?? 0,
-    storefrontStyle,
-    texture: Boolean(config.texture),
   };
 }
