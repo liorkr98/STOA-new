@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getVerifiedSessionEmail } from "@/lib/db/auth";
 import { interestCartFlag, interestCartOpenTo } from "@/lib/flags/interest-cart";
 import { LegalSection } from "@/components/legal/legal-page-shell";
+import { PageHead } from "@/components/ui/page-head";
 import { EXTENSION_PRIVACY_CONTENT } from "@/lib/legal/extension-privacy";
 
 /** Not linked from the site and not in the sitemap until legal review is done. */
@@ -27,8 +28,10 @@ export default async function ExtensionPrivacyPage() {
       <div role="note" className="mb-8 rounded-inner border border-[var(--notice-edge)] bg-[var(--notice-soft)] px-4 py-3 text-body text-text">
         <strong>DRAFT – pending legal review.</strong> This page is not final and is not linked from Stoa yet.
       </div>
-      <h1 className="t-headline">Stoa Interest Cart: privacy</h1>
-      <p className="t-body mt-3 text-text-mute">For the Chrome extension that works with YouTube. Last updated 28 October 2026.</p>
+      <PageHead
+        title="Stoa Interest Cart: privacy"
+        sub="For the Chrome extension that works with YouTube. Last updated 28 October 2026."
+      />
       <div className="mt-8 flex flex-col gap-6">
         {EXTENSION_PRIVACY_CONTENT.map((section) => (
           <LegalSection key={section.title} {...section} />
