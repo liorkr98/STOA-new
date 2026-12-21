@@ -18,6 +18,7 @@ export function TodayPage({
   etf,
   faceFixture,
   watchFixture,
+  framed = true,
 }: {
   data: TodayPagePayload;
   news?: ReactNode;
@@ -27,35 +28,38 @@ export function TodayPage({
   faceFixture?: Record<string, FeedPublication[]>;
   /** Dev only: the publication behind each post, for the tap overlay. */
   watchFixture?: Record<string, FeedPublication>;
+  /** False when the page already drew the Today shell and the ETF. */
+  framed?: boolean;
 }) {
   const faces = data.signedIn ? (
     <TodayFaces people={data.faces.people} today={data.faces.today} signedIn fixture={faceFixture} />
   ) : null;
+  const blocks = data.blocks ?? { creators: [], sectors: [], trending: [], tickers: [] };
 
-  return (
-    <TodayShell>
-      <article className="today-column min-w-0 flex-1 max-md:overflow-x-clip">
-        <h1 className="sr-only">Today</h1>
-        <div className="pt-2 md:pt-4">{etf}</div>
+  const body = (
+    <article className="today-column min-w-0 flex-1 max-md:overflow-x-clip">
+      {framed ? <h1 className="sr-only">Today</h1> : null}
+      {etf ? <div className="pt-2 md:pt-4">{etf}</div> : null}
 
-        {data.feed.length ? (
-          <section aria-label="Posts" className="mt-8">
-            <TodayFeed
-              items={data.feed}
-              moves={data.moves}
-              blocks={data.blocks}
-              signedIn={data.signedIn}
-              faces={faces}
-              news={news}
-              watchFixture={watchFixture}
-            />
-          </section>
-        ) : (
-          <p className="t-title mt-16 text-center text-text-mute">
-            Nothing has been published yet. Today fills as analysts publish.
-          </p>
-        )}
-      </article>
-    </TodayShell>
+      {data.feed.length ? (
+        <section aria-label="Posts" className="mt-8">
+          <TodayFeed
+            items={data.feed}
+            moves={data.moves}
+            blocks={blocks}
+            signedIn={data.signedIn}
+            faces={faces}
+            news={news}
+            watchFixture={watchFixture}
+          />
+        </section>
+      ) : (
+        <p className="t-title mt-16 text-center text-text-mute">
+          Nothing has been published yet. Today fills as analysts publish.
+        </p>
+      )}
+    </article>
   );
+
+  return framed ? <TodayShell>{body}</TodayShell> : body;
 }

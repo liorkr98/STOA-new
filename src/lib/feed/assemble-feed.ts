@@ -7,7 +7,7 @@ import { emptyViewerContext, loadViewerContext } from "@/lib/ranking/context";
 import { pinRequestedReport, rankClips } from "@/lib/ranking/rank";
 import { cachedPage } from "@/lib/cache/page";
 import { loadClipPublicationPool } from "@/lib/feed/clip-pool";
-import { attachSessionCards } from "@/lib/feed/build-publications";
+import { paintSignedInPublications } from "@/lib/feed/build-publications";
 import type { ViewerContext } from "@/lib/ranking/types";
 import type { FeedPublication } from "@/lib/feed/types";
 import type { VideoClipCard } from "@/lib/db/video-clips";
@@ -65,7 +65,13 @@ async function assembleFeed(opts: {
       ? await clipsToPublications(ranked.map((r) => r.item), sectors, Date.now(), opts.sessionless)
       : [];
   }
-  if (opts.userId) publications = await attachSessionCards(publications);
+  if (opts.userId) {
+    publications = await paintSignedInPublications(
+      publications,
+      opts.userId,
+      [...viewer.followedAnalystIds],
+    );
+  }
 
   const reasonsByReport = new Map(ranked.map((r) => [r.reportId, r.reasons]));
   for (const pub of publications) pub.rankReasons = reasonsByReport.get(pub.id);

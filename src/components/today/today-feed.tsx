@@ -172,17 +172,18 @@ export function TodayFeed({
     return wide;
   }, [items]);
 
-  const sectorsBlock = <SectorsBlock tiles={blocks.sectors} picked={sector} onPick={setSector} />;
+  const sectors = blocks.sectors ?? [];
+  const sectorsBlock = <SectorsBlock tiles={sectors} picked={sector} onPick={setSector} />;
   const entries = useMemo<Entry[]>(() => {
     const posts: Entry[] = items.map((it) => ({ key: it.reportId, post: it }));
     if (sector) return [{ key: "b:sectors", block: sectorsBlock }, ...posts];
     const nodes: Record<string, ReactNode> = {
       creators:
-        blocks.creators.length >= MIN_TILES ? <CreatorsBlock rows={blocks.creators} signedIn={signedIn} /> : null,
-      sectors: blocks.sectors.length >= MIN_TILES ? sectorsBlock : null,
+        (blocks.creators ?? []).length >= MIN_TILES ? <CreatorsBlock rows={blocks.creators} signedIn={signedIn} /> : null,
+      sectors: sectors.length >= MIN_TILES ? sectorsBlock : null,
       faces: faces ?? null,
-      trending: blocks.trending.length >= MIN_TILES ? <TrendingBlock items={blocks.trending} /> : null,
-      tickers: blocks.tickers.length >= MIN_TILES ? <TickersBlock rows={blocks.tickers} /> : null,
+      trending: (blocks.trending ?? []).length >= MIN_TILES ? <TrendingBlock items={blocks.trending} /> : null,
+      tickers: (blocks.tickers ?? []).length >= MIN_TILES ? <TickersBlock rows={blocks.tickers} /> : null,
       news: news ?? null,
     };
     const out: Entry[] = [];

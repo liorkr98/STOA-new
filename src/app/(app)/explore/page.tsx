@@ -3,10 +3,8 @@ import { Suspense } from "react";
 import { ExploreWall } from "@/components/explore/explore-wall";
 import { postFeedComment } from "@/app/actions/feed";
 import { getSessionUserId } from "@/lib/db/auth";
-import { attachViewerSocial } from "@/lib/feed/build-publications";
 import { filterTiles } from "@/lib/explore/wall";
 import { formatDispatchDateline, getCycleWindow } from "@/lib/dispatch/cycle";
-import { loadViewerContext } from "@/lib/ranking/context";
 import { loadExploreWall, recordExploreImpressions } from "@/lib/explore/assemble-explore";
 
 export const metadata: Metadata = {
@@ -27,16 +25,8 @@ export default async function ExplorePage({
 }) {
   const [{ ticker, sector }, userId] = await Promise.all([searchParams, getSessionUserId()]);
   const sessionId = crypto.randomUUID();
-  const [assembled, viewer] = await Promise.all([
-    loadExploreWall(userId),
-    userId ? loadViewerContext() : Promise.resolve(null),
-  ]);
-  const pubs = await attachViewerSocial(
-    assembled.tiles.map((tile) => tile.pub),
-    userId,
-    viewer ? [...viewer.followedAnalystIds] : undefined,
-  );
-  const tiles = assembled.tiles.map((tile, i) => ({ ...tile, pub: pubs[i] ?? tile.pub }));
+  const assembled = await loadExploreWall(userId);
+  const tiles = assembled.tiles;
   const shown = filterTiles(tiles, {
     ticker: ticker ?? null,
     sector: sector ?? null,

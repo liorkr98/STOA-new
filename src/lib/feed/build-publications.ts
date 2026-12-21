@@ -322,6 +322,20 @@ export async function attachSessionCards(pubs: FeedPublication[]): Promise<FeedP
   });
 }
 
+/** Session cards, likes, saves and follows, loaded together for a signed-in reader. */
+export async function paintSignedInPublications(
+  pubs: FeedPublication[],
+  userId: string | null,
+  knownFollowing?: readonly string[],
+): Promise<FeedPublication[]> {
+  if (!userId || pubs.length === 0) return pubs;
+  const [withCards, withSocial] = await Promise.all([
+    attachSessionCards(pubs),
+    attachViewerSocial(pubs, userId, knownFollowing),
+  ]);
+  return withSocial.map((pub, i) => ({ ...pub, cards: withCards[i]?.cards ?? pub.cards }));
+}
+
 /** Stamp the signed-in reader's like, save and follow onto Feed items. */
 export async function attachViewerSocial(
   pubs: FeedPublication[],

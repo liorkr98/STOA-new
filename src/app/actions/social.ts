@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { viewerContextTag } from "@/lib/ranking/context";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -34,6 +35,7 @@ export async function toggleFollow(analystId: string) {
   revalidatePath("/feed");
   revalidatePath("/home");
   updateTag(`today-user:${userId}`);
+  updateTag(viewerContextTag(userId));
   return { following: !existing };
 }
 
@@ -62,6 +64,7 @@ export async function followAnalyst(analystId: string): Promise<{ following: tru
   revalidatePath("/feed");
   revalidatePath("/home");
   updateTag(`today-user:${userId}`);
+  updateTag(viewerContextTag(userId));
   return { following: true };
 }
 
