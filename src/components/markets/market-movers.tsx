@@ -102,7 +102,9 @@ function MoverColumn({
             <li
               key={r.symbol}
               className={r.symbol === current ? "markets-mover is-active" : "markets-mover"}
-              onMouseEnter={() => onFocus(r.symbol)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") onFocus(r.symbol);
+              }}
               onFocus={() => onFocus(r.symbol)}
             >
               <Link href={`/markets/${encodeURIComponent(r.symbol)}`} className="markets-mover-main focus-ring">
