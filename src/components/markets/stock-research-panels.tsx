@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/design/cn";
-import { compact, pct, price } from "@/lib/format";
+import { compact, companyName, pct, price } from "@/lib/format";
 import type { StockSnapshot } from "@/lib/engine/market";
 import { listSectorPeers } from "@/lib/db/tickers";
 import { WatchlistButton } from "@/components/markets/watchlist-button";
@@ -196,7 +196,7 @@ export async function SectorPeers({
             className="rounded-chip border border-border bg-surface-2 px-3 py-1.5 text-body transition-colors hover:border-border-strong hover:bg-accent/10"
           >
             <span className="num font-semibold">{p.symbol}</span>
-            <span className="t-meta ml-2">{p.name}</span>
+            <span className="t-meta ml-2">{companyName(p.name)}</span>
           </Link>
         ))}
       </div>

@@ -43,6 +43,7 @@ import type {
 } from "@/lib/today/types";
 import { stanceChips } from "@/lib/db/publication-row";
 import { bodyWords, readMinutes } from "@/lib/reports/reading";
+import { companyName } from "@/lib/format";
 
 
 function toAnalyst(profile: Profile): TodayAnalyst {
@@ -454,7 +455,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     const pct = sym ? quotes.get(sym)?.changePercent : null;
     if (sym && typeof pct === "number" && Number.isFinite(pct)) moves[sym] = pct;
   }
-  const companyBySymbol = new Map(poolTickerRows.map((row) => [row.symbol.toUpperCase(), row.name] as const));
+  const companyBySymbol = new Map(poolTickerRows.map((row) => [row.symbol.toUpperCase(), companyName(row.name)] as const));
   const tickerRow = (symbol: string): TodayTickerRow => ({
     symbol,
     company: companyBySymbol.get(symbol) ?? null,

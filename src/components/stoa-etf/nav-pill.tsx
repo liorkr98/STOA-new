@@ -9,7 +9,9 @@ import { ETF_HREF, levelLabel, moveClass, movePct } from "@/components/stoa-etf/
 const REFRESH_MS = 60_000;
 
 /**
- * The Stoa ETF's level and today's move, beside the nav items. It asks for
+ * The Stoa ETF's level and today's move, beside the wordmark. Below `lg` it
+ * reads "ETF"; on a phone it drops the level and keeps the move, so it fits
+ * the top bar beside the logo. It asks for
  * the figure after the page has drawn, so the nav never waits on prices, and
  * again each minute while the tab is visible. Nothing shows until there is a
  * figure to show.
@@ -47,12 +49,14 @@ export function EtfNavPill({ className }: { className?: string }) {
       href={ETF_HREF}
       aria-label={`Stoa ETF, ${levelLabel(summary.level)}, ${summary.changePct >= 0 ? "up" : "down"} ${Math.abs(summary.changePct).toFixed(2)}% today`}
       className={cn(
-        "focus-ring items-center gap-2 whitespace-nowrap rounded-chip border border-border bg-surface px-3 py-1 text-ticker hover:border-border-strong",
+        "focus-ring min-w-0 shrink items-center overflow-hidden gap-1.5 whitespace-nowrap rounded-chip border border-border bg-surface px-2 py-1 text-ticker hover:border-border-strong lg:gap-2 lg:px-3",
         className,
       )}
     >
-      <span className="font-semibold text-text">Stoa ETF</span>
-      <span className="num tabular-nums text-text">{levelLabel(summary.level)}</span>
+      <span className="font-semibold text-text">
+        <span className="max-lg:hidden">Stoa </span>ETF
+      </span>
+      <span className="num tabular-nums text-text max-sm:hidden">{levelLabel(summary.level)}</span>
       <span className={cn("num font-semibold tabular-nums", moveClass(summary.changePct))}>{movePct(summary.changePct)}</span>
     </Link>
   );

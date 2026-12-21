@@ -28,6 +28,7 @@ import type {
   TapeQuote,
   ThemeCard,
 } from "@/lib/markets/types";
+import { companyName } from "@/lib/format";
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -65,7 +66,7 @@ function toRow(
 ): MarketRow {
   // The live quote overlay (applyQuotes) fills price and changePercent when
   // the provider returns them; until then the change slot stays reserved.
-  return { symbol, company: name, price, changePercent: null, marketCap };
+  return { symbol, company: companyName(name), price, changePercent: null, marketCap };
 }
 
 /** Overlay live quotes onto rows built from the instrument table. */
@@ -212,7 +213,7 @@ async function buildSectors(coverageAll: Map<string, number>): Promise<SectorTil
     publications: counts.get(name) ?? 0,
     leaders: leaders[i].map((r) => ({
       symbol: r.symbol.toUpperCase(),
-      company: r.name,
+      company: companyName(r.name),
       marketCap: r.market_cap ?? null,
       changePercent: null,
       publications: coverageAll.get(r.symbol.toUpperCase()) ?? 0,

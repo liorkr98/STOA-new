@@ -1,6 +1,7 @@
 "use client";
 
 import { TopNav } from "@/components/layout/top-nav";
+import { PrivateMobileNav, PrivateSidebar } from "@/components/layout/private-sidebar";
 import type { Profile } from "@/lib/types";
 
 /**
@@ -27,7 +28,7 @@ export const FIXTURE_PROFILE = {
   created_at: "2026-01-01T00:00:00.000Z",
 } as Profile;
 
-export function DevPrivateShell({ children }: { children: React.ReactNode }) {
+export function DevPrivateShell({ children, rail }: { children: React.ReactNode; rail?: boolean }) {
   return (
     <div
       data-app-shell
@@ -35,11 +36,13 @@ export function DevPrivateShell({ children }: { children: React.ReactNode }) {
     >
       <TopNav profile={FIXTURE_PROFILE} unreadCount={0} />
       <div className="flex min-h-0 flex-1 overflow-hidden">
+        {rail && <PrivateSidebar profile={FIXTURE_PROFILE} />}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <main
             id="main-content"
             className="gutter-x min-h-0 min-w-0 flex-1 overflow-y-auto py-[var(--main-pad-y)] outline-none"
           >
+            {rail && <PrivateMobileNav profile={FIXTURE_PROFILE} />}
             {children}
           </main>
         </div>

@@ -53,7 +53,7 @@ const INBOX: InboxItem[] = [
 export default async function DevReaderPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view = "following" } = await searchParams;
   return (
-    <DevPrivateShell>
+    <DevPrivateShell rail>
       {view === "library" ? (
         <LibraryView items={LIBRARY} />
       ) : view === "inbox" ? (
