@@ -209,6 +209,11 @@ the bull and bear pair, with this week's tap count on an ink badge. An empty wee
 in grey and apart, side by side with a gap, because two grey silhouettes overlapping read as one
 shape at nav size. It is absent on Compose.
 
+**Layout from `md` up (2026-12-21).** Three columns: the wordmark on the left with the Stoa ETF
+pill right beside it (from `lg`), the four destinations centred in the bar, and the right cluster
+(search, cart mark, Compose, bell, avatar) on the right. The search icon opens leftward over the
+bar, so the centred links never shift.
+
 **Mobile (< 768px):** wordmark on the left, then search, the cart mark, Compose (pencil), Inbox (unread dot)
 and the avatar on the right. **There is no overflow menu.** Feed, Today, Explore and Markets
 live in the bottom tab bar (`AppTabs`), and Settings and Sign out live in the Account group of
@@ -2101,8 +2106,8 @@ session dot stays: it is the live thing on the page.
 A showcase index built from creators' stances (the one exception to "never aggregate", see
 `docs/PRODUCT_MODEL.md`). Three surfaces, all leading to the page:
 
-- **Nav pill** (`<EtfNavPill>`, `src/components/stoa-etf/nav-pill.tsx`): beside the nav items from
-  `lg` up, "Stoa ETF 104.32 ▲ 0.84%". It fetches `/api/stoa-etf` after the page draws and again each
+- **Nav pill** (`<EtfNavPill>`, `src/components/stoa-etf/nav-pill.tsx`): right beside the wordmark
+  from `lg` up (moved there from after the nav items on 2026-12-21), "Stoa ETF 104.32 ▲ 0.84%". It fetches `/api/stoa-etf` after the page draws and again each
   minute while the tab is visible, so the nav never waits on prices; nothing shows until there is a
   figure. On a phone the Today band carries it.
 - **Today band** (`<StoaEtfTodaySlot>` in `today-band.tsx`): streamed under the lead. Level, today's
