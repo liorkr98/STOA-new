@@ -3,6 +3,7 @@ import YahooFinance from "yahoo-finance2";
 import { fetchQuote } from "@/lib/engine/market/providers/chain";
 import { cachedPage } from "@/lib/cache/page";
 import type { Quote } from "@/lib/engine/market/types";
+import { companyName } from "@/lib/format";
 
 const yf = new YahooFinance({
   suppressNotices: ["yahooSurvey"],
@@ -105,7 +106,7 @@ async function loadEtfSnapshot(sym: string): Promise<EtfSnapshot | null> {
       .filter((h) => h.symbol && h.holdingPercent != null)
       .map((h) => ({
         symbol: String(h.symbol).toUpperCase(),
-        company: String(h.holdingName ?? h.symbol),
+        company: companyName(String(h.holdingName ?? h.symbol)),
         weightPct: Number(h.holdingPercent) * 100,
       }));
 

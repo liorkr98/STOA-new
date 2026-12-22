@@ -56,13 +56,13 @@ export function TopNav({
 
   return (
     <header className="header-elevate sticky top-0 z-40 border-b border-border bg-paper pt-[var(--safe-top)] gutter-x">
-      <div className="mx-auto grid h-14 w-full min-w-0 max-w-[var(--w-wide)] grid-cols-[auto_minmax(0,1fr)] items-center gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-4 lg:gap-6">
+      <div className="mx-auto grid h-14 w-full min-w-0 max-w-[var(--w-wide)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:grid-cols-[1fr_auto_1fr] md:gap-4 lg:gap-6">
         {/* Wordmark with the Stoa ETF right beside it */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
           <Link href={logoHref} className="focus-ring shrink-0 rounded-button">
             <StoaLogo />
           </Link>
-          <EtfNavPill className="hidden lg:inline-flex" />
+          <EtfNavPill className="inline-flex" />
         </div>
 
         {/* The destinations, centred in the bar */}

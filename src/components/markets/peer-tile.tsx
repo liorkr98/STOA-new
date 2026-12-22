@@ -5,7 +5,7 @@ import { DayChange } from "@/components/markets/day-change";
 import { TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 import { useCartEnabled } from "@/components/interest-cart/gate";
-import { price } from "@/lib/format";
+import { price, companyName } from "@/lib/format";
 import { coralPill } from "@/components/ui/chip";
 
 /**
@@ -28,7 +28,7 @@ export function PeerTile({
   const cartOn = useCartEnabled();
   const body = (
     <>
-      <p className="mt-2 truncate text-ticker text-text">{name}</p>
+      <p className="mt-2 truncate text-ticker text-text">{companyName(name)}</p>
       <div className="mt-1 flex items-baseline justify-between gap-2">
         <span className="num text-ticker tabular-nums text-text">
           {lastPrice == null ? <span className="markets-pending">-</span> : price(lastPrice)}

@@ -209,6 +209,14 @@ opening a video (on Today, the overlay on desktop and the temporary Feed on a ph
 from there. `/feed` still works for links, publish redirects and the landing page's watch button,
 and no tab is marked while on it. Today is the home: the logo and the installed app open `/home`.
 
+**The private area on a phone (Bar, 2026-12-21).** There is no second bar under the top nav in
+the private area (Library, Subscriptions, Following, Studio, Wallet, Inbox, Settings, the
+profile). `<PrivateMobileNav>` in `src/components/layout/private-sidebar.tsx` is a drawer hidden
+off the left edge, holding the same map as the desktop rail. A swipe that starts within 28px of
+the left edge pulls it out; a slim grey handle at the left edge opens it with a tap. A swipe
+back, the backdrop, a link or Esc closes it. It follows the block rule: 6px coral top edge and
+"Your space" with "space" in coral, nothing else coral. Fixture: `/dev/reader` on a phone.
+
 **The cart mark (2026-10-13).** Both clusters carry `<CartTrigger>` (section 2.17) after search:
 the bull and bear pair, with this week's tap count on an ink badge. An empty week draws the pair
 in grey and apart, side by side with a gap, because two grey silhouettes overlapping read as one
@@ -2176,9 +2184,10 @@ A showcase index built from creators' stances (the one exception to "never aggre
 `docs/PRODUCT_MODEL.md`). Three surfaces, all leading to the page:
 
 - **Nav pill** (`<EtfNavPill>`, `src/components/stoa-etf/nav-pill.tsx`): right beside the wordmark
-  from `lg` up (moved there from after the nav items on 2026-12-21), "Stoa ETF 104.32 ▲ 0.84%". It fetches `/api/stoa-etf` after the page draws and again each
+  on every size (moved there from after the nav items on 2026-12-21): "Stoa ETF 104.32 ▲ 0.84%"
+  from `lg` up, "ETF 104.32 ▲ 0.84%" on a tablet, "ETF ▲ 0.84%" on a phone. It fetches `/api/stoa-etf` after the page draws and again each
   minute while the tab is visible, so the nav never waits on prices; nothing shows until there is a
-  figure. On a phone the Today band carries it.
+  figure.
 - **Today band** (`<StoaEtfTodaySlot>` in `today-band.tsx`): streamed under the lead. Level, today's
   move and its path, the stocks that moved it (in index points) and the creators whose live stance
   is on those stocks. While the showcase list tops the basket up, the creators column says so.

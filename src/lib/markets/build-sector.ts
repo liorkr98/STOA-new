@@ -12,6 +12,7 @@ import type { MarketRow } from "@/lib/markets/types";
 import type { TodayItem } from "@/lib/today/types";
 import type { Profile, Report } from "@/lib/types";
 import { publicationRow as normalizeReport, REPORT_SELECT, stanceChips } from "@/lib/db/publication-row";
+import { companyName } from "@/lib/format";
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -166,7 +167,7 @@ async function assembleSector(sector: string): Promise<SectorPayload> {
     return [
       {
         symbol,
-        company: name,
+        company: companyName(name),
         price: quotes.get(symbol)?.price ?? row?.last_price ?? null,
         changePercent: quotes.get(symbol)?.changePercent ?? null,
         marketCap: row?.market_cap ?? null,

@@ -2557,6 +2557,7 @@ body {
   line-height: 1.08;
   letter-spacing: -0.012em;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .stock-sub {

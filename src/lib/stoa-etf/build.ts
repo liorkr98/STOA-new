@@ -32,6 +32,7 @@ import type {
 } from "@/lib/stoa-etf/types";
 import type { Candle } from "@/lib/market/candle-types";
 import type { Direction, Profile } from "@/lib/types";
+import { companyName } from "@/lib/format";
 
 /** The showcase index started at 100 on this day. */
 export const ETF_START = new Date(Date.UTC(2026, 9, 1));
@@ -87,7 +88,7 @@ async function compute(): Promise<StoaEtf | null> {
     marketCap: rowBy.get(t)?.market_cap ?? null,
   });
   const nameOf = (t: string) =>
-    t === METHOD.benchmark ? "S&P 500 fund" : (uniBy.get(t)?.name ?? rowBy.get(t)?.name ?? t);
+    t === METHOD.benchmark ? "S&P 500 fund" : companyName(uniBy.get(t)?.name ?? rowBy.get(t)?.name ?? t);
 
   const decisions = decide(real, info, now);
   if (decisions.length === 0) return null;
