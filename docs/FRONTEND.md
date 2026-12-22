@@ -2154,7 +2154,9 @@ cancels the touch anyway once the bubbles are up, they stay open and a tap on on
 outside or Escape closes).
 Cancel (Bar, 2026-12-21): while holding, sliding up past the bubbles (28px) or down past where the
 hold began (56px) leaves no bubble chosen and shows "Let go to cancel"; letting go there opens
-nothing (`pickAt`, `hold-pick.ts`, tested).
+nothing (`pickAt`, `hold-pick.ts`, tested). While holding, the page behind the bubbles is dimmed
+and lightly blurred (6px `backdrop-filter`, Bar 2026-12-22) so the picks stand out; it clears on
+release or cancel.
 
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),

@@ -2363,6 +2363,16 @@ body {
   z-index: 60;
   pointer-events: none;
   background: color-mix(in srgb, var(--ink) 18%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: markets-hold-dim var(--dur-2) var(--ease-out) both;
+}
+@keyframes markets-hold-dim {
+  from {
+    background: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
 }
 .markets-hold.is-open {
   pointer-events: auto;
@@ -2414,6 +2424,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .markets-hold,
   .markets-hold-bubble {
     animation: none;
     transition: none;
