@@ -60,7 +60,7 @@ function VideoSketch() {
       <span className="absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_20%,rgba(255,255,255,0.16),transparent_60%)]" />
       <span className="relative flex items-center gap-1 text-[0.55rem] font-semibold">
         <span className="num rounded-full bg-white/15 px-1.5 py-0.5">MU</span>
-        <span className="num rounded-full bg-white/15 px-1.5 py-0.5 text-[var(--gain)]">▲ 2.1%</span>
+        <span className="num rounded-full bg-white px-1.5 py-0.5 text-gain">▲ 2.1%</span>
       </span>
       <span className="relative mx-auto w-[85%] rounded-[6px] bg-surface p-1.5 text-text">
         <span className="block text-[0.5rem] text-text-mute">Street vs me</span>
