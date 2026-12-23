@@ -21,6 +21,7 @@ import { FirstReportBanner } from "@/components/onboarding/first-report-banner";
 import { ComposePicker, type PickerDraft } from "@/components/compose/type-picker";
 import { summarizeDraft } from "@/lib/compose/drafts";
 import { isPublicationType } from "@/lib/compose/modes";
+import { reportsHaveCalls } from "@/lib/db/publication-row";
 import type { Report } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Compose" };
@@ -32,7 +33,10 @@ export default async function ComposePage({
 }) {
   const profile = await getSessionProfile();
   if (!profile) redirect("/sign-in");
-  const { id, type: rawType, onboarding, notebook } = await searchParams;
+  const { id, type: requestedType, onboarding, notebook } = await searchParams;
+  const callsReady = await reportsHaveCalls();
+  // A Call is offered only once the database can keep one (migration 0075).
+  const rawType = requestedType === "call" && !callsReady ? undefined : requestedType;
 
   // Compose opens by asking what the analyst is publishing. A draft, a chosen
   // type or a notebook to seed from skips the question.
@@ -44,7 +48,7 @@ export default async function ComposePage({
     });
     return (
       <div className="breakout-main">
-        <ComposePicker drafts={drafts} />
+        <ComposePicker drafts={drafts} callsReady={callsReady} />
       </div>
     );
   }

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Play } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { ComposeHeader } from "@/components/compose/compose-header";
-import { PUBLICATION_TYPES, type PublicationType, type PublicationTypeDef } from "@/lib/compose/modes";
+import { publicationTypesFor, type PublicationType, type PublicationTypeDef } from "@/lib/compose/modes";
+import { TypeSketch } from "@/components/compose/type-sketches";
 import type { DraftSummary } from "@/lib/compose/drafts";
 import { DeleteDraftDialog } from "@/components/studio/delete-dialog";
 import { PageHead } from "@/components/ui/page-head";
@@ -31,55 +31,16 @@ function typeHref(key: PublicationType): string {
   return `/studio/compose?type=${key}`;
 }
 
-/** A sketch of the type as a post on Today: shapes, never sample words. */
-function TypeSketch({ type, small = false }: { type: PublicationType; small?: boolean }) {
-  if (type === "video") {
-    return (
-      <span
-        className={cn(
-          "relative flex items-center justify-center rounded-inner bg-[var(--ink)]",
-          small ? "h-16 w-11" : "h-[11.5rem] w-[7.5rem]",
-        )}
-      >
-        <span
-          className={cn(
-            "flex items-center justify-center rounded-full bg-surface",
-            small ? "h-5 w-5" : "h-9 w-9",
-          )}
-        >
-          <Play size={small ? 9 : 14} aria-hidden className="fill-current text-text" />
-        </span>
-      </span>
-    );
-  }
-  const lines = type === "brief" ? ["w-full", "w-4/5"] : ["w-full", "w-full", "w-11/12", "w-3/5"];
-  return (
-    <span
-      className={cn(
-        "flex flex-col rounded-inner border border-border bg-surface",
-        small ? "h-16 w-11 gap-1 p-1.5" : "w-full max-w-[15rem] gap-2 p-4",
-      )}
-    >
-      {type === "thesis" ? (
-        <span className={cn("rounded-full bg-[var(--ink)]", small ? "h-1.5 w-full" : "mb-1 h-3 w-4/5")} />
-      ) : null}
-      {lines.map((w, i) => (
-        <span key={i} className={cn("rounded-full bg-border", w, small ? "h-1" : "h-2")} />
-      ))}
-    </span>
-  );
-}
-
 function TypeCard({ def }: { def: PublicationTypeDef }) {
   return (
-    <article className="band-block flex flex-col gap-4">
+    <article className="band-block flex flex-col gap-4 md:!px-5 md:!pb-5 md:!pt-5">
       <div>
         <h2 className="font-display text-headline font-semibold leading-tight tracking-tight text-text">
           {def.label}
         </h2>
         <p className="mt-1 text-ticker text-text-mute">{def.limit}</p>
       </div>
-      <div className="flex h-[13.5rem] items-center justify-center rounded-inner bg-surface-2 px-4">
+      <div className="flex min-h-[14.5rem] flex-1 items-center justify-center rounded-inner bg-surface-2 p-4">
         <TypeSketch type={def.key} />
       </div>
       <Link href={typeHref(def.key)} className={cn(coralPill, "self-start px-4 py-2 text-body")}>
@@ -143,7 +104,8 @@ function DraftTile({ d }: { d: PickerDraft }) {
   );
 }
 
-export function ComposePicker({ drafts }: { drafts: PickerDraft[] }) {
+export function ComposePicker({ drafts, callsReady = false }: { drafts: PickerDraft[]; callsReady?: boolean }) {
+  const types = publicationTypesFor(callsReady);
   return (
     <div className="flex min-h-full flex-col">
       <ComposeHeader>
@@ -159,13 +121,13 @@ export function ComposePicker({ drafts }: { drafts: PickerDraft[] }) {
           }
         />
 
-        <div className="hidden gap-4 md:grid md:grid-cols-3">
-          {PUBLICATION_TYPES.map((def) => (
+        <div className={cn("hidden gap-4 md:grid", types.length > 3 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3")}>
+          {types.map((def) => (
             <TypeCard key={def.key} def={def} />
           ))}
         </div>
         <ul className="flex flex-col gap-2.5 md:hidden">
-          {PUBLICATION_TYPES.map((def) => (
+          {types.map((def) => (
             <TypeRow key={def.key} def={def} />
           ))}
         </ul>

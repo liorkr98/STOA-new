@@ -102,3 +102,22 @@ describe("advanceFor in a feature editor", () => {
     assert.match(r.blocker ?? "", /Thesis card has nothing on it/);
   });
 });
+
+describe("a Call", () => {
+  it("is one step, the stance, with cards and boost to add", () => {
+    assert.deepEqual(spineFor("call").map((s) => s.key), ["stance"]);
+    assert.deepEqual(featuresFor("call").map((f) => f.key), ["cards", "boost"]);
+  });
+
+  it("needs a stock, a direction and a timeframe, and is never skipped", () => {
+    assert.equal(advanceFor("call", "stance", empty).blocker, "Choose a stock.");
+    const named = { ...empty, ticker: "NVDA", symbol: "found" as const };
+    assert.match(advanceFor("call", "stance", named).blocker ?? "", /long, short or hold/);
+    const directed = { ...named, direction: "long" as const };
+    assert.equal(advanceFor("call", "stance", directed).blocker, "Choose a timeframe.");
+    assert.deepEqual(advanceFor("call", "stance", { ...directed, callTimeframe: "3m" }), {
+      label: "Continue",
+      blocker: null,
+    });
+  });
+});

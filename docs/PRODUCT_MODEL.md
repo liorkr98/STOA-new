@@ -15,6 +15,12 @@ nothing is graded, scored, locked or resolved, and there is no seal, no track re
 no Verdict type, no locked entry price, no target and no horizon. A publication keeps its
 **stance** (below). See `docs/CHANGELOG.md` for the removal.
 
+**The Call is back (Bar, 2026-12-23).** A Call is a fourth type next to video, brief and thesis:
+a stock, a direction (long, short or hold) and a timeframe (1 week to 1 year), with an optional
+one-line reason. It is stored as a short post with `reports.call_timeframe` (migration 0075) and
+shown as "Call · 3 months". Only the call itself is back: nothing grades, scores or resolves it,
+and that mechanism waits for a later decision.
+
 **Analysts are followed and paid for their judgement, not scored on it.** A reader decides whom
 to trust by reading, watching and following, and pays through a subscription or a one-time
 unlock. The product never ranks an analyst on whether they were right.
@@ -95,7 +101,7 @@ Stoa is organized around five surfaces.
 - **Boardrooms** (behind `FEATURE_COMMUNITIES`, in Explore's nav place while on): one per
   creator, kept separate from the profile: only the creator posts; members reply under posts,
   ask questions and talk on time-boxed live nights. The creator's one subscription opens the
-  members-only parts. See `docs/backend/communities.md`, "Boardrooms (migration 0074)".
+  members-only parts. See `docs/backend/communities.md`, "Boardrooms (migration 0075)".
 
 Routes: Feed is `/feed`, Today is `/home` (there is no `/today`), Explore is `/explore`,
 Markets is `/markets`, Compose is `/studio/compose`, the public profile is `/analyst/[handle]`,

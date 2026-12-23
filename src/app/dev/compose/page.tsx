@@ -100,7 +100,7 @@ const BODY = JSON.stringify({
   ],
 });
 
-type Shape = "pick" | "video" | "brief" | "thesis" | "stance" | "published";
+type Shape = "pick" | "video" | "brief" | "thesis" | "stance" | "call" | "published";
 
 function parseShape(raw: string | null): Shape {
   if (
@@ -109,6 +109,7 @@ function parseShape(raw: string | null): Shape {
     raw === "brief" ||
     raw === "thesis" ||
     raw === "stance" ||
+    raw === "call" ||
     raw === "published"
   ) {
     return raw;
@@ -177,6 +178,7 @@ const SHAPES: { key: Shape; label: string; blurb: string }[] = [
   { key: "brief", label: "Brief", blurb: "A brief with its take written, no headline yet" },
   { key: "thesis", label: "Thesis", blurb: "A thesis with words and a headline, no tags yet" },
   { key: "stance", label: "Stance", blurb: "A thesis draft carrying a stance, NVDA long" },
+  { key: "call", label: "Call", blurb: "A new call: stock, direction, timeframe" },
   { key: "published", label: "Published, editing", blurb: "A live piece with a real clip and a stance, reopened" },
 ];
 
@@ -184,6 +186,7 @@ const SHAPES: { key: Shape; label: string; blurb: string }[] = [
 function draftFor(shape: Shape): Report | null {
   switch (shape) {
     case "video":
+    case "call":
       return null;
     case "brief":
       return {
@@ -301,7 +304,7 @@ function DevComposeInner() {
       <DevPrivateShell>
         <div className="breakout-main">
           {shape === "pick" ? (
-            <ComposePicker drafts={PICKER_DRAFTS} />
+            <ComposePicker drafts={PICKER_DRAFTS} callsReady />
           ) : (
           <StudioEditor
             key={shape}

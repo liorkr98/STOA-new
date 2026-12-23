@@ -98,6 +98,21 @@ async function saveDraftBody(
     throw new PublishReportError(`The direction could not be stored: ${stanceErr.message}`, 400);
   }
 
+  // A Call's timeframe goes on the row before it locks, like the stance.
+  if (input.call_timeframe !== undefined) {
+    if (!input.ticker || !input.direction || !input.call_timeframe) {
+      throw new PublishReportError("A call needs a stock, a direction and a timeframe.", 400);
+    }
+    const { error } = await supabase
+      .from("reports")
+      .update({ call_timeframe: input.call_timeframe })
+      .eq("id", reportId)
+      .eq("author_id", userId);
+    if (error) {
+      throw new PublishReportError(`The call's timeframe could not be stored: ${error.message}`, 400);
+    }
+  }
+
   // Trim and overlays go on the row before it locks. A missing column used to
   // abort the whole publish as a 500, which production React showed as #441.
   // The clip can still attach if this write fails.

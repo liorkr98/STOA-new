@@ -53,3 +53,20 @@ export async function reportsHaveStance(): Promise<boolean> {
   stanceColumn = { known, at: Date.now() };
   return known;
 }
+
+let callColumn: { known: boolean; at: number } | null = null;
+
+/**
+ * Whether `reports.call_timeframe` exists yet (migration 0075). Compose offers
+ * Call only once it does, so a call can never be written where it cannot be
+ * kept. Remembered once seen; a miss is asked again after a minute.
+ */
+export async function reportsHaveCalls(): Promise<boolean> {
+  if (callColumn && (callColumn.known || Date.now() - callColumn.at < 60_000)) {
+    return callColumn.known;
+  }
+  const { error } = await createPublicClient().from("reports").select("call_timeframe").limit(1);
+  const known = !error;
+  callColumn = { known, at: Date.now() };
+  return known;
+}

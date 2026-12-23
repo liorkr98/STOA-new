@@ -1,5 +1,6 @@
 "use client";
 
+import { CALL_TIMEFRAMES, callTimeframeLabel, type CallTimeframe } from "@/lib/compose/call";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/design/cn";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,7 @@ export function StancePanel({
   direction,
   onDirection,
   frozen = false,
+  call,
 }: {
   ticker: string;
   onTicker: (v: string) => void;
@@ -174,15 +176,28 @@ export function StancePanel({
   direction: Direction | null;
   onDirection: (v: Direction | null) => void;
   frozen?: boolean;
+  /** Present on a Call: its timeframe and its optional reason. */
+  call?: {
+    timeframe: CallTimeframe | null;
+    onTimeframe: (v: CallTimeframe | null) => void;
+    reason: string;
+    onReason: (v: string) => void;
+    maxReason: number;
+  };
 }) {
+  const title = call ? "Make your call" : "Your stance";
+  const accent = call ? "call" : "stance";
   if (frozen) {
     return (
-      <Band block className="band-flush" title="Your stance" accent="stance">
+      <Band block className="band-flush" title={title} accent={accent}>
         {ticker.trim() ? (
           <>
             <p className="num text-title font-semibold">
               {ticker.trim().toUpperCase()}
               {direction ? <span className="ml-2 capitalize">{direction}</span> : null}
+              {call?.timeframe ? (
+                <span className="ml-2 text-text-mute">· {callTimeframeLabel(call.timeframe)}</span>
+              ) : null}
             </p>
             <p className="mt-1 text-ticker leading-relaxed text-text-mute">
               Set when this was published. It cannot change.
@@ -199,9 +214,9 @@ export function StancePanel({
 
   const arrow: Record<Direction, string> = { long: "▲ Long", short: "▼ Short", hold: "Hold" };
   return (
-    <Band block className="band-flush" title="Your stance" accent="stance">
+    <Band block className="band-flush" title={title} accent={accent}>
       <label className="block text-ticker font-medium text-text-mute">
-        Ticker
+        {call ? "Stock" : "Ticker"}
         <input
           value={ticker}
           onChange={(e) => onTicker(e.target.value.toUpperCase())}
@@ -236,6 +251,48 @@ export function StancePanel({
           </button>
         ))}
       </div>
+      {call ? (
+        <>
+          <p className="mt-5 text-ticker font-medium text-text-mute">Timeframe</p>
+          <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Timeframe">
+            {CALL_TIMEFRAMES.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="radio"
+                aria-checked={call.timeframe === t.key}
+                onClick={() => call.onTimeframe(call.timeframe === t.key ? null : t.key)}
+                className={cn(
+                  "focus-ring rounded-button px-4 py-2 text-body font-semibold transition-colors",
+                  call.timeframe === t.key
+                    ? "bg-[var(--ink)] text-[var(--paper)]"
+                    : "bg-surface-2 text-text hover:bg-border",
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <label className="mt-5 block text-ticker font-medium text-text-mute">
+            Why, in a line (optional)
+            <textarea
+              value={call.reason}
+              onChange={(e) => call.onReason(e.target.value)}
+              rows={2}
+              className={cn(inputClass, "user-copy mt-1 resize-none bg-surface-2 text-body leading-snug")}
+              placeholder="HBM is sold out through next year."
+            />
+          </label>
+          <p
+            className={cn(
+              "num mt-1 text-right text-ticker",
+              call.reason.length > call.maxReason ? "text-[var(--error)]" : "text-text-mute",
+            )}
+          >
+            {call.reason.length} / {call.maxReason}
+          </p>
+        </>
+      ) : null}
       <p className="mt-3 text-ticker text-text-mute">Can&apos;t change after you publish.</p>
     </Band>
   );

@@ -1,3 +1,4 @@
+import { callTimeframeLabel } from "@/lib/compose/call";
 import "server-only";
 
 import { getProfilesByIds, listAnalystsByFollowers } from "@/lib/db/profiles";
@@ -66,6 +67,7 @@ export function honestBadge(report: Report, hasVideo: boolean, hasCards = false)
   if (hasVideo) badge.push("Video");
   if (report.type === "research" || (report.body?.length ?? 0) > 600) badge.push("Thesis");
   if (hasCards) badge.push("Cards");
+  if (report.call_timeframe) badge.unshift("Call");
   if (badge.length === 0) badge.push("Note");
   return badge;
 }
@@ -94,6 +96,7 @@ function toItem(report: Report, ctx: Ctx): TodayItem | null {
     ticker: chips.ticker,
     direction: chips.direction,
     contentBadge: honestBadge(report, Boolean(clip) || pending, ctx.cardIds.has(report.id)),
+    callTimeframe: callTimeframeLabel(report.call_timeframe),
     headline: storyHeadline(report),
     deck: storyDek(report),
     author: toAnalyst(report.author),

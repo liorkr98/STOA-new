@@ -29,6 +29,7 @@ export function TodayPreview({
   access,
   readMinutes,
   className,
+  callTimeframe = null,
   title = "How it looks on Today",
   accent = "Today",
 }: {
@@ -42,6 +43,8 @@ export function TodayPreview({
   direction: Direction | null;
   access: AccessType;
   readMinutes: number | null;
+  /** A Call's timeframe in words. */
+  callTimeframe?: string | null;
   className?: string;
   title?: string;
   accent?: string;
@@ -58,7 +61,8 @@ export function TodayPreview({
     type,
     ticker: ticker || null,
     direction: ticker ? direction : null,
-    contentBadge: type === "research" ? ["Thesis"] : type === "video" ? ["Video"] : [],
+    contentBadge: callTimeframe ? ["Call"] : type === "research" ? ["Thesis"] : type === "video" ? ["Video"] : [],
+    callTimeframe,
     headline: headline.trim() || "Your headline",
     deck: deck?.trim() || null,
     author: analyst,

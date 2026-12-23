@@ -36,6 +36,25 @@ recorded step). A draft opens at the first step it has not finished. The
 route is `/studio/compose` with nothing after it; `?type=video` starts a
 type, `?id=` reopens a draft.
 
+## Call
+
+A Call (Bar, 2026-12-23) is a stock, a direction and a timeframe: 1 week,
+1 month, 3 months, 6 months or 1 year (`src/lib/compose/call.ts`). Its one
+step is the stance screen as "Make your call", with the timeframe pills and
+an optional reason of up to 300 characters under the direction. It needs no
+headline: one is made from the call ("NVDA long, 3 months") unless the
+creator writes one. It can add cards and a boost; it has no thesis.
+
+It stores as a short post (`type = 'short_post'`, the reason in `summary`)
+with `reports.call_timeframe` set, so everything that reads short posts
+still works, and Today labels it "Call · 3 months". The column comes from
+migration 0075 (draft, applied by Krisi), which also freezes the timeframe
+once published and requires a stock and a direction on a published call.
+Until it is applied Compose does not offer Call (`reportsHaveCalls` in
+`src/lib/db/publication-row.ts` checks for the column), and `?type=call`
+opens the picker. Nothing grades, scores or resolves a call: that is for
+later.
+
 ## The spine: Write, then Publish
 
 Every type has one mandatory step, then reaches the publish screen:
@@ -45,6 +64,7 @@ Every type has one mandatory step, then reaches the publish screen:
 | Video | the video, with its headline under the clip |
 | Brief | the headline, then the take (short text) |
 | Thesis | the headline, then the report (the full writer) |
+| Call | the stock, long/short/hold, a timeframe and an optional reason |
 
 The headline and the tags are mandatory on every type. The headline
 lives on the content screen: above the words on the written types, under

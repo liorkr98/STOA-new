@@ -49,8 +49,18 @@ function ratioFor(item: TodayItem, kind: FeedCardKind, index: number): string {
 export function postLabel(item: TodayItem): string {
   const video = item.contentBadge.includes("Video");
   const thesis = item.contentBadge.includes("Thesis");
-  const base =
-    thesis && video ? "Thesis with video" : thesis ? "Thesis" : video ? "Video" : item.type === "short_post" ? "Brief" : "Note";
+  const call = item.contentBadge.includes("Call");
+  const base = call
+    ? ["Call", item.callTimeframe].filter(Boolean).join(" · ")
+    : thesis && video
+      ? "Thesis with video"
+      : thesis
+        ? "Thesis"
+        : video
+          ? "Video"
+          : item.type === "short_post"
+            ? "Brief"
+            : "Note";
   if (item.locked) return `${base} · for members`;
   if (thesis && !video && item.readMinutes) return `${base} · ${item.readMinutes} min read`;
   return base;
