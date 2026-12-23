@@ -24,7 +24,7 @@ export interface DraftRow {
   created_at: string;
   updated_at?: string | null;
   stance?: Direction | null;
-  /** A Call's timeframe; absent until migration 0074. */
+  /** A Call's timeframe; absent until migration 0075. */
   call_timeframe?: string | null;
 }
 

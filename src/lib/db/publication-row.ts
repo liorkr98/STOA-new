@@ -57,7 +57,7 @@ export async function reportsHaveStance(): Promise<boolean> {
 let callColumn: { known: boolean; at: number } | null = null;
 
 /**
- * Whether `reports.call_timeframe` exists yet (migration 0074). Compose offers
+ * Whether `reports.call_timeframe` exists yet (migration 0075). Compose offers
  * Call only once it does, so a call can never be written where it cannot be
  * kept. Remembered once seen; a miss is asked again after a minute.
  */

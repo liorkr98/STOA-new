@@ -49,7 +49,7 @@ edits to the words go through the EDITED marker); it is not a grading lock.
 
 **The Call is back (Bar, 2026-12-23), without grading.** A Call is a fourth publication type: a
 stock, long/short/hold and a timeframe (1w, 1m, 3m, 6m, 1y), stored as a short post with
-`reports.call_timeframe` (migration 0074, see `docs/COMPOSE.md`). The timeframe is the one horizon
+`reports.call_timeframe` (migration 0075, see `docs/COMPOSE.md`). The timeframe is the one horizon
 allowed. Nothing grades, scores or resolves a call yet: that mechanism is for later.
 
 **Not a social network.** The value isn't a follow graph — it's a stranger trusting another

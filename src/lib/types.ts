@@ -95,7 +95,7 @@ export interface Report {
    * the migration is applied.
    */
   stance?: Direction | null;
-  /** Set on a Call (migration 0074): its timeframe. Absent until the column exists. */
+  /** Set on a Call (migration 0075): its timeframe. Absent until the column exists. */
   call_timeframe?: "1w" | "1m" | "3m" | "6m" | "1y" | null;
   /** Compose video edit (trim and overlays), drawn by the player. See src/lib/compose/overlays.ts. */
   video_edit?: Record<string, unknown> | null;
@@ -218,7 +218,7 @@ export interface ComposeInput {
    */
   video_edit?: StoredVideoEdit | null;
   /**
-   * A Call's timeframe (migration 0074). Undefined leaves the column alone,
+   * A Call's timeframe (migration 0075). Undefined leaves the column alone,
    * so nothing but a Call ever writes it.
    */
   call_timeframe?: "1w" | "1m" | "3m" | "6m" | "1y" | null;

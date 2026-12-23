@@ -32,7 +32,7 @@ export const PUBLICATION_TYPES: PublicationTypeDef[] = [
   { key: "call", label: "Call", limit: "Stock, direction, timeframe" },
 ];
 
-/** The types the picker offers: Call only once the database can keep one (migration 0074). */
+/** The types the picker offers: Call only once the database can keep one (migration 0075). */
 export function publicationTypesFor(callsReady: boolean): PublicationTypeDef[] {
   return callsReady ? PUBLICATION_TYPES : PUBLICATION_TYPES.filter((t) => t.key !== "call");
 }

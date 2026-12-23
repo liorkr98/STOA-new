@@ -1519,7 +1519,7 @@ Start pill). The pictures (`<TypeSketch>`, `src/components/compose/type-sketches
 are drawn in CSS and SVG with sample words, a ticker and a move: a portrait clip with a card and a
 caption on it, a brief with its author, text, stance chip and character count, a thesis page with
 its headline, chart and a section, and a call with its stock, direction, chart and timeframe. Call
-is offered only once migration 0074 is applied (`reportsHaveCalls`); with it the blocks sit four
+is offered only once migration 0075 is applied (`reportsHaveCalls`); with it the blocks sit four
 across at `xl`, two by two below. Every type can be free or premium and none is limited to an audience by its type
 (reach comes from Boost and the Feed), so nothing on the picker says who sees what. On a phone
 the three are compact rows with the same parts, all above the fold. Under them, **Pick up where

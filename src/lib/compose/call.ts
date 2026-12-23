@@ -1,6 +1,6 @@
 /**
  * A Call (Bar, 2026-12-23): a stock, a direction and a timeframe. Stored as a
- * short post with `reports.call_timeframe` set (migration 0074). Nothing
+ * short post with `reports.call_timeframe` set (migration 0075). Nothing
  * grades it: the mechanism behind calls is for later.
  */
 

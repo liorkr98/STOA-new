@@ -35,7 +35,7 @@ export default async function ComposePage({
   if (!profile) redirect("/sign-in");
   const { id, type: requestedType, onboarding, notebook } = await searchParams;
   const callsReady = await reportsHaveCalls();
-  // A Call is offered only once the database can keep one (migration 0074).
+  // A Call is offered only once the database can keep one (migration 0075).
   const rawType = requestedType === "call" && !callsReady ? undefined : requestedType;
 
   // Compose opens by asking what the analyst is publishing. A draft, a chosen

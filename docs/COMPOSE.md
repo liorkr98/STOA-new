@@ -48,7 +48,7 @@ creator writes one. It can add cards and a boost; it has no thesis.
 It stores as a short post (`type = 'short_post'`, the reason in `summary`)
 with `reports.call_timeframe` set, so everything that reads short posts
 still works, and Today labels it "Call · 3 months". The column comes from
-migration 0074 (draft, applied by Krisi), which also freezes the timeframe
+migration 0075 (draft, applied by Krisi), which also freezes the timeframe
 once published and requires a stock and a direction on a published call.
 Until it is applied Compose does not offer Call (`reportsHaveCalls` in
 `src/lib/db/publication-row.ts` checks for the column), and `?type=call`

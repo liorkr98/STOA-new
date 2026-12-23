@@ -1,6 +1,6 @@
 -- DRAFT - DO NOT APPLY
 -- ===================================================================
--- Calls (Bar, 2026-12-23). Independent of 0071 to 0073. Spec: docs/COMPOSE.md, "Call".
+-- Calls (Bar, 2026-12-23). Independent of 0071 to 0074; it touches reports only. Spec: docs/COMPOSE.md, "Call".
 -- ===================================================================
 --
 -- A Call is a fourth thing a creator can publish: a stock, a direction

@@ -78,7 +78,7 @@ export async function saveDraft(
 
 /**
  * A Call's timeframe, in its own statement like the stance. Only a Call sends
- * one, and Compose offers Call only once migration 0074 is applied.
+ * one, and Compose offers Call only once migration 0075 is applied.
  */
 async function storeCallTimeframe(
   supabase: Awaited<ReturnType<typeof createClient>>,
