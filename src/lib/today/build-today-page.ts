@@ -262,6 +262,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const quotesPromise = quoteSyms.length
     ? getQuotesBatch(quoteSyms, { fetchBenchmark: false }).catch(() => new Map())
     : Promise.resolve(new Map());
+  const etfPromise = getStoaEtf().catch(() => null);
 
   const clipsByReport = new Map<string, VideoClipCard>();
   for (const c of clips) if (!clipsByReport.has(c.report_id)) clipsByReport.set(c.report_id, c);
