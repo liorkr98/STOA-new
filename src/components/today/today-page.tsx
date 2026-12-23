@@ -46,6 +46,7 @@ export function TodayPage({
           <TodayFeed
             items={data.feed}
             moves={data.moves}
+            tickerTags={data.tickerTags ?? {}}
             blocks={blocks}
             signedIn={data.signedIn}
             faces={faces}

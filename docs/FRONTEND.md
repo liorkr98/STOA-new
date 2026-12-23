@@ -965,7 +965,11 @@ widening of the one-coral-per-view rule for Today's blocks.
    one-off purchase; its picture and words never reach the page). Each shows the face, name, time
    and kind (Video, Brief, Thesis, Thesis with video, Note), Trending or New when the lifecycle
    says so, and a **tag** in the footer: the ticker with its day move (green or red, ▲/▼), else its
-   sector or theme. 4 columns from 1000px, 3 from 720px, 2 from 520px, 1 on a phone. Every gap,
+   sector or theme. Beside the ticker sits at most one **market tag** (Bar, 2026-12-23), from the
+   stock's own numbers, first that applies: `Earnings today|tomorrow|in N days` (within 7 days),
+   `Up 6% today` / `Down 5% today` (a move of 4% or more), `Near 1-year high|low` (within 2%),
+   `In the Stoa ETF` (a basket holding). Rules in `src/lib/today/context-tags.ts`; it is about the
+   stock, never a count of stances, and it is not a lifecycle marker. 4 columns from 1000px, 3 from 720px, 2 from 520px, 1 on a phone. Every gap,
    across and down, is 18px: cards go to the shortest column, a short column pulls a card that
    fits from a little further on, and what is left at the bottom is shared out inside the cards
    above (a taller picture, or a little space in a text card). Before the browser measures, the

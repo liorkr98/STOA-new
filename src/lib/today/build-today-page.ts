@@ -21,6 +21,8 @@ import { reportIdsWithCards } from "@/lib/db/publication-cards";
 import { getCycleWindow } from "@/lib/dispatch/cycle";
 import { storyDek, storyHeadline } from "@/lib/dispatch/ranking";
 import { cachedPage } from "@/lib/cache/page";
+import { getStoaEtf } from "@/lib/stoa-etf/build";
+import { contextTag } from "@/lib/today/context-tags";
 import { preferVideo } from "@/lib/today/video-preference";
 import {
   medianRate,
@@ -261,6 +263,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const quotesPromise = quoteSyms.length
     ? getQuotesBatch(quoteSyms, { fetchBenchmark: false }).catch(() => new Map())
     : Promise.resolve(new Map());
+  const etfPromise = getStoaEtf().catch(() => null);
 
   const clipsByReport = new Map<string, VideoClipCard>();
   for (const c of clips) if (!clipsByReport.has(c.report_id)) clipsByReport.set(c.report_id, c);
@@ -458,6 +461,15 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     const pct = sym ? quotes.get(sym)?.changePercent : null;
     if (sym && typeof pct === "number" && Number.isFinite(pct)) moves[sym] = pct;
   }
+  const etf = await etfPromise;
+  const inEtf = new Set((etf?.holdings ?? []).filter((h) => !h.benchmark).map((h) => h.ticker.toUpperCase()));
+  const tickerTags: Record<string, string> = {};
+  for (const it of feed) {
+    const sym = it.ticker?.toUpperCase();
+    if (!sym || sym in tickerTags) continue;
+    const tag = contextTag(quotes.get(sym), inEtf.has(sym), now);
+    if (tag) tickerTags[sym] = tag;
+  }
   const companyBySymbol = new Map(poolTickerRows.map((row) => [row.symbol.toUpperCase(), companyName(row.name)] as const));
   const tickerRow = (symbol: string): TodayTickerRow => ({
     symbol,
@@ -475,6 +487,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     faces: { today: postedToday, people: faces },
     feed,
     moves,
+    tickerTags,
     blocks: {
       creators,
       sectors,

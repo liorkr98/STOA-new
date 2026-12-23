@@ -151,5 +151,7 @@ export interface TodayPagePayload {
   feed: TodayItem[];
   /** Today's move in percent for every ticker in the feed that has a quote. */
   moves: Record<string, number>;
+  /** One market-context tag per ticker (`lib/today/context-tags.ts`): earnings soon, a big move, near a 1-year high or low, in the Stoa ETF. */
+  tickerTags?: Record<string, string>;
   blocks: TodayBlocks;
 }

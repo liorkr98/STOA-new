@@ -8,6 +8,11 @@ export interface Quote {
   changePercent?: number | null;
   /** Previous session close, when carried. Null otherwise. */
   previousClose?: number | null;
+  /** One-year range, when carried (Yahoo's batch quote does). */
+  fiftyTwoWeekHigh?: number | null;
+  fiftyTwoWeekLow?: number | null;
+  /** ISO time of the next earnings report, when carried. */
+  earningsAt?: string | null;
   /** @deprecated Always false — mock prices removed. */
   mock: boolean;
   available: boolean;
