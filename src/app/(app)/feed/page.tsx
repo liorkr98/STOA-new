@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { buttonClass } from "@/components/ui/button";
 import { FeedSurface } from "@/components/feed/feed-surface";
 import { VisitorFeed } from "@/components/feed/visitor-feed";
+import { LaunchToToday } from "@/components/pwa/launch-to-today";
 import { postFeedComment } from "@/app/actions/feed";
 import { redirect } from "next/navigation";
 import { getSessionUserId } from "@/lib/db/auth";
@@ -52,6 +53,7 @@ export default async function FeedPage({
   if (withSocial.length === 0) {
     return (
       <div className="mx-auto w-full max-w-[var(--w-standard)]">
+        <LaunchToToday />
         <EmptyState
           icon={<Clapperboard size={32} />}
           title="Nothing to watch yet"
@@ -71,6 +73,7 @@ export default async function FeedPage({
   if (!userId) {
     return (
       <div className="breakout-main breakout-under-tabs h-full min-h-0">
+        <LaunchToToday />
         <VisitorFeed publications={withSocial} startIndex={startIndex} />
       </div>
     );
@@ -78,6 +81,7 @@ export default async function FeedPage({
 
   return (
     <div className="breakout-main breakout-under-tabs h-full min-h-0">
+      <LaunchToToday />
       <FeedSurface
         publications={withSocial}
         startIndex={startIndex}
