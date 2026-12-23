@@ -23,7 +23,7 @@
     "refresh:metrics": "tsx scripts/refresh-ticker-metrics.ts",
     "test:valuation": "node --import tsx --test src/lib/valuation/model.test.ts",
     "test:ranking": "node --import tsx --test src/lib/ranking/score.test.ts",
-    "test:today": "node --import tsx --test src/lib/today/video-preference.test.ts src/lib/today/masonry.test.ts",
+    "test:today": "node --import tsx --test src/lib/today/video-preference.test.ts src/lib/today/masonry.test.ts src/lib/today/context-tags.test.ts",
     "test:cards": "node --import tsx --test src/lib/feed/card-schema.test.ts",
     "test:charts": "node --import tsx --test src/lib/markets/chart-change.test.ts",
     "test:markets": "node --import tsx --test src/lib/markets/session.test.ts src/lib/markets/sector-change.test.ts src/lib/markets/period.test.ts src/lib/markets/movers.test.ts src/lib/markets/hold-pick.test.ts src/lib/format.test.ts",

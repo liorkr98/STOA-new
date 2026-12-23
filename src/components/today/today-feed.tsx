@@ -65,6 +65,7 @@ const SLOTS: [string, number][] = [
 export function TodayFeed({
   items: allItems,
   moves,
+  tickerTags = {},
   blocks,
   signedIn,
   faces,
@@ -73,6 +74,8 @@ export function TodayFeed({
 }: {
   items: TodayItem[];
   moves: Record<string, number>;
+  /** One market-context tag per ticker, shown beside the post's ticker. */
+  tickerTags?: Record<string, string>;
   blocks: TodayBlocks;
   signedIn: boolean;
   /** The faces of the people posting, drawn as a block. */
@@ -273,6 +276,7 @@ export function TodayFeed({
                   <FeedCard
                     item={it}
                     move={it.ticker ? (moves[it.ticker.toUpperCase()] ?? null) : null}
+                    context={it.ticker ? (tickerTags[it.ticker.toUpperCase()] ?? null) : null}
                     stretch={p?.extra ?? 0}
                     eager={i < 4}
                     index={i}

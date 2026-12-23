@@ -124,6 +124,11 @@ const moves: Record<string, number> = {
   DE: 0.64, COP: 0.29, MSFT: 0.33, COIN: -2.4, ARM: 1.85, SLB: -1.12, JPM: 0.12,
 };
 
+const tickerTags: Record<string, string> = {
+  NVDA: "In the Stoa ETF", TSLA: "Earnings tomorrow", COIN: "Down 5% today", ARM: "Near 1-year high",
+  XOM: "In the Stoa ETF", SLB: "Near 1-year low", MSFT: "Earnings in 4 days",
+};
+
 const creator = (a: TodayAnalyst, marker: TodayCreatorRow["marker"] = null): TodayCreatorRow => ({
   id: `fx-${a.handle}`, handle: a.handle, displayName: a.displayName, avatarUrl: null, beat: a.specialty ?? null, marker, followed: false,
 });
@@ -171,6 +176,7 @@ export default async function DevTodayPage({
     faces: { today: !quiet, people },
     feed: signedOut ? feed.slice(0, 10) : feed,
     moves,
+    tickerTags,
     blocks: {
       creators: [creator(DANA, "NEW"), creator(NOOR, "TRENDING"), creator(KAI), creator(MARCUS, "NEW"), creator(PRIYA), creator(LENA, "TRENDING")],
       sectors: sectorTiles(feed),

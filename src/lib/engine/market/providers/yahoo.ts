@@ -25,6 +25,12 @@ function num(v: unknown): number | null {
  * price; both are kept so list surfaces (tape, movers, sector rows) can show
  * a real day change instead of a reserved slot.
  */
+function isoTime(v: unknown): string | null {
+  if (v instanceof Date) return Number.isFinite(v.getTime()) ? v.toISOString() : null;
+  if (typeof v === "number" && Number.isFinite(v)) return new Date(v < 1e12 ? v * 1000 : v).toISOString();
+  return null;
+}
+
 function extractPrice(result: unknown): Quote | null {
   if (!result || typeof result !== "object") return null;
   const r = result as Record<string, unknown>;
@@ -36,6 +42,9 @@ function extractPrice(result: unknown): Quote | null {
     price,
     changePercent: num(r.regularMarketChangePercent),
     previousClose: num(r.regularMarketPreviousClose),
+    fiftyTwoWeekHigh: num(r.fiftyTwoWeekHigh),
+    fiftyTwoWeekLow: num(r.fiftyTwoWeekLow),
+    earningsAt: isoTime(r.earningsTimestamp ?? r.earningsTimestampStart),
     mock: false,
     available: true,
     source: "yahoo",
