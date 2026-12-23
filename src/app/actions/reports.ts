@@ -69,10 +69,28 @@ export async function saveDraft(
 
   const videoEditError = await storeVideoEdit(supabase, reportId, input);
   const stanceError = await storeStance(supabase, reportId, input);
+  const callError = await storeCallTimeframe(supabase, reportId, input);
 
   await captureVersion(supabase, reportId, userId, input);
 
-  return { id: reportId, videoEditError, stanceError };
+  return { id: reportId, videoEditError, stanceError: stanceError ?? callError };
+}
+
+/**
+ * A Call's timeframe, in its own statement like the stance. Only a Call sends
+ * one, and Compose offers Call only once migration 0074 is applied.
+ */
+async function storeCallTimeframe(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  reportId: string,
+  input: Pick<ComposeInput, "call_timeframe">,
+): Promise<string | undefined> {
+  if (input.call_timeframe === undefined) return undefined;
+  const { error } = await supabase
+    .from("reports")
+    .update({ call_timeframe: input.call_timeframe })
+    .eq("id", reportId);
+  return error ? `The timeframe could not be saved: ${error.message}` : undefined;
 }
 
 /**

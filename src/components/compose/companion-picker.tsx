@@ -13,6 +13,7 @@ const TARGETS: Record<PublicationType, ContentType[]> = {
   video: ["research", "short_post", "call"],
   brief: ["video"],
   thesis: ["video"],
+  call: ["video"],
 };
 
 /**

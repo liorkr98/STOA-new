@@ -30,6 +30,10 @@ Quick reminders:
   track record, no score, no seal, no Verdict type, no locked entry price, no target and no
   horizon. Do not rebuild any of it. `predictions` is a read-only archive (migration 0067) until
   it is dropped. `reports.locked_at` only marks the moment of publication.
+- **The Call is back (Bar, 2026-12-23), without grading.** A Call is a fourth publication type: a
+  stock, long/short/hold and a timeframe (1w, 1m, 3m, 6m, 1y), stored as a short post with
+  `reports.call_timeframe` (migration 0074). The timeframe is the one horizon allowed. Nothing
+  grades, scores or resolves a call yet: that mechanism is for later and needs Bar's decision.
 - **Analysts are followed and paid for their judgement, not scored on it.**
 - **Edit markers stay.** The public EDITED marker and its edit log are independent of grading.
 - **There is no Discover.** The Feed is the only video discovery surface, it is called Feed, and

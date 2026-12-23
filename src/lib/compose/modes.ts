@@ -11,7 +11,7 @@
 
 import type { ContentType } from "@/lib/types";
 
-export type PublicationType = "video" | "brief" | "thesis";
+export type PublicationType = "video" | "brief" | "thesis" | "call";
 
 export interface PublicationTypeDef {
   key: PublicationType;
@@ -29,14 +29,20 @@ export const PUBLICATION_TYPES: PublicationTypeDef[] = [
   { key: "video", label: "Video", limit: "Up to 90 seconds" },
   { key: "brief", label: "Brief", limit: "Up to 300 characters" },
   { key: "thesis", label: "Thesis", limit: "A full report" },
+  { key: "call", label: "Call", limit: "Stock, direction, timeframe" },
 ];
+
+/** The types the picker offers: Call only once the database can keep one (migration 0074). */
+export function publicationTypesFor(callsReady: boolean): PublicationTypeDef[] {
+  return callsReady ? PUBLICATION_TYPES : PUBLICATION_TYPES.filter((t) => t.key !== "call");
+}
 
 export function publicationTypeDef(key: PublicationType): PublicationTypeDef {
   return PUBLICATION_TYPES.find((t) => t.key === key) ?? PUBLICATION_TYPES[0]!;
 }
 
 export function isPublicationType(raw: string | null | undefined): raw is PublicationType {
-  return raw === "video" || raw === "brief" || raw === "thesis";
+  return raw === "video" || raw === "brief" || raw === "thesis" || raw === "call";
 }
 
 /** What the database stores for each type. */
@@ -45,6 +51,7 @@ export function contentTypeFor(type: PublicationType): ContentType {
     case "video":
       return "video";
     case "brief":
+    case "call":
       return "short_post";
     case "thesis":
       return "research";
@@ -55,10 +62,14 @@ export function contentTypeFor(type: PublicationType): ContentType {
  * The type a stored row was made as. Older rows with no clip read as a
  * thesis, and so does a retired verdict (`call`) until 0067 relabels it.
  */
-export function publicationTypeFrom(type: ContentType | null | undefined): PublicationType {
+export function publicationTypeFrom(
+  type: ContentType | null | undefined,
+  /** A short post with a timeframe is a Call. */
+  callTimeframe?: string | null,
+): PublicationType {
   switch (type) {
     case "short_post":
-      return "brief";
+      return callTimeframe ? "call" : "brief";
     case "video":
       return "video";
     default:

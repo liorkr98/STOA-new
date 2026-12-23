@@ -54,6 +54,8 @@ export function contentStepFor(type: PublicationType): StepKey {
       return "brief";
     case "thesis":
       return "thesis";
+    case "call":
+      return "stance";
   }
 }
 
@@ -63,8 +65,12 @@ export function contentStepFor(type: PublicationType): StepKey {
  * then Publish). One for every type. Never more.
  */
 export function spineFor(type: PublicationType): StepDef[] {
+  if (type === "call") return [CALL_STEP];
   return [SPINE_STEPS[contentStepFor(type) as keyof typeof SPINE_STEPS]];
 }
+
+/** A Call's one step is its stance, with the timeframe: the call itself. */
+const CALL_STEP: StepDef = { key: "stance", label: "Call" };
 
 export interface FeatureDef {
   key: FeatureKey;
@@ -88,6 +94,8 @@ export function featuresFor(type: PublicationType): FeatureDef[] {
       return [FEATURES.stance, FEATURES.cards, FEATURES.boost];
     case "thesis":
       return [FEATURES.stance, FEATURES.cards, FEATURES.boost];
+    case "call":
+      return [FEATURES.cards, FEATURES.boost];
   }
 }
 
@@ -193,6 +201,8 @@ export interface AdvanceInput {
   primaryTag: string | null;
   /** Boost is switched on. */
   boosted?: boolean;
+  /** A Call's timeframe, null until chosen. */
+  callTimeframe?: string | null;
 }
 
 function videoBlockers(s: AdvanceInput): string | null {
@@ -260,6 +270,17 @@ export function advanceFor(type: PublicationType, key: StepKey, s: AdvanceInput)
       return headline("above the report");
     }
     case "stance": {
+      if (role === "spine") {
+        // A Call: the stance is the whole publication, so nothing is skipped.
+        if (!s.ticker.trim()) return go("Choose a stock.");
+        const stance = stanceBlockers(s);
+        if (stance) return go(stance);
+        if (!s.callTimeframe) return go("Choose a timeframe.");
+        if (s.briefText.length > s.briefMaxChars) {
+          return go(`Keep the reason to ${s.briefMaxChars} characters.`);
+        }
+        return go();
+      }
       if (!s.ticker.trim() && s.direction === null) return skip;
       return done(stanceBlockers(s));
     }

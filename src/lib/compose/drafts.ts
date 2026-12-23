@@ -24,10 +24,12 @@ export interface DraftRow {
   created_at: string;
   updated_at?: string | null;
   stance?: Direction | null;
+  /** A Call's timeframe; absent until migration 0074. */
+  call_timeframe?: string | null;
 }
 
 /** The spine's first step, by type. */
-export type ContentStepKey = "video" | "brief" | "thesis";
+export type ContentStepKey = "video" | "brief" | "thesis" | "stance";
 
 export function contentStepFor(type: PublicationType): ContentStepKey {
   switch (type) {
@@ -37,6 +39,8 @@ export function contentStepFor(type: PublicationType): ContentStepKey {
       return "brief";
     case "thesis":
       return "thesis";
+    case "call":
+      return "stance";
   }
 }
 
@@ -84,7 +88,7 @@ export function bodyHasWords(body: string | null | undefined): boolean {
  * that is said rather than hidden.
  */
 export function draftFacts(row: DraftRow): SpineFacts & { type: PublicationType } {
-  const type = publicationTypeFrom(row.type);
+  const type = publicationTypeFrom(row.type, row.call_timeframe);
   let hasContent = false;
   switch (type) {
     case "video":
@@ -95,6 +99,9 @@ export function draftFacts(row: DraftRow): SpineFacts & { type: PublicationType 
       break;
     case "thesis":
       hasContent = bodyHasWords(row.body);
+      break;
+    case "call":
+      hasContent = Boolean(row.ticker && row.stance && row.call_timeframe);
       break;
   }
   return {

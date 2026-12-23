@@ -74,6 +74,7 @@ import {
 } from "@/components/compose/compose-rail";
 import { ComposeHeader } from "@/components/compose/compose-header";
 import { TodayPreview, type PreviewAuthor } from "@/components/compose/today-preview";
+import { callHeadline, callTimeframeLabel, isCallTimeframe, type CallTimeframe } from "@/lib/compose/call";
 import { Band } from "@/components/ui/band";
 import { FeaturesMenu, type FeatureRow } from "@/components/compose/features-menu";
 import { PromotePanel } from "@/components/compose/promote-panel";
@@ -240,11 +241,13 @@ export function StudioEditor({
   // what the spine and the features menu are built from, and it does not
   // change: a brief that grows into a thesis is a new thesis.
   const pubType: PublicationType = initialDraft?.type
-    ? publicationTypeFrom(initialDraft.type)
+    ? publicationTypeFrom(initialDraft.type, initialDraft.call_timeframe)
     : (initialType ?? "thesis");
   const typeDef = publicationTypeDef(pubType);
   const type = contentTypeFor(pubType);
-  const isBrief = pubType === "brief";
+  // A Call stores like a brief: its optional reason is the summary, no body.
+  const isCall = pubType === "call";
+  const isBrief = pubType === "brief" || isCall;
   // The writer (the Tiptap editor) exists on every type but a brief: it is
   // the thesis's content step and an optional feature on the others.
   const hasWriter = !isBrief;
@@ -320,6 +323,9 @@ export function StudioEditor({
   // The stance. Null direction until chosen: a ticker on its own declares
   // none. Seeded from the draft's stance when the database has it.
   const [direction, setDirection] = useState<Direction | null>(initialDraft?.stance ?? null);
+  const [callTimeframe, setCallTimeframe] = useState<CallTimeframe | null>(
+    isCallTimeframe(initialDraft?.call_timeframe) ? initialDraft.call_timeframe : null,
+  );
   const [access, setAccess] = useState<AccessType>(initialDraft?.access ?? "free");
   const [membersIncluded, setMembersIncluded] = useState(Boolean(initialDraft?.members_included));
   const [linkedReportId, setLinkedReportId] = useState<string | null>(initialDraft?.linked_report_id ?? null);
@@ -662,6 +668,8 @@ export function StudioEditor({
   // The words a save sends: a brief's text is its summary; every other type
   // has a dek and, when it has been written, a body.
   const summaryToSave = isBrief ? summary : summary || plainText.slice(0, 280);
+  // A Call needs no headline of its own: it reads as the call itself.
+  const titleToSave = isCall && !title.trim() ? callHeadline(ticker, direction, callTimeframe) : title;
 
   const persistDraft = useCallback(() => {
     const run = async () => {
@@ -673,7 +681,7 @@ export function StudioEditor({
         const res = await saveDraft({
           id: draftIdRef.current,
           type,
-          title,
+          title: titleToSave,
           summary: summaryToSave,
           body: isBrief ? undefined : JSON.stringify(latestChangeRef.current.json),
           access,
@@ -688,6 +696,7 @@ export function StudioEditor({
           primary_tag: tags.primary,
           secondary_tags: tags.secondary,
           video_edit: videoChosen ? toStoredVideoEdit(videoEdit, deck) : null,
+          ...(isCall ? { call_timeframe: callTimeframe } : {}),
         });
         draftIdRef.current = res.id;
         setDraftId(res.id);
@@ -721,7 +730,9 @@ export function StudioEditor({
     return next;
   }, [
     type,
-    title,
+    titleToSave,
+    isCall,
+    callTimeframe,
     summaryToSave,
     isBrief,
     access,
@@ -928,7 +939,9 @@ export function StudioEditor({
             ? Boolean(initialDraft?.summary?.trim())
             : pubType === "thesis"
               ? tiptapPlainText(initialDoc).trim().length > 0
-              : false,
+              : pubType === "call"
+                ? Boolean(initialDraft?.ticker && initialDraft?.stance && initialDraft?.call_timeframe)
+                : false,
       hasTitle: Boolean(initialDraft?.title?.trim()),
       hasTags: Boolean(initialDraft?.primary_tag),
     };
@@ -1026,6 +1039,7 @@ export function StudioEditor({
       ).length ?? 0,
     primaryTag: tags.primary,
     boosted: promote.boostOnPublish,
+    callTimeframe,
   };
 
   /**
@@ -1202,7 +1216,8 @@ export function StudioEditor({
       const published = await publishReport({
         id,
         type,
-        title,
+        title: titleToSave,
+        ...(isCall ? { call_timeframe: callTimeframe } : {}),
         summary: summaryToSave,
         body: finalBody,
         access,
@@ -1281,6 +1296,9 @@ export function StudioEditor({
     draftId,
     type,
     title,
+    titleToSave,
+    isCall,
+    callTimeframe,
     summary,
     summaryToSave,
     isBrief,
@@ -1385,7 +1403,7 @@ export function StudioEditor({
   );
 
   /** The writing screens carry a live picture of the post as it will sit on Today. */
-  const showPreview = Boolean(author) && role === "spine" && (stepKey === "brief" || stepKey === "thesis");
+  const showPreview = Boolean(author) && role === "spine" && (stepKey === "brief" || stepKey === "thesis" || (isCall && stepKey === "stance"));
 
   /** The heading over the screen, with its one coral word. */
   const heading: { title: string; accent: string } = (() => {
@@ -1401,7 +1419,7 @@ export function StudioEditor({
           ? { title: "Add a thesis", accent: "thesis" }
           : { title: "Write your report", accent: "report" };
       case "stance":
-        return { title: "Your stance", accent: "stance" };
+        return isCall ? { title: "Make your call", accent: "call" } : { title: "Your stance", accent: "stance" };
       case "cards":
         return { title: "Your cards", accent: "cards" };
       case "boost":
@@ -1495,13 +1513,14 @@ export function StudioEditor({
         preview={{
           author,
           type: contentTypeFor(pubType),
-          headline: title,
+          headline: titleToSave,
           deck: summary,
           excerpt: isBrief ? null : plainText.slice(0, 600),
           ticker: hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null,
           direction: hasStance ? direction : null,
           access,
           readMinutes: isBrief ? null : readMinutesFor(plainText),
+          callTimeframe: isCall ? callTimeframeLabel(callTimeframe) : null,
         }}
       />
     );
@@ -1758,6 +1777,17 @@ export function StudioEditor({
                   frozen={editingPublished}
                   direction={direction}
                   onDirection={dirtying(setDirection)}
+                  call={
+                    isCall
+                      ? {
+                          timeframe: callTimeframe,
+                          onTimeframe: dirtying(setCallTimeframe),
+                          reason: summary,
+                          onReason: dirtying(setSummary),
+                          maxReason: BRIEF_MAX_CHARS,
+                        }
+                      : undefined
+                  }
                 />
                 </div>
                 {stanceDraftNote ? (
@@ -1899,13 +1929,14 @@ export function StudioEditor({
                       <TodayPreview
                         author={author}
                         type={contentTypeFor(pubType)}
-                        headline={title}
+                        headline={titleToSave}
                         deck={summary}
                         excerpt={isBrief ? null : plainText.slice(0, 600)}
                         ticker={hasStance && ticker.trim() ? ticker.trim().toUpperCase() : null}
                         direction={hasStance ? direction : null}
                         access={access}
                         readMinutes={isBrief ? null : readMinutesFor(plainText)}
+                        callTimeframe={isCall ? callTimeframeLabel(callTimeframe) : null}
                       />
                     ) : null}
                     <button
@@ -1944,13 +1975,14 @@ export function StudioEditor({
               <TodayPreview
                 author={author}
                 type={contentTypeFor(pubType)}
-                headline={title}
+                headline={titleToSave}
                 deck={summary}
                 excerpt={isBrief ? null : plainText.slice(0, 600)}
                 ticker={ticker.trim() ? ticker.trim().toUpperCase() : null}
                 direction={direction}
                 access={access}
                 readMinutes={isBrief ? null : readMinutesFor(plainText)}
+                        callTimeframe={isCall ? callTimeframeLabel(callTimeframe) : null}
               />
             ) : null}
           </div>

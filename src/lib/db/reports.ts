@@ -331,6 +331,7 @@ export async function listDraftsForPicker(authorId: string, limit = 30): Promise
       created_at: r.created_at,
       updated_at: r.updated_at ?? null,
       stance: r.stance ?? null,
+      call_timeframe: r.call_timeframe ?? null,
     };
   });
 }

@@ -30,6 +30,8 @@ export interface TodayItem {
   ticker: string | null;
   direction: Direction | null;
   contentBadge: string[];
+  /** A Call's timeframe in words ("3 months"); absent on every other post. */
+  callTimeframe?: string | null;
   headline: string;
   deck: string | null;
   author: TodayAnalyst;

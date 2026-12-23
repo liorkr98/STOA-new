@@ -1514,8 +1514,13 @@ wrong.
 
 **The type picker is the first screen**, in the Today and Markets line (2026-12-21): a display
 heading with one coral word ("What are you publishing today?"), then one block per type (the coral
-top edge, the type's name, how long it can be, a sketch of how it sits on Today, and one coral
-Start pill). Every type can be free or premium and none is limited to an audience by its type
+top edge, the type's name, how long it can be, a picture of the post it becomes, and one coral
+Start pill). The pictures (`<TypeSketch>`, `src/components/compose/type-sketches.tsx`, 2026-12-23)
+are drawn in CSS and SVG with sample words, a ticker and a move: a portrait clip with a card and a
+caption on it, a brief with its author, text, stance chip and character count, a thesis page with
+its headline, chart and a section, and a call with its stock, direction, chart and timeframe. Call
+is offered only once migration 0074 is applied (`reportsHaveCalls`); with it the blocks sit four
+across at `xl`, two by two below. Every type can be free or premium and none is limited to an audience by its type
 (reach comes from Boost and the Feed), so nothing on the picker says who sees what. On a phone
 the three are compact rows with the same parts, all above the fold. Under them, **Pick up where
 you left off**: a block of grey-well tiles, each with type, ticker, when it was edited, the
@@ -1530,6 +1535,7 @@ with grading.
 | Video | Video (record or upload; the rung with its timeline) and, under the clip, the headline |
 | Brief | The headline, then the take (a textarea, 300 characters) |
 | Thesis | The headline and the dek, then the report (the Tiptap writer, with the toolbox rail) |
+| Call | "Make your call": the stock, long/short/hold, the timeframe, and an optional one-line reason, beside the Today preview |
 
 Then the **publish screen**, where the tags now live. The tracker (`<StepNav>`) sits in the middle of the Compose bar:
 the spine's steps then Publish, as pills joined by a hairline. The current pill is filled ink, a
