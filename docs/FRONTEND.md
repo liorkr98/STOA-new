@@ -207,7 +207,7 @@ resolution).
 **No Feed item (Bar, 2026-12-21).** The Feed has no nav link or tab. A reader enters it by
 opening a video (on Today, the overlay on desktop and the temporary Feed on a phone) and scrolls on
 from there. `/feed` still works for links, publish redirects and the landing page's watch button,
-and no tab is marked while on it. Today is the home: the logo and the installed app open `/home`.
+and no tab is marked while on it. Today is the home: the logo and the installed app open `/home`. A home-screen app installed before then still launches at `/feed`; `LaunchToToday` moves such a launch (installed app, bare `/feed`, nothing before it in history) on to Today.
 
 **The private area on a phone (Bar, 2026-12-21).** There is no second bar under the top nav in
 the private area (Library, Subscriptions, Following, Studio, Wallet, Inbox, Settings, the
