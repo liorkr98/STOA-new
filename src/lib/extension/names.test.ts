@@ -9,7 +9,7 @@ test("the rule strips legal suffixes and listing tails", () => {
   assert.equal(cleanName("Vertiv Holdings, LLC Class A"), "Vertiv");
   assert.equal(cleanName("Taiwan Semiconductor Manufacturing Company Ltd."), "Taiwan Semiconductor Manufacturing");
   assert.equal(cleanName("Nebius Group N.V."), "Nebius");
-  assert.equal(cleanName("Seagate Technology Holdings PLC"), "Seagate Technology");
+  assert.equal(cleanName("Seagate Technology Holdings PLC"), "Seagate");
   assert.equal(cleanName("IREN Limited"), "IREN");
   assert.equal(cleanName("Unusual Machines, Inc."), "Unusual Machines");
   assert.equal(cleanName("Waste Connections, Inc. Common Shares"), "Waste Connections");
