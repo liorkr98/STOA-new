@@ -98,11 +98,12 @@ function Tile({
 
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 md:p-3">
         <div className="min-w-0">
-          {p.stageMarker === "TRENDING" || (spotlight && tile.trending) ? (
-            <div className="num mb-1 text-ticker text-white/90">Trending</div>
-          ) : p.stageMarker === "NEW" ? (
-            <div className="num mb-1 text-ticker text-white/90">New</div>
-          ) : null}
+          {(() => {
+            const stage =
+              p.stageMarker === "TRENDING" || (spotlight && tile.trending) ? "Trending" : p.stageMarker === "NEW" ? "New" : null;
+            const line = [stage, p.marketTag ?? null].filter(Boolean).join(" · ");
+            return line ? <div className="num mb-1 text-ticker text-white/90">{line}</div> : null;
+          })()}
           <h3
             dir="auto"
             className={cn(

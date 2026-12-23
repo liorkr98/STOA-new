@@ -99,7 +99,7 @@ export function FeedCard({
   if (kind === "locked") {
     return (
       <article className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-surface px-4 pb-3.5 pt-3.5">
-        <Header item={item} />
+        <Header item={item} context={context} />
         <h3 className="t-title mt-2.5 text-text">
           <Link href={href} onClick={tap} className="focus-ring rounded-inner">
             {item.headline}
@@ -156,7 +156,7 @@ export function FeedCard({
     <article className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-surface">
       {kind === "headline" ? picture : null}
       <div className={cn("flex min-h-0 flex-1 flex-col px-4 pb-3.5 pt-3.5")}>
-        <Header item={item} />
+        <Header item={item} context={context} />
 
         {kind === "headline" ? (
           <>
@@ -195,7 +195,7 @@ export function FeedCard({
   );
 }
 
-function Header({ item }: { item: TodayItem }) {
+function Header({ item, context }: { item: TodayItem; context: string | null }) {
   const marker = item.stageMarker ? labelCase(item.stageMarker) : null;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
@@ -214,6 +214,7 @@ function Header({ item }: { item: TodayItem }) {
         </p>
       </div>
       {marker ? <span className="today-marker shrink-0">{marker}</span> : null}
+      {context ? <span className="today-marker shrink-0">{context}</span> : null}
     </div>
   );
 }

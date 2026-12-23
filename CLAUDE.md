@@ -46,7 +46,7 @@ Quick reminders:
   opts in, members). Never aggregate analysts into a verdict (no long/short splits, average
   targets or consensus); the Stoa ETF (`/markets/stoa-etf`) is the one named exception, shown as a
   basket and prices only, never a tally. Placement is driven by the **lifecycle model** (NEW / AVERAGE / RISING /
-  TRENDING / POPULAR; only NEW and TRENDING are ever shown). Today's posts also carry market tags about the stock itself (earnings soon, a big move, near a 1-year high or low, in the Stoa ETF; 2026-12-23), never about analysts.
+  TRENDING / POPULAR; only NEW and TRENDING are ever shown). Posts also carry one automatic market tag about the stock itself (earnings soon, a big move, near a 1-year high or low, in the Stoa ETF; 2026-12-23), shown with New and Trending on Today, the Feed and Explore, never about analysts.
 - **Design: Direction B.** Coral marks the live or actionable thing only (Subscribe, Follow,
   Publish, the one primary action); green and red mean direction and price only (the Interest Cart's bull and bear are the one named exception, and while the cart is on a stance is ink), except errors, which use the crimson `--error` (never the price red); about 90% is
   black, white and grey. Coloured words use `text-coral` / `text-gain` / `text-loss` (the deep
