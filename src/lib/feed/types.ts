@@ -73,6 +73,8 @@ export interface FeedPublication {
   sector: string | null;
   contentBadge: string;
   stageMarker: StageMarker;
+  /** A market tag about the stock, shown with New and Trending (`lib/today/context-tags.ts`). */
+  marketTag?: string | null;
   /** `followers` is the public count the profile shows; absent when the query did not carry it. */
   analyst: { id: string; handle: string; displayName: string; avatarUrl: string | null; followers?: number };
   access: "free" | "paid" | "subscribers";

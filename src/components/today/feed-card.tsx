@@ -99,7 +99,7 @@ export function FeedCard({
   if (kind === "locked") {
     return (
       <article className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-surface px-4 pb-3.5 pt-3.5">
-        <Header item={item} />
+        <Header item={item} context={context} />
         <h3 className="t-title mt-2.5 text-text">
           <Link href={href} onClick={tap} className="focus-ring rounded-inner">
             {item.headline}
@@ -114,7 +114,7 @@ export function FeedCard({
         <Link href={href} onClick={tap} className="today-pill today-pill--coral focus-ring mt-3 self-start">
           {item.access === "paid" && item.price != null ? `Join to read · $${item.price}` : "Join to read"}
         </Link>
-        <Footer item={item} move={move} context={context} />
+        <Footer item={item} move={move} />
       </article>
     );
   }
@@ -156,7 +156,7 @@ export function FeedCard({
     <article className="flex h-full flex-col overflow-hidden rounded-panel border border-border bg-surface">
       {kind === "headline" ? picture : null}
       <div className={cn("flex min-h-0 flex-1 flex-col px-4 pb-3.5 pt-3.5")}>
-        <Header item={item} />
+        <Header item={item} context={context} />
 
         {kind === "headline" ? (
           <>
@@ -189,13 +189,13 @@ export function FeedCard({
         )}
 
         <span aria-hidden className={cn(stretch > 0 && kind === "text" ? "flex-1" : "hidden")} />
-        <Footer item={item} move={move} context={context} />
+        <Footer item={item} move={move} />
       </div>
     </article>
   );
 }
 
-function Header({ item }: { item: TodayItem }) {
+function Header({ item, context }: { item: TodayItem; context: string | null }) {
   const marker = item.stageMarker ? labelCase(item.stageMarker) : null;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
@@ -214,6 +214,7 @@ function Header({ item }: { item: TodayItem }) {
         </p>
       </div>
       {marker ? <span className="today-marker shrink-0">{marker}</span> : null}
+      {context ? <span className="today-marker shrink-0">{context}</span> : null}
     </div>
   );
 }
@@ -224,7 +225,7 @@ function StanceTag({ item }: { item: TodayItem }) {
 }
 
 /** The post's tag with today's move, the stance when it has one, and the cart. */
-function Footer({ item, move, context }: { item: TodayItem; move: number | null; context: string | null }) {
+function Footer({ item, move }: { item: TodayItem; move: number | null }) {
   const label = item.ticker ?? item.sector ?? item.themeTag ?? null;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -243,7 +244,6 @@ function Footer({ item, move, context }: { item: TodayItem; move: number | null;
           <span className="today-tag">{labelCase(label)}</span>
         )
       ) : null}
-      {context ? <span className="today-marker">{context}</span> : null}
       {item.ticker ? (
         <span className="ml-auto">
           <CartTap ticker={item.ticker} from={{ id: item.reportId, title: item.headline, analyst: item.author.displayName }} />

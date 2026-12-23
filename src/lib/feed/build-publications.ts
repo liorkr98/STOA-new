@@ -14,6 +14,7 @@ import { publicTypeLabel } from "@/lib/compose/modes";
 import { resolveClipPlayback } from "@/lib/demo/clips";
 import { isPlayableVideoUrl } from "@/lib/video/direct";
 import { stanceChips } from "@/lib/db/publication-row";
+import { marketTagsFor } from "@/lib/today/market-tags";
 
 /**
  * Server-side mapper from published video clips (with their joined report,
@@ -145,7 +146,10 @@ async function buildPublications(
 
   // One query for every publication's stack. RLS drops locked cards the reader
   // is not entitled to, and the mapper strips any locked payload that remains.
-  const cardsByReport = await listCardsForReports(usable.map((c) => c.report.id), { sessionless });
+  const [cardsByReport, marketTags] = await Promise.all([
+    listCardsForReports(usable.map((c) => c.report.id), { sessionless }),
+    marketTagsFor(symbols, now).catch(() => ({}) as Record<string, string>),
+  ]);
 
   const samples = new Map<string, AttentionSample>();
   for (const { report: r } of usable) {
@@ -156,7 +160,7 @@ async function buildPublications(
   }
   const median = medianRate([...samples.values()], now);
 
-  return usable.map(({ report: r, clip: c }, index) => {
+  const tagged = usable.map(({ report: r, clip: c }, index): FeedPublication => {
     if (!c) return writtenPublication(r, cardsByReport.get(r.id), sectorByTicker, samples, median, now);
     const media = resolveClipPlayback({
       playbackUrl: c.playback_url,
@@ -220,6 +224,10 @@ async function buildPublications(
       comments: [],
       publishedAt: r.published_at ?? r.created_at,
     };
+  });
+  return tagged.map((p) => {
+    const tag = p.ticker ? marketTags[p.ticker.toUpperCase()] : undefined;
+    return tag ? { ...p, marketTag: tag } : p;
   });
 }
 

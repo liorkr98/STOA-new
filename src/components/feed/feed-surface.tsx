@@ -913,9 +913,10 @@ const FeedItem = function FeedItem({
   const stageOnly = written || Boolean(pub.watchGated);
   const onClip = card === 0;
 
-  /** Trending · Thesis · Aug 22, 2026 · 0:58. The ticker is on the stance card, in its own face. */
+  /** Trending · Up 6% today · Thesis · Aug 22, 2026 · 0:58. The ticker is on the stance card, in its own face. */
   const dateline = [
     pub.stageMarker === "TRENDING" ? "Trending" : pub.stageMarker === "NEW" ? "New" : null,
+    pub.marketTag ?? null,
     labelCase(pub.typeLabel),
     new Date(pub.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
     stageOnly ? null : fmt(pub.durationSeconds),
