@@ -24,7 +24,8 @@ function buzz(ms: number) {
  * Press and hold a sector card on a phone: its biggest companies pop up as
  * bubbles above the finger, sliding left or right picks one (a light buzz on
  * each change), and letting go opens that company. A quick tap still opens
- * the sector. Touch only; a mouse keeps the hover panel. If the phone takes
+ * the sector. A mouse does the same with a press and hold (the hover panel
+ * stays for a plain hover); Escape cancels. If the phone takes
  * the touch away mid-hold (iPhone browsers can), the bubbles stay up and a tap
  * on one opens it.
  */
@@ -101,12 +102,71 @@ export function useHoldToPick(leaders: SectorLeader[]) {
       else show(null);
       held.current = false;
     };
+    let lastTouch = 0;
+    const touched = () => {
+      lastTouch = Date.now();
+    };
+    const onMouseMove = (e: MouseEvent) => {
+      if (!held.current) {
+        const s = start.current;
+        if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > HOLD_SLOP_PX) stopMouse();
+        return;
+      }
+      const p = current.current;
+      if (!p) return;
+      const index = pickAt(e.clientX, e.clientY, p.y, p.centers);
+      if (index !== p.index) show({ ...p, index });
+    };
+    const onMouseUp = () => {
+      stopMouse();
+      const p = current.current;
+      if (!held.current || !p) return;
+      show(null);
+      setTimeout(() => {
+        held.current = false;
+      }, 0);
+      const pick = leadersRef.current[p.index];
+      if (pick) router.push(`/markets/${encodeURIComponent(pick.symbol)}`);
+    };
+    const onMouseKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !held.current) return;
+      stopMouse();
+      held.current = false;
+      show(null);
+    };
+    const stopMouse = () => {
+      clear();
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("keydown", onMouseKey);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0 || Date.now() - lastTouch < 800 || leadersRef.current.length === 0) return;
+      if ((e.target as Element | null)?.closest("button")) return;
+      held.current = false;
+      start.current = { x: e.clientX, y: e.clientY };
+      const { clientX, clientY } = e;
+      stopMouse();
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("keydown", onMouseKey);
+      timer.current = setTimeout(() => {
+        held.current = true;
+        const centers = bubbleCenters(clientX, leadersRef.current.length, window.innerWidth);
+        show({ centers, y: clientY, index: nearestBubble(clientX, centers) });
+      }, HOLD_MS);
+    };
+    el.addEventListener("touchstart", touched, { passive: true });
+    el.addEventListener("mousedown", onMouseDown);
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: false });
     el.addEventListener("touchend", onEnd, { passive: false });
     el.addEventListener("touchcancel", onCancel);
     return () => {
       clear();
+      stopMouse();
+      el.removeEventListener("touchstart", touched);
+      el.removeEventListener("mousedown", onMouseDown);
       el.removeEventListener("touchstart", onStart);
       el.removeEventListener("touchmove", onMove);
       el.removeEventListener("touchend", onEnd);

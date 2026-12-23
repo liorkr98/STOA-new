@@ -27,17 +27,6 @@ export interface CoveredRow extends MarketRow {
   stancePublications: number;
 }
 
-export interface NewlyCoveredRow extends MarketRow {
-  analyst: {
-    handle: string;
-    displayName: string;
-    avatarUrl: string | null;
-  };
-  direction: Direction;
-  coveredAt: string;
-  reportId: string;
-}
-
 /** One of a sector's biggest companies, for the strip on its card. */
 export interface SectorLeader {
   symbol: string;
@@ -113,7 +102,6 @@ export interface ExplorePayload {
   tape: TapeQuote[];
   themes: ThemeCard[];
   covered: CoveredRow[];
-  newlyCovered: NewlyCoveredRow[];
   sectors: SectorTile[];
   uncovered: MarketRow[];
   etfs: EtfBandRow[];

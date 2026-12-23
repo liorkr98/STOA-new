@@ -2,7 +2,6 @@ import { buildExplore } from "@/lib/markets/build-explore";
 import {
   ExploreCovered,
   ExploreEtfs,
-  ExploreNewlyCovered,
   ExploreUncovered,
   MarketTape,
 } from "@/components/markets/explore-bands";
@@ -24,7 +23,6 @@ export async function ExploreSlot() {
       <MarketMovers rows={explore.movers} videos={explore.videos} />
       <ThemeSpotlight themes={explore.themes} />
       <ExploreCovered rows={explore.covered} />
-      <ExploreNewlyCovered rows={explore.newlyCovered} />
       <ExploreEtfs rows={explore.etfs} />
       <ExploreUncovered rows={explore.uncovered} />
     </>
