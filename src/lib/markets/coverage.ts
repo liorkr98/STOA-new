@@ -169,32 +169,6 @@ export async function coverageFor(symbols: string[]): Promise<Record<string, num
   return out;
 }
 
-export interface FirstCallRow {
-  symbol: string;
-  direction: Direction;
-  coveredAt: string;
-  reportId: string;
-  authorId: string;
-}
-
-/**
- * The first live publication with a stance on each ticker, newest first.
- * Powers the Markets "newly covered" band.
- */
-export async function firstCallsRecent(limit: number): Promise<FirstCallRow[]> {
-  return cachedPage(`coverage:first-stances:${limit}`, COVERAGE_TTL_S, async () => {
-    const first = new Map<string, LiveStance>();
-    for (const s of await liveStances()) {
-      const seen = first.get(s.symbol);
-      if (!seen || s.at < seen.at) first.set(s.symbol, s);
-    }
-    return [...first.values()]
-      .sort((a, b) => b.at.localeCompare(a.at))
-      .slice(0, limit)
-      .map((s) => ({ symbol: s.symbol, direction: s.stance, coveredAt: s.at, reportId: s.reportId, authorId: s.authorId }));
-  });
-}
-
 /** How many analysts have a live publication on this ticker, with or without a stance. */
 export async function analystsCovering(symbol: string): Promise<number> {
   const sym = symbol.toUpperCase();

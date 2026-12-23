@@ -1,7 +1,6 @@
 import "server-only";
 
 import { listSectorPeers, listTickerRows } from "@/lib/db/tickers";
-import { getProfilesByIds } from "@/lib/db/profiles";
 import { listCoverageOnTickers } from "@/lib/db/reports";
 import { listReadyClipsForReports } from "@/lib/db/video-clips";
 import { reportsToPublications } from "@/lib/feed/build-publications";
@@ -11,7 +10,7 @@ import { MARKET_SECTORS, MARKET_THEMES } from "@/lib/markets/themes";
 import { isMacroSymbol } from "@/lib/markets/instruments";
 import { CURATED_ETFS, ETF_BAND_SIZE } from "@/lib/markets/etfs";
 import { getQuotesBatch } from "@/lib/engine/market";
-import { callActivity, coverageAllTime, coverageWindow, firstCallsRecent } from "@/lib/markets/coverage";
+import { callActivity, coverageAllTime, coverageWindow } from "@/lib/markets/coverage";
 import { cachedPage } from "@/lib/cache/page";
 import { SECTOR_LEADERS, sectorChange } from "@/lib/markets/sector-change";
 import type { Quote } from "@/lib/engine/market/types";
@@ -23,7 +22,6 @@ import type {
   MarketRow,
   MarketVideo,
   MoverRow,
-  NewlyCoveredRow,
   SectorTile,
   TapeQuote,
   ThemeCard,
@@ -141,41 +139,6 @@ async function buildCovered(
         newPublications: coverageWeek.get(symbol) ?? 0,
         analystCount: entry?.analysts ?? 0,
         stancePublications: (entry?.long ?? 0) + (entry?.short ?? 0),
-      },
-    ];
-  });
-}
-
-/** Names whose very first Stoa publication with a stance landed recently. */
-async function buildNewlyCovered(limit: number): Promise<NewlyCoveredRow[]> {
-  const firsts = await firstCallsRecent(limit);
-  if (firsts.length === 0) return [];
-
-  const [authors, tickerRows] = await Promise.all([
-    getProfilesByIds([...new Set(firsts.map((f) => f.authorId))]),
-    listTickerRows(firsts.map((f) => f.symbol)),
-  ]);
-  const byAuthor = new Map(authors.map((p) => [p.id, p]));
-  const bySymbol = new Map(tickerRows.map((r) => [r.symbol, r]));
-
-  return firsts.flatMap((first) => {
-    const author = byAuthor.get(first.authorId);
-    if (!author) return [];
-    const row = bySymbol.get(first.symbol);
-    const fallback = UNIVERSE.find((u) => u.ticker === first.symbol);
-    const name = row?.name ?? fallback?.name;
-    if (!name) return [];
-    return [
-      {
-        ...toRow(first.symbol, name, row?.last_price ?? null, row?.market_cap ?? null),
-        analyst: {
-          handle: author.handle,
-          displayName: author.display_name,
-          avatarUrl: author.avatar_url,
-        },
-        direction: first.direction,
-        coveredAt: first.coveredAt,
-        reportId: first.reportId,
       },
     ];
   });
@@ -317,10 +280,9 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
 
   const mostCovered = [...coverageAll.entries()].sort((a, b) => b[1] - a[1]).slice(0, TAPE_COVERED).map(([s]) => s.toUpperCase());
 
-  const [themesRaw, coveredRaw, newlyCoveredRaw, sectorsRaw, uncoveredRaw] = await Promise.all([
+  const [themesRaw, coveredRaw, sectorsRaw, uncoveredRaw] = await Promise.all([
     buildThemes(coverageWeek, coverageLastWeek),
     buildCovered(coverageAll, coverageWeek, activity, 6),
-    buildNewlyCovered(4),
     buildSectors(coverageAll),
     buildUncovered(coverageAll, 4),
   ]);
@@ -328,7 +290,6 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
   const extraSymbols = [
     ...mostCovered,
     ...coveredRaw.map((r) => r.symbol),
-    ...newlyCoveredRaw.map((r) => r.symbol),
     ...uncoveredRaw.map((r) => r.symbol),
     ...sectorsRaw.flatMap((t) => t.leaders.map((l) => l.symbol)),
   ].filter((s) => !knownQuotes.has(s.toUpperCase()));
@@ -339,7 +300,6 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
 
   const themes = themesRaw.map((t) => ({ ...t, constituents: applyQuotes(t.constituents, quotes) }));
   const covered = applyQuotes(coveredRaw, quotes);
-  const newlyCovered = applyQuotes(newlyCoveredRaw, quotes);
   const uncovered = applyQuotes(uncoveredRaw, quotes);
   const sectors = sectorsRaw.map((t) => {
     const leaders = t.leaders.map((l) => ({
@@ -353,7 +313,6 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
   const { movers, videos } = await buildMoverPool(quotes, [
     ...themes.flatMap((t) => t.constituents),
     ...covered,
-    ...newlyCovered,
     ...uncovered,
     ...sectors.flatMap((t) => t.leaders),
   ]);
@@ -370,7 +329,7 @@ async function buildExploreUncached(): Promise<ExplorePayload> {
     .sort((a, b) => b.publications - a.publications)
     .slice(0, ETF_BAND_SIZE);
 
-  return { tape, themes, covered, newlyCovered, sectors, uncovered, etfs, movers, videos };
+  return { tape, themes, covered, sectors, uncovered, etfs, movers, videos };
 }
 
 /** How many name videos the Markets payload carries at most. */

@@ -807,7 +807,7 @@ week, and the cart shows what held their attention. Data model and backend:
   link (Markets rows, Library) or above a stretched link (`relative z-10`: profile cards, peer
   tiles, whose link now stretches with `after:absolute after:inset-0`).
 - **Where it appears:** the Feed's stance card; Today's stance lines and its ticker rail; every
-  Markets row (Where analysts are looking, Newly covered, ETFs, Uncovered, sector and theme
+  Markets row (Where analysts are looking, ETFs, Uncovered, sector and theme
   names, ETF holdings, peers); the stock, ETF and macro instrument headers; the instrument
   sheet; Explore tiles (on a white pill beside the tile's button); profile cards; the report
   page and, inline, after every `$TICKER` mention in a report body
@@ -2165,6 +2165,10 @@ hold began (56px) leaves no bubble chosen and shows "Let go to cancel"; letting 
 nothing (`pickAt`, `hold-pick.ts`, tested). While holding, the page behind the bubbles is dimmed
 and lightly blurred (6px `backdrop-filter`, Bar 2026-12-22) so the picks stand out; it clears on
 release or cancel.
+Desktop (Bar, 2026-12-23): the same picker works with a mouse. Press and hold a sector card for
+380ms, slide along the bubbles, release to open; slide away or press Escape to cancel. A plain
+hover still fills the side panel and a plain click still opens the sector. "Newly covered" was
+removed from Markets the same day (band, `buildNewlyCovered`, `firstCallsRecent`).
 
 **The coral blocks (Bar, 2026-12-20).** Markets and the Stoa ETF page follow Today's block rule:
 each band is a white card with a hairline and a 6px coral top edge (`<Band block>`, `.band-block`),
@@ -2172,7 +2176,7 @@ one word of its heading in coral (`<Band accent="glance">`), and exactly one sam
 coral pill per tile for its action or what is new (`coralPill` in `ui/chip.tsx`; `solid` on
 `FollowTicker` / `FollowSector`). Nothing else in a block is coral; prices stay green or red. On
 Markets: glance (Follow on every sector card and in the panel), themes (Open the theme, cards are
-grey wells), covered, newly covered, ETFs and uncovered (Follow on every row), and the news band
+grey wells), covered, ETFs and uncovered (Follow on every row), and the news band
 (edge only; its heading belongs to Today's news component). On the ETF page: "Stoa ETF." with
 ETF in coral, and blocks for the level and chart, the movers (See their take on a stock a creator
 holds a stance on), the creators (See their work), the holdings and how it is built. The coral

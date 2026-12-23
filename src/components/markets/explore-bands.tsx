@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { Avatar } from "@/components/ui/avatar";
 import { Band } from "@/components/ui/band";
 import { PeriodChange } from "@/components/markets/market-period";
 import { FollowTicker } from "@/components/markets/follow-control";
-import { sinceLabel } from "@/lib/today/format";
 import { compact, price } from "@/lib/format";
-import type { EtfBandRow, CoveredRow, MarketRow, NewlyCoveredRow } from "@/lib/markets/types";
-import { StanceChip, TickerChip } from "@/components/ui/chip";
+import type { EtfBandRow, CoveredRow, MarketRow } from "@/lib/markets/types";
+import { TickerChip } from "@/components/ui/chip";
 import { CartTap } from "@/components/interest-cart/cart-tap";
 import { shortName } from "@/lib/extension/names";
 
@@ -47,45 +45,6 @@ export function ExploreCovered({ rows }: { rows: CoveredRow[] }) {
               {r.stancePublications === 0
                 ? "No publications"
                 : `${r.stancePublications} ${r.stancePublications === 1 ? "publication" : "publications"}`}
-            </span>
-            <FollowTicker ticker={r.symbol} solid />
-          </div>
-        ))}
-      </div>
-    </Band>
-  );
-}
-
-/* -------------------------------------------------------- newly covered --- */
-
-export function ExploreNewlyCovered({ rows }: { rows: NewlyCoveredRow[] }) {
-  if (rows.length === 0) return null;
-  return (
-    <Band
-      title="Newly covered"
-      accent="Newly"
-      block
-      note="Names that just received their first publication on Stoa."
-      seeAllHref="/explore"
-    >
-      <div className="mt-2">
-        {rows.map((r) => (
-          <div key={r.symbol} className="markets-row">
-            <Link href={`/markets/${r.symbol}`} className="markets-row-name focus-ring">
-              <TickerChip ticker={r.symbol} />
-              <span className="min-w-0 flex-1 truncate text-body text-text">{shortName(r.symbol, r.company)}</span>
-            </Link>
-            <CartTap ticker={r.symbol} />
-            <Link
-              href={`/analyst/${r.analyst.handle}`}
-              className="focus-ring inline-flex items-center gap-2.5 rounded-button"
-            >
-              <Avatar src={r.analyst.avatarUrl} name={r.analyst.displayName} size="sm" />
-              <span className="hidden text-ticker font-semibold text-text sm:inline">{r.analyst.displayName}</span>
-            </Link>
-            <StanceChip direction={r.direction} />
-            <span className="markets-row-meta num">
-              Covered {sinceLabel(r.coveredAt).replace(/^Just now$/, "just now")}
             </span>
             <FollowTicker ticker={r.symbol} solid />
           </div>
