@@ -9,6 +9,7 @@ export const SHORT_NAMES: Record<string, string> = {
   AMZN: "Amazon",
   AVGO: "Broadcom",
   BAC: "Bank of America",
+  BKNG: "Booking",
   "BRK.A": "Berkshire Hathaway",
   "BRK.B": "Berkshire Hathaway",
   C: "Citigroup",
@@ -18,7 +19,9 @@ export const SHORT_NAMES: Record<string, string> = {
   DIS: "Disney",
   GOOG: "Alphabet",
   GOOGL: "Alphabet",
+  COST: "Costco",
   GS: "Goldman Sachs",
+  IBM: "IBM",
   JPM: "JPMorgan Chase",
   KHC: "Kraft Heinz",
   LLY: "Eli Lilly",
@@ -30,6 +33,7 @@ export const SHORT_NAMES: Record<string, string> = {
   NICE: "NICE",
   NVDA: "Nvidia",
   ORCL: "Oracle",
+  RIVN: "Rivian",
   PLTR: "Palantir",
   TSLA: "Tesla",
   TSM: "TSMC",
@@ -40,7 +44,7 @@ export const SHORT_NAMES: Record<string, string> = {
   XLV: "Health Care Select Sector SPDR",
 };
 
-const TAIL = /[\s,]+(?:inc|incorporated|corp|corporation|co|company|companies|ltd|limited|plc|llc|lp|nv|n\.v|sa|s\.a|ag|se|holdings?|group|class [a-c]|common stock|ordinary shares|adr|ads)\.?$/i;
+const TAIL = /[\s,]+(?:inc|incorporated|corp|corporation|co|company|companies|ltd|limited|plc|llc|lp|nv|n\.v|sa|s\.a|ag|se|holdings?|group|class [a-c]|common stock|ordinary shares|adr|ads|technology|technologies|systems|international|and|&)\.?$/i;
 
 /** The rule alone, for names without an override. */
 export function cleanName(listed: string): string {
