@@ -10,6 +10,20 @@ backend handoff `docs/BACKEND_BRIEF.md`.
 
 ---
 
+## 2026-12-31: Videos opened from Today never stop
+
+Bar: some videos closed on the first scroll down, and a longer scroll closed after a few.
+
+- A video opened from Today now carries on through every video on Today, wherever it sat in the
+  feed. After the last one they start again. Only the reader closes it: the Today button, Back,
+  Escape, or pulling down on the first video.
+- "Who is posting today" does the same: after the last analyst it goes back to the first.
+- A like, save or follow stays shown when the same video or analyst comes up again.
+
+**For Krisi:** nothing to add.
+
+---
+
 ## 2026-12-31: Today shows video first
 
 Bar: video should be the main content, so videos get more exposure than briefs and theses.

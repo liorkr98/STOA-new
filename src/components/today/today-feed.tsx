@@ -16,6 +16,7 @@ import { FeedCard, feedCardKind } from "@/components/today/feed-card";
 import { CreatorsBlock, MIN_TILES, SectorsBlock, TickersBlock, TrendingBlock } from "@/components/today/today-blocks";
 import { buttonClass } from "@/components/ui/button";
 import { layoutMasonry, type MasonryInput } from "@/lib/today/masonry";
+import { watchQueue } from "@/lib/today/watch-queue";
 import { cn } from "@/lib/design/cn";
 import { TodayWatch, TodayWatchProvider } from "@/components/today/today-watch";
 import { loadTodayWatch } from "@/app/actions/today";
@@ -23,8 +24,8 @@ import { postFeedComment } from "@/app/actions/feed";
 import type { FeedPublication } from "@/lib/feed/types";
 import type { TodayBlocks, TodayItem } from "@/lib/today/types";
 
-/** The most clips a tap queues: the one tapped and what follows it in the feed. */
-const WATCH_QUEUE = 24;
+/** The most clips a tap queues: the one tapped and every other clip in the feed. */
+const WATCH_QUEUE = 60;
 
 const GAP = 18;
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -94,11 +95,7 @@ export function TodayFeed({
   const openWatch = useCallback(
     (reportId: string) => {
       const playable = (it: TodayItem) => Boolean(it.thumb && !it.thumb.processing);
-      const from = allItems.findIndex((it) => it.reportId === reportId);
-      const after = (from >= 0 ? allItems.slice(from + 1) : allItems).filter(
-        (it) => playable(it) && it.reportId !== reportId,
-      );
-      setWatch([reportId, ...after.map((it) => it.reportId)].slice(0, WATCH_QUEUE));
+      setWatch(watchQueue(allItems, reportId, playable, WATCH_QUEUE));
     },
     [allItems],
   );

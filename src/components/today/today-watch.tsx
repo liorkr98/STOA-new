@@ -10,6 +10,7 @@ import { FeedSurface } from "@/components/feed/feed-surface";
 import { Avatar } from "@/components/ui/avatar";
 import { StanceChip, TickerChip } from "@/components/ui/chip";
 import { sinceLabel, durationLabel } from "@/lib/today/format";
+import { nextRound } from "@/lib/today/watch-queue";
 import { cn } from "@/lib/design/cn";
 import type { FeedComment, FeedPublication } from "@/lib/feed/types";
 import type { TodayItem } from "@/lib/today/types";
@@ -25,8 +26,11 @@ import type { TodayItem } from "@/lib/today/types";
  * Up and down (arrow keys, wheel) move through the queue.
  *
  * On a phone it becomes a temporary Feed that starts at the tapped clip:
- * scrolling down carries on through the clips that follow it in Today's feed,
- * and pulling down past the first one returns to Today.
+ * scrolling down carries on through the rest of Today's clips, and pulling
+ * down past the first one returns to Today.
+ *
+ * It never runs out: once every clip has played the queue comes round again,
+ * so nothing but the reader closes it.
  *
  * Closing is the X, Escape, the browser's Back (opening pushes one history
  * entry), or on a phone a pull down from the first clip. Sound always starts off.
@@ -62,7 +66,7 @@ export function TodayWatch({
   onClose,
   posts,
 }: {
-  /** The tapped publication first, then the clips that follow it in the feed. */
+  /** The tapped publication first, then every other clip in the feed. */
   queue: string[];
   /** Today's own record of each post: its thesis opening and whether it is locked. */
   posts?: Record<string, TodayItem>;
@@ -71,9 +75,13 @@ export function TodayWatch({
   onPost?: (reportId: string, text: string, parentId: string | null) => Promise<FeedComment | null>;
   onClose: () => void;
 }) {
+  /** Each clip once, then the same clips again for as long as the reader scrolls. */
   const [pubs, setPubs] = useState<FeedPublication[] | null>(null);
+  const [round, setRound] = useState<FeedPublication[]>([]);
   const [active, setActive] = useState(0);
   const [start, setStart] = useState(0);
+  /** Remounts the player on every pick from Up next, the same one twice included. */
+  const [jumps, setJumps] = useState(0);
   const [pull, setPull] = useState(0);
   const [sessionId] = useState(() => crypto.randomUUID());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -82,7 +90,11 @@ export function TodayWatch({
   useEffect(() => {
     let live = true;
     load(queue)
-      .then((p) => live && setPubs(p))
+      .then((p) => {
+        if (!live) return;
+        setPubs(p);
+        setRound(nextRound(p));
+      })
       .catch(() => live && setPubs([]));
     return () => {
       live = false;
@@ -145,15 +157,21 @@ export function TodayWatch({
     if (dy > PULL_CLOSE && dy > Math.abs(t.clientX - s.x) * 1.4) requestClose();
   };
 
+  const playOn = useCallback(() => setPubs((p) => (p ? [...p, ...round] : p)), [round]);
+
   const jump = (i: number) => {
     setStart(i);
+    setJumps((n) => n + 1);
     setActive(i);
   };
 
   const current = pubs?.[active] ?? null;
   const post = current ? posts?.[current.id] : undefined;
   const locked = Boolean(post?.locked);
-  const upNext = pubs ? pubs.slice(active + 1, active + 4).map((p, k) => ({ p, i: active + 1 + k })) : [];
+  const upNextCount = Math.min(3, round.filter((p) => p.id !== current?.id).length);
+  const upNext = pubs
+    ? pubs.slice(active + 1, active + 1 + upNextCount).map((p, k) => ({ p, i: active + 1 + k }))
+    : [];
 
   return (
     <div
@@ -183,8 +201,8 @@ export function TodayWatch({
             <ArrowLeft size={16} strokeWidth={1.8} aria-hidden />
             Today
           </button>
-          <p className="num min-w-0 flex-1 truncate text-right text-ticker text-text-mute">
-            {pubs && pubs.length > 1 ? `${active + 1} of ${pubs.length} · pull down to go back` : ""}
+          <p className="min-w-0 flex-1 truncate text-right text-ticker text-text-mute">
+            {pubs?.length && active === 0 ? "Pull down to go back" : ""}
           </p>
         </div>
       </header>
@@ -208,7 +226,7 @@ export function TodayWatch({
               <WatchNote>This clip is not available right now.</WatchNote>
             ) : (
               <FeedSurface
-                key={start}
+                key={jumps}
                 publications={pubs}
                 startIndex={start}
                 canAct={canAct}
@@ -223,8 +241,7 @@ export function TodayWatch({
                 surface="today"
                 signInNext="/home"
                 onActiveChange={setActive}
-                onEnd={requestClose}
-                endSlot={<p className="num text-ticker text-text-mute">That is every clip. Back to Today.</p>}
+                onNearEnd={playOn}
               />
             )}
           </div>

@@ -15,7 +15,8 @@ import type { TodayFace } from "@/lib/today/types";
  * Each analyst's recent work plays in the Feed's own player, one publication
  * at a time. Up and down moves through that analyst's work; sideways moves to
  * the next or previous analyst in the row, and coming to the end of one
- * analyst carries on to the next, so the row plays straight through. The
+ * analyst carries on to the next, and from the last back to the first, so the
+ * row plays until the reader closes it. The
  * segments at the top say how many pieces this analyst has and which one is
  * showing.
  *
@@ -52,6 +53,8 @@ export function FaceStories({
   onClose: () => void;
 }) {
   const [at, setAt] = useState(startIndex);
+  /** Counts every change of analyst, so one who comes round again starts over. */
+  const [turn, setTurn] = useState(0);
   const [item, setItem] = useState(0);
   const [enter, setEnter] = useState<"next" | "prev" | null>(null);
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
@@ -93,21 +96,21 @@ export function FaceStories({
     };
   }, []);
 
+  // Once the work has loaded, a face with nothing to show is passed over.
+  const has = (i: number) => !stories || (stories[people[i].id]?.length ?? 0) > 0;
+  const order = people.map((_, i) => i);
+  const nextAt = [...order.slice(at + 1), ...order.slice(0, at + 1)].find(has) ?? null;
+  const prevAt = order.slice(0, at).reverse().find(has) ?? null;
   const goAnalyst = useCallback(
     (d: 1 | -1) => {
-      let next = at + d;
-      // Once the work has loaded, a face with nothing to show is passed over.
-      while (stories && people[next] && (stories[people[next].id]?.length ?? 0) === 0) next += d;
-      if (next >= people.length) {
-        requestClose();
-        return;
-      }
-      if (next < 0) return;
+      const next = d === 1 ? nextAt : prevAt;
+      if (next == null) return;
       setEnter(d === 1 ? "next" : "prev");
       setItem(0);
       setAt(next);
+      setTurn((t) => t + 1);
     },
-    [at, people, stories, requestClose],
+    [nextAt, prevAt],
   );
 
   // Reaching the last piece is watching the analyst through.
@@ -188,8 +191,8 @@ export function FaceStories({
   };
 
   const onEnd = useCallback(() => goAnalyst(1), [goAnalyst]);
-  const nextFace = people[at + 1];
-  const prevFace = people[at - 1];
+  const nextFace = nextAt == null ? null : people[nextAt];
+  const prevFace = prevAt == null ? null : people[prevAt];
   const pull = drag?.y ?? 0;
 
   if (!face) return null;
@@ -253,7 +256,7 @@ export function FaceStories({
         onWheel={onWheel}
       >
         <div
-          key={face.id}
+          key={`${face.id}:${turn}`}
           className={cn(
             "h-full",
             enter === "next" && "stories-enter-next",
@@ -283,7 +286,7 @@ export function FaceStories({
               onEnd={onEnd}
               endSlot={
                 <p className="num text-ticker text-text-mute">
-                  {nextFace ? `Up next: ${nextFace.displayName}` : "That is everyone. Back to Today."}
+                  {nextFace ? `Up next: ${nextFace.displayName}` : null}
                 </p>
               }
             />
