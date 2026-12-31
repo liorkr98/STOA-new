@@ -10,6 +10,18 @@ backend handoff `docs/BACKEND_BRIEF.md`.
 
 ---
 
+## 2026-12-31: Today shows video first
+
+Bar: video should be the main content, so videos get more exposure than briefs and theses.
+
+- Today's feed opens with video and gives videos two places for every brief or thesis. Before, the
+  lean towards video had no effect on posts older than two weeks, so the feed was mostly written.
+- Briefs and theses are all still there, and fill the feed once the videos run out.
+
+**For Krisi:** nothing to add.
+
+---
+
 ## 2026-12-08: A cart reference opens the video, at the moment of the tap (behind FEATURE_INTEREST_CART)
 
 Bar: the references should lead to the video he voted on, not just the platform.

@@ -647,19 +647,19 @@ The clip at the top of a report, and deliberately not the Feed's stage.
    `Referer` and Next's image optimiser fetches server-side, so clip posters
    never go through `next/image`.
 
-**Selection is a separate question from rendering.** Today ranks by velocity,
-and a ready clip multiplies that score (`src/lib/today/video-preference.ts`).
-Stoa's output is the creator's face and voice, so the surface should lean
-towards what a reader can watch.
+**Selection is a separate question from rendering.** Today is video-first
+(Bar, 2026-12-31): its feed gives watchable posts two places for every written
+one, starting with video (`VIDEOS_PER_WRITTEN` in `src/lib/today/video-mix.ts`).
 
-- **A lean, not an override.** The weight rides on top of the velocity a
-  publication earned, so a written report that is genuinely the strongest still
-  leads. It settles near-ties towards video and leaves a clear winner alone.
-- **Written work keeps its own band.** Worth your next minute takes clips only;
-  Worth reading takes written pieces first. (Until 2026-09-27 a mixed Trending
-  band capped video's share instead; that band and its cap are gone.)
-- **Your Desk** stays newest-first, because it is the reader's own memberships
-  and follows and chronology is the promise there.
+- **A share, not a score.** Video and written posts are each ranked by velocity,
+  then recency, and then mixed. The strongest written post takes the first
+  written place. (Until 2026-12-31 a ready clip multiplied the score by 1.35,
+  which did nothing once posts were over two weeks old and scored zero.)
+- **Watchable** means a ready clip the reader can play: a clip still processing,
+  or one behind a join, counts as written.
+- **When videos run out, written posts fill the rest**, so the mix never leaves
+  the feed short. Videos older than the newest 120 publications are fetched too.
+- **Signed in**, the posts that fit the reader come first within each kind.
 
 A profile's lead is the analyst's newest publication (or the pinned one),
 whatever its form: the page argues for a subscription with the latest of the
@@ -954,7 +954,7 @@ widening of the one-coral-per-view rule for Today's blocks.
    ticker, day change, the analyst whose take is in the basket and a coral `See their take` pill.
    Prices and a basket only, never a tally of stances (the named exception in CLAUDE.md).
 2. **Posts**: one masonry of up to 48 publications (the reader's fitted ones first when signed in,
-   then the day's ranking; 10 signed out). Three kinds of card: **media** (a clip whose picture shape
+   then the day's ranking, two videos for every written post: section 2.12). Three kinds of card: **media** (a clip whose picture shape
    cycles through seven, from 2:3 to 4:3, by its place in the feed, so no two neighbours line up
    in a row (Bar, 2026-12-21), the ticker and stance on the picture, the duration and a play mark), **headline**
    (a thesis with a clip: a 16:10, 4:3 or 16:9 picture and the headline as a title, some taking two columns),
