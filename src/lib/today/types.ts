@@ -145,8 +145,8 @@ export interface TodayPagePayload {
   faces: { today: boolean; people: TodayFace[] };
   /**
    * The feed: every publication Today has, best first. Signed in, what fits
-   * the reader leads; the rest follows by velocity with the lean towards a
-   * ready clip.
+   * the reader leads; the rest follows by velocity. Watchable posts take two
+   * places for every written one (`lib/today/video-mix.ts`).
    */
   feed: TodayItem[];
   /** Today's move in percent for every ticker in the feed that has a quote. */

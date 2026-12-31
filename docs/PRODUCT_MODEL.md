@@ -115,7 +115,8 @@ whole catalogue as text is not a thing this product does.
 Discovery is split by intent: the **Feed** is passive vertical video ("surprise me"), **Explore**
 is on-demand (a wall of faces the reader scans and chooses from, each tile opening the Feed at
 that publication),
-**Today** is the curated daily read.
+**Today** is the curated daily read, video first: its feed gives videos two places for every brief or
+thesis (2026-12-31).
 
 ## The lifecycle model
 

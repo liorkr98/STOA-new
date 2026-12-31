@@ -22,7 +22,7 @@ import { getCycleWindow } from "@/lib/dispatch/cycle";
 import { storyDek, storyHeadline } from "@/lib/dispatch/ranking";
 import { cachedPage } from "@/lib/cache/page";
 import { marketTagsFor } from "@/lib/today/market-tags";
-import { preferVideo } from "@/lib/today/video-preference";
+import { mixVideoFirst } from "@/lib/today/video-mix";
 import {
   medianRate,
   publicationAttention,
@@ -209,6 +209,13 @@ function fitted(candidates: TodayItem[], fit: Fit): TodayItem[] {
     .map((x) => x.it);
 }
 
+/** Something the reader can play right here: a ready clip that is not behind a join. */
+const watchable = (it: TodayItem) => Boolean(it.thumb && !it.thumb.processing && !it.locked);
+
+/** The most posts Today's feed carries, and how many of the first come from what fits the reader. */
+const FEED_POSTS = 48;
+const FITTED_POSTS = 12;
+
 /**
  * Builds the whole Today front page. Signed-out readers get the platform-wide
  * issue: no faces, the general feed and the general suggestions.
@@ -245,6 +252,14 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     .slice(0, 8)
     .map(([s]) => s.toUpperCase());
 
+  const clipsByReport = new Map<string, VideoClipCard>();
+  for (const c of clips) if (!clipsByReport.has(c.report_id)) clipsByReport.set(c.report_id, c);
+  // Videos the newest publications do not reach, so a run of written posts
+  // cannot push video out of the feed.
+  const poolIds = new Set(pool.map((r) => r.id));
+  const olderClips = [...clipsByReport.values()].filter((c) => !poolIds.has(c.report_id)).slice(0, FEED_POSTS);
+  const olderClipSymbols = olderClips.flatMap((c) => (c.report?.ticker ? [c.report.ticker.toUpperCase()] : []));
+
   // Quotes feed the post tags and the covered names. Start them now so they
   // overlap the rest of the page instead of holding it at the end.
   const quoteSamples = new Map(pool.map((r) => [r.id, sampleFor(r)]));
@@ -258,28 +273,27 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     if (s > 0) tickerTrend.set(sym, (tickerTrend.get(sym) ?? 0) + s);
   }
   const trendingSyms = [...tickerTrend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([s]) => s);
-  const quoteSyms = [...new Set([...popularSyms, ...trendingSyms, ...poolSymbols.slice(0, 48)])];
+  const quoteSyms = [...new Set([...popularSyms, ...trendingSyms, ...poolSymbols.slice(0, 48), ...olderClipSymbols])];
   const quotesPromise = quoteSyms.length
     ? getQuotesBatch(quoteSyms, { fetchBenchmark: false }).catch(() => new Map())
     : Promise.resolve(new Map());
 
-  const clipsByReport = new Map<string, VideoClipCard>();
-  for (const c of clips) if (!clipsByReport.has(c.report_id)) clipsByReport.set(c.report_id, c);
-
-  const [deskReports, tickerReports, historyReports, deskProfiles, poolTickerRows, cardIds, pendingClipMap] =
+  const [olderVideos, deskReports, tickerReports, historyReports, deskProfiles, poolTickerRows, cardIds, pendingClipMap] =
     await Promise.all([
+      getReportsByIds(olderClips.map((c) => c.report_id)),
       listPublishedByAuthors(deskAuthorIds, 30),
       listPublishedByTickers([...viewer.watchlistTickers], 30),
       getReportsByIds(historyIds.slice(0, 80)),
       getProfilesByIds(deskAuthorIds),
       listTickerRows([...new Set([...poolSymbols, ...popularSyms])]),
-      reportIdsWithCards(pool.map((r) => r.id), { sessionless: true }),
+      reportIdsWithCards([...pool.map((r) => r.id), ...olderClips.map((c) => c.report_id)], { sessionless: true }),
       listPendingClipsForReports(pool.map((r) => r.id).filter((id) => !clipsByReport.has(id))),
     ]);
 
+  const candidates = [...pool, ...olderVideos];
   const deskSymbols = [
     ...new Set(
-      [...deskReports, ...tickerReports, ...historyReports]
+      [...olderVideos, ...deskReports, ...tickerReports, ...historyReports]
         .map((r) => r.ticker?.toUpperCase())
         .filter((s): s is string => typeof s === "string" && s.length > 0 && !poolSymbols.includes(s)),
     ),
@@ -295,6 +309,12 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const markerByReport = new Map<string, StageMarker>();
   for (const [id, s] of pubSamples) markerByReport.set(id, visibleStageMarker(stageFor(s, "publication", pubMedian, now)));
 
+  for (const r of olderVideos) {
+    const s = sampleFor(r);
+    pubSamples.set(r.id, s);
+    markerByReport.set(r.id, visibleStageMarker(stageFor(s, "publication", pubMedian, now)));
+  }
+
   const pubCountByAuthor = new Map<string, number>();
   for (const r of pool) pubCountByAuthor.set(r.author_id, (pubCountByAuthor.get(r.author_id) ?? 0) + 1);
   const authorPool = new Map<string, Profile>();
@@ -309,7 +329,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   const pendingClipIds = new Set(pendingClipMap.keys());
   const ctx: Ctx = { clipsByReport, pendingClipIds, sectorByTicker, cardIds, markerByReport, markerByAuthor };
   const items = new Map<string, TodayItem>();
-  for (const r of pool) {
+  for (const r of candidates) {
     const it = toItem(r, ctx);
     if (it) items.set(r.id, it);
   }
@@ -317,7 +337,7 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
   // The reader's own candidates: their analysts' and tickers' newest work,
   // which the platform-wide pool may not reach. Signed out, there are none.
   const own = new Map<string, TodayItem>();
-  for (const r of [...pool, ...deskReports, ...tickerReports]) {
+  for (const r of [...candidates, ...deskReports, ...tickerReports]) {
     if (own.has(r.id)) continue;
     const it = items.get(r.id) ?? toItem(r, ctx);
     if (it) own.set(r.id, it);
@@ -336,34 +356,12 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     seen: new Set(historyIds),
   };
 
-  const hasClip = (reportId: string) => clipsByReport.has(reportId);
-
-  // Ranking by velocity, then recency, with a lean towards publications that
-  // carry a ready clip.
-  //
-  // The lean is `preferVideo`, and it only ever reorders: the velocity a
-  // publication earned is still what it is ranked on, so a written report that
-  // is genuinely the strongest still leads. An earlier version of this file was
-  // deliberately blind to video because preferring it *hard* promoted the
-  // second-best story whenever the best one happened to be written. A bounded
-  // multiplier is the other thing: it settles the many near-ties in a day's
-  // pool towards the form Stoa actually publishes in, and leaves a clear
-  // winner alone.
-  const ranked = [...pool]
-    .map((r) => ({ r, score: preferVideo(trendingScore(pubSamples.get(r.id)!, now), hasClip(r.id)) }))
+  // Ranking by velocity, then recency. The lean towards video is not in the
+  // score: it is the mix below.
+  const ranked = candidates
+    .map((r) => ({ r, score: trendingScore(pubSamples.get(r.id)!, now) }))
     .sort((a, b) => b.score - a.score || Date.parse(b.r.published_at ?? b.r.created_at) - Date.parse(a.r.published_at ?? a.r.created_at))
     .map((x) => x.r);
-  // The feed: what fits a signed-in reader first, then everything else by
-  // the same ranking.
-  const feedOwn = userId ? fitted([...own.values()], fit).slice(0, 12) : [];
-  const feedIds = new Set<string>();
-  const feed: TodayItem[] = [];
-  for (const it of [...feedOwn, ...ranked.filter((r) => items.has(r.id)).map((r) => items.get(r.id)!)]) {
-    if (feedIds.has(it.reportId)) continue;
-    feedIds.add(it.reportId);
-    feed.push(it);
-    if (feed.length >= 48) break;
-  }
 
   // Paid and members-only work the reader has not joined shows its headline
   // only, and carries none of its words.
@@ -372,7 +370,18 @@ async function assembleTodayPage(userId: string | null): Promise<TodayPagePayloa
     it.access !== "free" && !joined.has(it.author.id) && it.author.id !== userId
       ? { ...it, locked: true, excerpt: null, deck: null }
       : it;
-  for (let i = 0; i < feed.length; i++) feed[i] = lockFor(feed[i]);
+
+  // The feed: what fits a signed-in reader first, then everything else by the
+  // same ranking, mixed so video takes most of the places.
+  const feedOwn = userId
+    ? mixVideoFirst(fitted([...own.values()], fit).map(lockFor), watchable).slice(0, FITTED_POSTS)
+    : [];
+  const feedPool = new Map<string, TodayItem>(feedOwn.map((it) => [it.reportId, it]));
+  for (const r of ranked) {
+    const it = items.get(r.id);
+    if (it && !feedPool.has(r.id)) feedPool.set(r.id, lockFor(it));
+  }
+  const feed = mixVideoFirst([...feedPool.values()], watchable).slice(0, FEED_POSTS);
 
   // The faces: everyone who posted in the last 24 hours, newest first. On a
   // quiet day the most recent posters, so the row is never a promise of
