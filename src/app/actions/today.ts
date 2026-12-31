@@ -51,12 +51,12 @@ export async function loadFaceStories(analystIds: string[]): Promise<Record<stri
   return out;
 }
 
-/** The most a tapped clip's queue holds: the clip itself and what follows it in the feed. */
-const WATCH_QUEUE = 24;
+/** The most a tapped clip's queue holds: the clip itself and every other clip in the feed. */
+const WATCH_QUEUE = 60;
 
 /**
  * The publications behind a tap on Today's feed, in the order given: the one
- * tapped first, then the clips that follow it in the feed. In the Feed
+ * tapped first, then the feed's other clips. In the Feed
  * player's shape, published work only, gated for a signed-out reader the same
  * way as the faces.
  */

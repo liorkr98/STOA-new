@@ -563,7 +563,10 @@ scroll-snap, nothing below the fold.
   reader scrolls into it or the last clip plays through; with it, every clip that plays
   through moves on to the next by itself. "Through" means the bar reached its end or the clip
   went back to its start on its own, only after it has played in this visit and never under a
-  finger on the bar.
+  finger on the bar. A host that never ends (`<TodayWatch>`) passes `onNearEnd` instead: it is
+  called a few pieces before the last so the host can add more, the same piece may appear again,
+  and there is no end section. Likes, saves and follows are held by the surface, so a piece that
+  comes round again shows what the reader already did.
 - **Nothing to play.** A publication with no clip (a written piece, `clipId` null) draws a
   readable card on the stage (headline, deck, Read the piece; the type and date are on the
   dateline) inside the usual stance card, analyst and actions, with no scrub bar, mute or pause. A clip the reader may not
@@ -1026,7 +1029,7 @@ widening of the one-coral-per-view rule for Today's blocks.
      finger's swipe, a trackpad's two-finger swipe, left/right arrows, and on a desktop the
      named buttons either side of the stage) moves to the next or previous analyst in the row.
      A clip that plays through carries on to the next piece; past an analyst's last piece
-     ("Up next: Kai Tanaka") comes the next analyst; past the last analyst the overlay closes.
+     ("Up next: Kai Tanaka") comes the next analyst, and after the last analyst the first one again.
      Analysts whose work came back empty are passed over.
    - A fixed header: one segment per piece (filled up to the one showing), the analyst's
      face and name with `2 of 5`, and the close control. The player takes exactly the rest of
@@ -1043,7 +1046,9 @@ widening of the one-coral-per-view rule for Today's blocks.
 
 **Tapping a clip** (a post's picture, or a tile in What everyone is watching) never leaves Today:
 `<TodayWatch>` (`today-watch.tsx`) opens in a portal over it, and the page underneath keeps its
-scroll. Its queue is the tapped clip, then the clips that follow it in the feed (up to 24), loaded
+scroll. Its queue is the tapped clip, the clips after it in the feed, then the clips before it (up
+to 60, `watchQueue` in `src/lib/today/watch-queue.ts`), and it never runs out: when every clip has
+played they come round again, so only the reader closes it (Bar, 2026-12-31). The clips are loaded
 through the `loadTodayWatch` action (`src/app/actions/today.ts`) in the Feed's publication shape,
 gated for a signed-out reader like the faces. It plays in the Feed's own player (`<FeedSurface>`
 as a host, `.feed-snap-watch`), sound off at first, each clip carrying on to the next.
@@ -1055,12 +1060,12 @@ as a host, `.feed-snap-watch`), sound off at first, each clip carrying on to the
   words. A written piece plays as the Feed's readable card on the left (three clips; picking one jumps to it). Arrow keys move
   through the queue; Escape, the X or Back returns to Today.
 - **Phone:** a temporary Feed that fills the screen, starting at the tapped clip, under a bar with
-  `← Today` and `1 of 13 · pull down to go back`. Scrolling down carries on through the queue;
+  `← Today` and, on the first clip, `Pull down to go back`. Scrolling down never ends;
   pulling down from the first clip (already at the top) returns to Today, as do the button and
   Back. Opening pushes one history entry (`stoaWatch`), so Back closes it.
 A cmd-, ctrl- or shift-click still opens the publication's page, since the picture is a link.
 The queue starts at whatever was tapped (a clip, a thesis or a locked post) and carries on through
-the clips after it. **Locked** is decided on the server (`buildTodayPage`): `access` is not free,
+every other clip; a written piece does not come round again. **Locked** is decided on the server (`buildTodayPage`): `access` is not free,
 the reader is not a member of the analyst and is not the analyst. A one-off purchase the reader
 already made still shows locked on Today (purchases are not read there); its page opens it.
 

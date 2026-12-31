@@ -97,6 +97,17 @@ function parseMuted(raw: string | null): boolean {
   return raw !== "on";
 }
 
+/** How close to the last publication a host that never ends is asked for more. */
+const NEAR_END = 3;
+
+/** What the reader did while the surface is open, over what the server sent. */
+type Social = {
+  liked: Record<string, boolean>;
+  saved: Record<string, boolean>;
+  /** By analyst. */
+  following: Record<string, boolean>;
+};
+
 /** Retention checkpoints. The curve is what tells us whether a clip held. */
 const PROGRESS_MARKS = [0.25, 0.5, 0.75, 0.95] as const;
 
@@ -132,6 +143,7 @@ export function FeedSurface({
   onActiveChange,
   onEnd,
   endSlot,
+  onNearEnd,
 }: {
   publications: FeedPublication[];
   startIndex?: number;
@@ -175,6 +187,13 @@ export function FeedSurface({
    */
   onEnd?: () => void;
   endSlot?: React.ReactNode;
+  /**
+   * For a host that never ends: called when the reader is within a few
+   * publications of the last, to add more to `publications`. The same
+   * publication may be added again. There is no end section, and each finished
+   * clip moves on to the next.
+   */
+  onNearEnd?: () => void;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const roomRef = useFrameHeight<HTMLDivElement>(embedded ? keepClassRoom : applyFeedRoom);
@@ -199,6 +218,24 @@ export function FeedSurface({
     [rememberSound],
   );
   const [discussing, setDiscussing] = useState<string | null>(null);
+
+  // Likes, saves and follows made here, held by publication and by analyst: the
+  // same clip can come round again, and an analyst can have several, and a
+  // stale button would undo what the reader just did.
+  const [social, setSocial] = useState<Social>({ liked: {}, saved: {}, following: {} });
+  const onSocial = useCallback(
+    (kind: keyof Social, id: string, on: boolean) => setSocial((s) => ({ ...s, [kind]: { ...s[kind], [id]: on } })),
+    [],
+  );
+  const itemKeys = useMemo(() => {
+    const seen = new Map<string, number>();
+    return publications.map((p) => {
+      const key = p.clipId ?? p.id;
+      const n = seen.get(key) ?? 0;
+      seen.set(key, n + 1);
+      return n ? `${key}:${n}` : key;
+    });
+  }, [publications]);
 
   // Which publication is on screen. `rootMargin` collapses the observation box
   // to a band across the middle, so exactly one section is ever the active one
@@ -246,6 +283,10 @@ export function FeedSurface({
   }, [active, publications.length, onEnd]);
 
   useEffect(() => {
+    if (onNearEnd && publications.length > 0 && active >= publications.length - NEAR_END) onNearEnd();
+  }, [active, publications.length, onNearEnd]);
+
+  useEffect(() => {
     const pub = publications[active];
     const next = publications[active + 1];
     const prev = publications[active - 1];
@@ -258,11 +299,14 @@ export function FeedSurface({
 
   // Land on the requested publication without animating past everything above
   // it, which is what Explore's tiles need when they open the Feed part-way in.
+  // Once per start: a list that grows must not pull the reader back to it.
+  const landed = useRef<number | null>(null);
   useEffect(() => {
     const root = scrollerRef.current;
     const target = itemRefs.current[startIndex];
-    if (!root || !target) return;
+    if (!root || !target || landed.current === startIndex) return;
     const id = requestAnimationFrame(() => {
+      landed.current = startIndex;
       root.scrollTo({ top: target.offsetTop, behavior: "auto" });
     });
     return () => cancelAnimationFrame(id);
@@ -311,7 +355,7 @@ export function FeedSurface({
       >
         {publications.map((pub, i) => (
           <FeedItem
-            key={pub.clipId ?? pub.id}
+            key={itemKeys[i]}
             ref={(el) => {
               itemRefs.current[i] = el;
             }}
@@ -325,8 +369,12 @@ export function FeedSurface({
             canAct={canAct}
             onPrev={() => goTo(i - 1)}
             onNext={() => goTo(i + 1)}
-            onFinished={onEnd ? () => goTo(i + 1) : undefined}
+            onFinished={onEnd || onNearEnd ? () => goTo(i + 1) : undefined}
             onDiscuss={() => setDiscussing(pub.id)}
+            liked={social.liked[pub.id] ?? Boolean(pub.likedByMe)}
+            saved={social.saved[pub.id] ?? Boolean(pub.savedByMe)}
+            following={social.following[pub.analyst.id] ?? Boolean(pub.followingAnalyst)}
+            onSocial={onSocial}
             sessionId={sessionId}
             sideways={sideways}
             surface={surface}
@@ -346,7 +394,7 @@ export function FeedSurface({
           >
             {endSlot}
           </section>
-        ) : (
+        ) : onNearEnd ? null : (
           <EndOfFeed snapClass={snapH} />
         )}
       </div>
@@ -427,6 +475,10 @@ const FeedItem = function FeedItem({
   onNext,
   onFinished,
   onDiscuss,
+  liked,
+  saved,
+  following,
+  onSocial,
   sessionId,
   sideways,
   surface,
@@ -448,6 +500,10 @@ const FeedItem = function FeedItem({
   /** The clip played through once; the host moves on. */
   onFinished?: () => void;
   onDiscuss: () => void;
+  liked: boolean;
+  saved: boolean;
+  following: boolean;
+  onSocial: (kind: keyof Social, id: string, on: boolean) => void;
   sessionId?: string;
   sideways: "cards" | "host";
   surface: "feed" | "explore" | "today";
@@ -467,9 +523,9 @@ const FeedItem = function FeedItem({
   const [started, setStarted] = useState(false);
   // Playback position, only tracked when the publication carries overlays.
   const [clipTime, setClipTime] = useState(0);
-  const [liked, setLiked] = useState(() => Boolean(pub.likedByMe));
-  const [saved, setSaved] = useState(() => Boolean(pub.savedByMe));
-  const [following, setFollowing] = useState(() => Boolean(pub.followingAnalyst));
+  const setLiked = (on: boolean) => onSocial("liked", pub.id, on);
+  const setSaved = (on: boolean) => onSocial("saved", pub.id, on);
+  const setFollowing = (on: boolean) => onSocial("following", pub.analyst.id, on);
   const [shared, setShared] = useState(false);
   const lastRatioRef = useRef(0);
   const loopedRef = useRef(false);
